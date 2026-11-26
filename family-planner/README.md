@@ -2,9 +2,9 @@
 
 A React and JavaScript app built with Vite, using Parse/Back4App for accounts
 and shared data. Adults can manage family members, and linked accounts can
-add tasks and events, edit tasks, assign responsible and attending members,
-complete tasks, and see the family's day, with its tasks and events, on the
-Today page.
+add, edit and delete tasks and events, assign responsible and attending
+members, complete tasks, and see the family's day, with its tasks and events,
+on the Today page.
 
 The group uses **one shared Back4App app**. Each member runs the frontend
 locally and connects to that same backend. The [database setup](#shared-database-setup-once-per-group)

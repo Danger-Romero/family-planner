@@ -215,9 +215,9 @@ function PeoplePicker({ members, roles, onChange, you }) {
  * - "Who is involved?": each member is not involved, responsible or attending. Done keeps the
  *   changes, Back (and Escape) drops them.
  *
- * `item` is the task to change (null to add one), `assignments` its { member, role } pairs, and
- * `memberId` who is signed in. The fields start from `item` when the dialog is mounted, so give it
- * a new `key` each time it opens.
+ * `item` is the task or event to change (null to add one), `assignments` its { member, role }
+ * pairs, and `memberId` who is signed in. The fields start from `item` when the dialog is mounted,
+ * so give it a new `key` each time it opens.
  *
  * Saving calls `onSave(values)` with the values from readItemForm (services/today.js): a task's
  * { kind, title, dueAt, manuallyUrgent, assignments } or an event's { kind, title, startsAt,
@@ -327,6 +327,7 @@ export default function ItemDialog({
         titleId={titleId}
         title={heading}
         start={<Button variant="text" onClick={onClose} disabled={saving}>Cancel</Button>}
+        // Save and Done have their own keys: otherwise React reuses Done as this submit button, and Done saves too.
         end={<Button key="save" type="submit" variant="contained" disabled={saving || !title.trim()}>Save</Button>}
       />
       <DialogContent sx={{ px: 2.5, pt: 2, pb: 4 }}>

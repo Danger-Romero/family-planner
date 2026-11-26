@@ -80,7 +80,7 @@ export default function TodayView({
     }
   }
 
-  function deleteItem() {
+  function deleteFromDialog() {
     // Delete can still be tapped while the dialog fades out; the item is already pending then.
     if (!dialog.open) return;
     setDialog((current) => ({ ...current, open: false, deleted: true }));
@@ -186,7 +186,7 @@ export default function TodayView({
         memberId={memberId}
         onSave={saveItem}
         onClose={closeDialog}
-        onDelete={dialog.item ? deleteItem : undefined}
+        onDelete={dialog.item ? deleteFromDialog : undefined}
         // The card the focus would go back to is gone after Delete, so it goes to the heading. Once
         // the dialog has faded out: until then, the page is hidden from screen readers.
         onExited={dialog.deleted ? () => headingRef.current?.focus({ preventScroll: true }) : undefined}
