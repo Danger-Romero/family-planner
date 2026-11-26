@@ -170,6 +170,34 @@ export function dateInput(date) {
 export const timeInput = (date) => (date ? clockTime(date) : "");
 
 /**
+ * Can the item dialog hold the item's times? It has one date with a start and an end time, or
+ * all day, so it can't hold an event that runs over more than one day (made on another page, say).
+ * - A timed event fits when it ends on the day it starts. One that ends at midnight or later
+ *   (overnight, say) doesn't: its Ends field would be before Starts.
+ * - An all-day event fits when it's over by the midnight that ends its first day. The end is when
+ *   it's over (as in isOnDay), and the dialog saves an all-day event without an end, which means
+ *   the same.
+ * Tasks, new items (null) and events without an end always fit.
+ */
+export function fitsItemForm(item) {
+  if (item?.kind !== "event" || !item.endsAt) return true;
+  if (item.allDay) return item.endsAt <= startOfNextDay(item.startsAt);
+  return sameDay(item.startsAt, item.endsAt);
+}
+
+/**
+ * When an event that runs over more than one day (see fitsItemForm) starts and ends:
+ * "Fri 16 Oct, 08:00 – Sun 18 Oct, 20:00", or only the days when it's all day: "Fri 16 Oct – Sun
+ * 18 Oct". The end is when it's over, so an all-day event that ends at midnight was last on the
+ * day before.
+ */
+export function spanLabel(event) {
+  if (event.allDay) return `${dayLabel(event.startsAt)} – ${dayLabel(new Date(event.endsAt - 1))}`;
+  const dayAndTime = (date) => `${dayLabel(date)}, ${clockTime(date)}`;
+  return `${dayAndTime(event.startsAt)} – ${dayAndTime(event.endsAt)}`;
+}
+
+/**
  * Who is involved in an item, from its assignments: { [member id]: "responsible" | "attending" }.
  * Members who aren't involved are left out. One role each: someone stored with both is responsible.
  */
@@ -190,15 +218,17 @@ function dateAt(date, time) {
 /**
  * The item dialog's fields as the values to save, or { error } saying what to fix.
  *
- * The fields are { kind, title, date, time, starts, ends, allDay, important, roles }: `date` as a
- * date field's value ("2026-10-19"), `time`, `starts` and `ends` as time fields' ("15:00"), and
- * `roles` as from rolesOf.
+ * The fields are { kind, title, date, time, starts, ends, allDay, important, roles, keptTimes }:
+ * `date` as a date field's value ("2026-10-19"), `time`, `starts` and `ends` as time fields'
+ * ("15:00"), `roles` as from rolesOf, and `keptTimes` null or an event the form can't hold (see
+ * fitsItemForm).
  * - A task is due on `date` at `time` (the end of the day without a time), or has no date.
  *   Gives { values: { kind, title, dueAt, manuallyUrgent, assignments } }.
- * - An event is on `date`, from `starts` to `ends` (no end without one), or all day.
- *   Gives { values: { kind, title, startsAt, endsAt, allDay, assignments } }.
+ * - An event is on `date`, from `starts` to `ends` (no end without one), or all day. With
+ *   `keptTimes`, it keeps that event's startsAt, endsAt and allDay, and the date and time fields
+ *   don't count. Gives { values: { kind, title, startsAt, endsAt, allDay, assignments } }.
  */
-export function readItemForm({ kind, title, date, time, starts, ends, allDay, important, roles }) {
+export function readItemForm({ kind, title, date, time, starts, ends, allDay, important, roles, keptTimes }) {
   if (!title.trim()) return { error: "Enter a title." };
   const assignments = Object.entries(roles).map(([member, role]) => ({ member, role }));
   const values = { kind, title: title.trim() };
@@ -207,6 +237,11 @@ export function readItemForm({ kind, title, date, time, starts, ends, allDay, im
     const dueAt = date ? dateAt(date, time || "23:59") : null;
     if (date && !dueAt) return { error: "Enter a valid date and deadline." };
     return { values: { ...values, dueAt, manuallyUrgent: important, assignments } };
+  }
+
+  if (keptTimes) {
+    const { startsAt, endsAt, allDay: keptAllDay } = keptTimes;
+    return { values: { ...values, startsAt, endsAt, allDay: keptAllDay, assignments } };
   }
 
   if (!date) return { error: "Pick the day of the event." };

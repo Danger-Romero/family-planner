@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  clockTime, dateInput, dayLabel, deadlineLabel, dueLabel, eventTimes, fullDate, isUrgent, peopleOf, planToday,
-  readItemForm, rolesOf, startOfNextDay, timeInput, urgencyLabel,
+  clockTime, dateInput, dayLabel, deadlineLabel, dueLabel, eventTimes, fitsItemForm, fullDate, isUrgent, peopleOf,
+  planToday, readItemForm, rolesOf, spanLabel, startOfNextDay, timeInput, urgencyLabel,
 } from "../src/services/today.js";
 
 // Monday 19 October 2026, 10:00 local time.
@@ -199,9 +199,37 @@ test("rolesOf gives each involved member one role, responsible if they have both
   assert.deepEqual(rolesOf([]), {});
 });
 
+test("fitsItemForm: the item dialog holds an event on one day, but not one that runs over more days", () => {
+  // Tasks, new items and events without an end always fit.
+  assert.equal(fitsItemForm(null), true);
+  assert.equal(fitsItemForm(task("a", { dueAt: at(15) })), true);
+  assert.equal(fitsItemForm(event("a", at(18))), true);
+  // A timed event fits when it ends on the day it starts.
+  assert.equal(fitsItemForm(event("a", at(15, 30), at(16, 30))), true);
+  assert.equal(fitsItemForm(event("a", at(8), at(23, 59))), true);
+  // Overnight, ending at midnight or over several days, the Ends field would be before Starts.
+  assert.equal(fitsItemForm(event("a", at(22), at(1, 0, 20))), false);
+  assert.equal(fitsItemForm(event("a", at(22), at(0, 0, 20))), false);
+  assert.equal(fitsItemForm(event("a", at(8, 0, 16), at(20, 0, 18))), false);
+  // All day, it fits when it's over by the midnight that ends its day (saved without an end, it's the same).
+  assert.equal(fitsItemForm(event("a", at(0), null, { allDay: true })), true);
+  assert.equal(fitsItemForm(event("a", at(0), at(12), { allDay: true })), true);
+  assert.equal(fitsItemForm(event("a", at(0), at(0, 0, 20), { allDay: true })), true);
+  assert.equal(fitsItemForm(event("a", at(0), at(0, 1, 20), { allDay: true })), false);
+  assert.equal(fitsItemForm(event("a", at(0, 0, 16), at(0, 0, 19), { allDay: true })), false);
+});
+
+test("spanLabel says when an event that runs over more than one day starts and ends", () => {
+  assert.equal(spanLabel(event("a", at(8, 0, 16), at(20, 0, 18))), "Fri 16 Oct, 08:00 – Sun 18 Oct, 20:00");
+  assert.equal(spanLabel(event("a", at(22), at(1, 0, 20))), "Mon 19 Oct, 22:00 – Tue 20 Oct, 01:00");
+  // All day, only the days. An end at midnight is when it's over, so its last day is the one before.
+  assert.equal(spanLabel(event("a", at(0, 0, 16), at(0, 0, 19), { allDay: true })), "Fri 16 Oct – Sun 18 Oct");
+  assert.equal(spanLabel(event("a", at(0, 0, 16), at(12, 0, 18), { allDay: true })), "Fri 16 Oct – Sun 18 Oct");
+});
+
 const form = (fields) => ({
   kind: "task", title: "Pack football kit", date: "", time: "", starts: "", ends: "", allDay: false,
-  important: false, roles: {}, ...fields,
+  important: false, roles: {}, keptTimes: null, ...fields,
 });
 
 test("readItemForm turns a task's fields into the values to save", () => {
@@ -237,4 +265,28 @@ test("readItemForm turns an event's fields into the values to save", () => {
   assert.deepEqual(event({ date: "2026-10-19" }), { error: "Enter when the event starts." });
   assert.deepEqual(event({ date: "2026-10-19", starts: "15:30", ends: "15:30" }), { error: "The event has to end after it starts." });
   assert.deepEqual(event({ date: "2026-10-19", starts: "15:30", ends: "99:00" }), { error: "Enter a valid date and time." });
+});
+
+test("readItemForm keeps the times of an event the form can't hold, and saves the rest as edited", () => {
+  const overnight = event("party", at(22), at(1, 0, 20));
+  // The fields as the dialog loads them: Ends is before Starts, which would be an error.
+  assert.deepEqual(
+    readItemForm(form({
+      kind: "event", title: " Party ", date: "2026-10-19", starts: "22:00", ends: "01:00",
+      roles: { ella: "responsible" }, keptTimes: overnight,
+    })),
+    {
+      values: {
+        kind: "event", title: "Party", startsAt: at(22), endsAt: at(1, 0, 20), allDay: false,
+        assignments: [{ member: "ella", role: "responsible" }],
+      },
+    },
+  );
+  // The date and time fields don't count, not even an empty date.
+  const holiday = event("holiday", at(0, 0, 16), at(0, 0, 19), { allDay: true });
+  assert.deepEqual(readItemForm(form({ kind: "event", title: "Holiday", keptTimes: holiday })).values, {
+    kind: "event", title: "Holiday", startsAt: at(0, 0, 16), endsAt: at(0, 0, 19), allDay: true, assignments: [],
+  });
+  // The title still has to be there.
+  assert.deepEqual(readItemForm(form({ kind: "event", title: " ", keptTimes: overnight })), { error: "Enter a title." });
 });

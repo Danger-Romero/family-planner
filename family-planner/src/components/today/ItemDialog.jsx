@@ -19,7 +19,9 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useEffect, useId, useRef, useState } from "react";
-import { URGENT_WITHIN_HOURS, dateInput, readItemForm, rolesOf, timeInput } from "../../services/today.js";
+import {
+  URGENT_WITHIN_HOURS, dateInput, fitsItemForm, readItemForm, rolesOf, spanLabel, timeInput,
+} from "../../services/today.js";
 import { scheme, stateLayer, withOpacity } from "../../theme/m3";
 import MemberAvatar from "../MemberAvatar.jsx";
 import People from "./People.jsx";
@@ -208,7 +210,8 @@ function PeoplePicker({ members, roles, onChange, you }) {
  *
  * - The main view: Task or Event (only when adding), the title, when (a task's date and deadline,
  *   or an event's date, start and end, or all day), "Mark as important" (tasks), a People row
- *   that opens the second view, and Delete (when changing an item and given `onDelete`).
+ *   that opens the second view, and Delete (when changing an item and given `onDelete`). An event
+ *   that runs over more than one day only shows its times, and keeps them (see fitsItemForm).
  * - "Who is involved?": each member is not involved, responsible or attending. Done keeps the
  *   changes, Back (and Escape) drops them.
  *
@@ -267,6 +270,8 @@ export default function ItemDialog({
 
   const heading = `${item ? "Edit" : "New"} ${kind}`;
   const isTask = kind === "task";
+  // The fields can't hold an event that runs over more than one day, so it keeps its times.
+  const keptTimes = fitsItemForm(item) ? null : item;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -275,7 +280,7 @@ export default function ItemDialog({
       setError("Enter a valid date and time.");
       return;
     }
-    const form = readItemForm({ kind, title, date, time, starts, ends, allDay, important, roles });
+    const form = readItemForm({ kind, title, date, time, starts, ends, allDay, important, roles, keptTimes });
     if (form.error) {
       setError(form.error);
       return;
@@ -362,7 +367,12 @@ export default function ItemDialog({
 
           <Stack component="section" aria-labelledby={whenId} sx={{ gap: 1.5 }}>
             <Heading id={whenId}>When</Heading>
-            {isTask ? (
+            {keptTimes ? (
+              <Stack sx={{ gap: 0.5 }}>
+                <Typography variant="bodyLarge">{spanLabel(keptTimes)}</Typography>
+                <Hint>These times run over more than one day, so they can't be changed here.</Hint>
+              </Stack>
+            ) : isTask ? (
               <>
                 {/* Side by side when each gets 160px, so the whole date shows; otherwise one under the other. */}
                 <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap" }}>
