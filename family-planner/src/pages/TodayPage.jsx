@@ -4,8 +4,9 @@ import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import TodayView from "../components/today/TodayView.jsx";
 import { loadAssignments, saveAssignments } from "../services/assignmentService.js";
-import { addItem, loadItems, setItemCompleted, updateItem } from "../services/itemService.js";
+import { addItem, deleteItem, loadItems, setItemCompleted, updateItem } from "../services/itemService.js";
 import { loadMembers } from "../services/memberService.js";
+import { createPendingDelete } from "../services/pendingDelete.js";
 import { planToday } from "../services/today.js";
 
 /** Everything the page needs from the database. */
@@ -53,6 +54,10 @@ function layOut(items, assignments, members, memberId, now) {
  * a ticked task and a task or event from the item dialog.
  * TodayView draws it.
  *
+ * Deleting from the dialog hides the item at once, and only deletes it from the database when its
+ * Undo time is up (see createPendingDelete), or straight away when another item is deleted or the
+ * page is left. If that fails, the item shows up again where it was.
+ *
  * Which section an item is in is worked out when the page loads, and again after an item is saved
  * from the dialog (it may belong somewhere else now). Not when a task is ticked: a ticked urgent
  * task stays where it is (crossed out) instead of jumping away under your finger.
@@ -66,6 +71,39 @@ export default function TodayPage({ family, member }) {
   const [reload, setReload] = useState(0);
   const [savingIds, setSavingIds] = useState([]);
   const [saveError, setSaveError] = useState("");
+  // The item waiting for its Undo time to run out, and the items being deleted from the database.
+  const [pendingItem, setPendingItem] = useState(null);
+  const [deletingIds, setDeletingIds] = useState([]);
+
+  /**
+   * Deletes `item` from the database and then from the page. If that fails, the item is shown again
+   * with an error. It never throws: the Undo timer doesn't wait for it. The controller below keeps
+   * the first render's copy, so it only uses setters.
+   */
+  async function commitDelete(item) {
+    setDeletingIds((ids) => [...ids, item.id]);
+    try {
+      await deleteItem(item.id);
+      setData((current) => ({
+        ...current,
+        items: current.items.filter((other) => other.id !== item.id),
+        assignments: current.assignments.filter((assignment) => assignment.item !== item.id),
+      }));
+    } catch {
+      setSaveError(`Couldn't delete "${item.title}". Try again.`);
+    } finally {
+      setDeletingIds((ids) => ids.filter((id) => id !== item.id));
+    }
+  }
+
+  // Made once, so the pending item and its timer last as long as the page.
+  const [undoableDelete] = useState(() => createPendingDelete({ commit: commitDelete, onChange: setPendingItem }));
+  // Leaving the page finishes a pending delete.
+  useEffect(() => {
+    return () => {
+      undoableDelete.flush();
+    };
+  }, [undoableDelete]);
 
   useEffect(() => {
     let active = true;
@@ -135,6 +173,11 @@ export default function TodayPage({ family, member }) {
     });
   }
 
+  function handleDelete(item) {
+    setSaveError("");
+    undoableDelete.start(item);
+  }
+
   async function handleSaveItem(item, values) {
     try {
       const saved = await saveItemToDatabase({ family, member, item, values });
@@ -161,7 +204,10 @@ export default function TodayPage({ family, member }) {
   }
 
   const byId = new Map(data.items.map((item) => [item.id, item]));
-  const itemsOf = (ids) => ids.map((id) => byId.get(id));
+  // Leaves out the pending item and items being deleted. A deleted item's id can still be in a
+  // section until the sections are worked out again.
+  const shown = (id) => byId.has(id) && id !== pendingItem?.id && !deletingIds.includes(id);
+  const itemsOf = (ids) => ids.filter(shown).map((id) => byId.get(id));
   return (
     <TodayView
       familyName={family.name}
@@ -178,6 +224,10 @@ export default function TodayPage({ family, member }) {
       error={saveError}
       onToggle={handleToggle}
       onSaveItem={handleSaveItem}
+      pendingDelete={pendingItem}
+      onDeleteItem={handleDelete}
+      onUndoDelete={undoableDelete.undo}
+      onDeleteNow={undoableDelete.flush}
     />
   );
 }

@@ -69,9 +69,9 @@ server URL before starting.
    and **Mark as important**. An event has a title, a date, and a start and end
    time, or **All day**. Under **People**, choose for each member whether they
    are **Not involved**, **Responsible** or **Attending**. Tap a task or an event to
-   change it, and tick a task's box to mark it done. Deleting items
-   isn't in the app for now: the old items page (`/items`) is no longer
-   reachable.
+   change it, and tick a task's box to mark it done. To delete one, open it
+   and tap **Delete task** or **Delete event**; you can **Undo** for 8
+   seconds.
 6. **Today** is your own overview: the family's urgent tasks, your tasks
    (where you're responsible or attending, whatever the date), tasks nobody
    is assigned to yet, and the family's events today and tomorrow, with the

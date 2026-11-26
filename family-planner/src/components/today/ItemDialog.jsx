@@ -1,5 +1,6 @@
 import ChevronLeft from "@mui/icons-material/ChevronLeft";
 import ChevronRight from "@mui/icons-material/ChevronRight";
+import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
 import FlagOutlined from "@mui/icons-material/FlagOutlined";
 import PeopleOutlined from "@mui/icons-material/PeopleOutlined";
 import WarningAmberRounded from "@mui/icons-material/WarningAmberRounded";
@@ -206,8 +207,8 @@ function PeoplePicker({ members, roles, onChange, you }) {
  * "Who is involved?" as a second view. Full screen on a phone, a dialog on larger screens.
  *
  * - The main view: Task or Event (only when adding), the title, when (a task's date and deadline,
- *   or an event's date, start and end, or all day), "Mark as important" (tasks), and a People row
- *   that opens the second view.
+ *   or an event's date, start and end, or all day), "Mark as important" (tasks), a People row
+ *   that opens the second view, and Delete (when changing an item and given `onDelete`).
  * - "Who is involved?": each member is not involved, responsible or attending. Done keeps the
  *   changes, Back (and Escape) drops them.
  *
@@ -219,8 +220,13 @@ function PeoplePicker({ members, roles, onChange, you }) {
  * { kind, title, dueAt, manuallyUrgent, assignments } or an event's { kind, title, startsAt,
  * endsAt, allDay, assignments }. The dialog waits for it, and if it throws, shows the error and
  * stays open. Closing it is up to the parent (`onClose`, and after a save).
+ *
+ * Delete calls `onDelete()`, and closing is up to the parent here too. `onExited()` is called once
+ * the dialog has closed and faded out.
  */
-export default function ItemDialog({ open, item = null, members = [], assignments = [], memberId, onSave, onClose }) {
+export default function ItemDialog({
+  open, item = null, members = [], assignments = [], memberId, onSave, onClose, onDelete, onExited,
+}) {
   const titleId = useId();
   const whenId = useId();
   const importantId = useId();
@@ -446,6 +452,18 @@ export default function ItemDialog({ open, item = null, members = [], assignment
             </Stack>
             <ChevronRight aria-hidden="true" sx={{ color: "text.secondary" }} />
           </ButtonBase>
+
+          {item && onDelete && (
+            <Button
+              color="error"
+              startIcon={<DeleteOutlined />}
+              onClick={onDelete}
+              disabled={saving}
+              sx={{ alignSelf: "flex-start" }}
+            >
+              Delete {kind}
+            </Button>
+          )}
         </Stack>
       </DialogContent>
     </>
@@ -490,7 +508,7 @@ export default function ItemDialog({ open, item = null, members = [], assignment
       fullWidth
       maxWidth="sm"
       aria-labelledby={titleId}
-      slotProps={{ paper: { component: "form", onSubmit: handleSubmit, noValidate: true } }}
+      slotProps={{ paper: { component: "form", onSubmit: handleSubmit, noValidate: true }, transition: { onExited } }}
     >
       {picking ? peopleView : form}
     </Dialog>
