@@ -94,6 +94,13 @@ export default function TodayView({
     if (!dialog.open) headingRef.current?.focus({ preventScroll: true });
   }
 
+  // The snackbar also goes away when its time is up and with Escape. If the focus is on Undo then,
+  // it would be lost with the button, so it goes to the heading too. Not if it's elsewhere (in a
+  // dialog, say).
+  function keepFocusOnPage(snackbar) {
+    if (snackbar.contains(document.activeElement)) headingRef.current?.focus({ preventScroll: true });
+  }
+
   // `day`: the day an event card is listed under, for its times.
   const card = ({ urgent: urgentSection = false, day = now } = {}) => (item) => {
     const people = peopleOf(item.id, assignments, members);
@@ -144,6 +151,8 @@ export default function TodayView({
         onClose={(_, reason) => {
           if (reason === "escapeKeyDown") onDeleteNow();
         }}
+        // As it starts to go away, while Undo is still there.
+        slotProps={{ transition: { onExit: keepFocusOnPage } }}
         // On every screen size: from 600px, MUI would put it 24px from the bottom.
         sx={{ bottom: { xs: snackbarBottom, sm: snackbarBottom } }}
       />
