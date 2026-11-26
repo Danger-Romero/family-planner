@@ -202,7 +202,7 @@ function PeoplePicker({ members, roles, onChange, you }) {
 }
 
 /**
- * Adding a task or an event, and changing a task: the wireframe's "New task / event" screen, with
+ * Adding a task or an event, and changing a task or an event: the wireframe's "New task / event" screen, with
  * "Who is involved?" as a second view. Full screen on a phone, a dialog on larger screens.
  *
  * - The main view: Task or Event (only when adding), the title, when (a task's date and deadline,
@@ -316,7 +316,7 @@ export default function ItemDialog({ open, item = null, members = [], assignment
         titleId={titleId}
         title={heading}
         start={<Button variant="text" onClick={onClose} disabled={saving}>Cancel</Button>}
-        end={<Button type="submit" variant="contained" disabled={saving || !title.trim()}>Save</Button>}
+        end={<Button key="save" type="submit" variant="contained" disabled={saving || !title.trim()}>Save</Button>}
       />
       <DialogContent sx={{ px: 2.5, pt: 2, pb: 4 }}>
         <Stack sx={{ gap: 2.5 }}>
@@ -464,6 +464,7 @@ export default function ItemDialog({ open, item = null, members = [], assignment
         }
         end={
           <Button
+            key="done"
             variant="contained"
             onClick={() => {
               setRoles(picking);

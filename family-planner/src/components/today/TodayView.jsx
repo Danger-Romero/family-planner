@@ -81,7 +81,7 @@ export default function TodayView({
         onEdit={openDialog}
       />
     ) : (
-      <EventCard key={item.id} event={item} people={people} day={day} />
+      <EventCard key={item.id} event={item} people={people} day={day} onEdit={openDialog} />
     );
   };
 

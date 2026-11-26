@@ -68,9 +68,9 @@ server URL before starting.
    optional date and deadline (without a time, it's due at the end of the day)
    and **Mark as important**. An event has a title, a date, and a start and end
    time, or **All day**. Under **People**, choose for each member whether they
-   are **Not involved**, **Responsible** or **Attending**. Tap a task to change
-   it, and tick its box to mark it done. Changing events and deleting items
-   aren't in the app for now: the old items page (`/items`) is no longer
+   are **Not involved**, **Responsible** or **Attending**. Tap a task or an event to
+   change it, and tick a task's box to mark it done. Deleting items
+   isn't in the app for now: the old items page (`/items`) is no longer
    reachable.
 6. **Today** is your own overview: the family's urgent tasks, your tasks
    (where you're responsible or attending, whatever the date), tasks nobody
@@ -355,7 +355,7 @@ and the generated file should not be edited by hand.
 | A username cannot be found | The person must sign up first. Check the exact username, `_User` Find/Get permissions, and the account's read ACL. |
 | An added account cannot see the family | Refresh its page. If sharing failed, an adult can add the same username again to repair access without creating another member. |
 | Assignments fail to load or save | Check the case-sensitive `Assignment` class and its pointer types, authenticated CLPs, record ACLs, and unique compound index. |
-| A task or event was saved but its assignments failed | Tap **Save** again in the open dialog: it updates the saved item. If you closed it, tap the task on **Today** and set the people again; an event can't be opened from Today yet, so fix its assignments in the dashboard. Do not add the item again. |
+| A task or event was saved but its assignments failed | Tap **Save** again in the open dialog: it updates the saved item. If you closed it, tap it on **Today** and set the people again. Do not add the item again. |
 | A newly linked account cannot see old assignments | An adult can add the same username again to repair sharing, then refresh the other account's page. |
 | An account already belongs to a family | Each account can only have one member record. Use an unlinked account, or refresh if it was just added to this family. |
 | Family creation reports unconfirmed membership | Refresh before retrying; the member may already have been saved. Check the database permissions if the error continues. |
