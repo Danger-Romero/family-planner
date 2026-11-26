@@ -87,6 +87,13 @@ export default function TodayView({
     onDeleteItem(dialog.item);
   }
 
+  function undoDelete() {
+    onUndoDelete();
+    // The Undo button goes away with the snackbar, so the focus goes to the heading, as after
+    // Delete. Not while a dialog is open: the focus stays in the dialog.
+    if (!dialog.open) headingRef.current?.focus({ preventScroll: true });
+  }
+
   // `day`: the day an event card is listed under, for its times.
   const card = ({ urgent: urgentSection = false, day = now } = {}) => (item) => {
     const people = peopleOf(item.id, assignments, members);
@@ -114,7 +121,7 @@ export default function TodayView({
           {familyName}
         </Typography>
         <Stack direction="row" sx={{ alignItems: "baseline", justifyContent: "space-between", gap: 1, flexWrap: "wrap" }}>
-          {/* Focusable, so the focus can move here after Delete. */}
+          {/* Focusable, so the focus can move here after Delete and Undo. */}
           <Typography ref={headingRef} tabIndex={-1} variant="headlineMedium" component="h1" sx={{ outline: "none" }}>
             Today
           </Typography>
@@ -129,7 +136,7 @@ export default function TodayView({
         open={Boolean(pendingDelete)}
         message={lastDeleted && `Deleted "${lastDeleted.title}"`}
         action={
-          <Button color="inherit" onClick={onUndoDelete}>
+          <Button color="inherit" onClick={undoDelete}>
             Undo
           </Button>
         }
