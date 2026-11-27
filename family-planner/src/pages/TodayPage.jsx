@@ -3,16 +3,10 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import TodayView from "../components/today/TodayView.jsx";
-import { loadAssignments, saveAssignments } from "../services/assignmentService.js";
-import { addItem, loadItems, setItemCompleted, updateItem } from "../services/itemService.js";
-import { loadMembers } from "../services/memberService.js";
+import { saveAssignments } from "../services/assignmentService.js";
+import { loadFamilyData } from "../services/familyDataService.js";
+import { addItem, setItemCompleted, updateItem } from "../services/itemService.js";
 import { planToday } from "../services/today.js";
-
-/** Everything the page needs from the database. */
-async function loadToday(family) {
-  const [items, members] = await Promise.all([loadItems(family), loadMembers(family)]);
-  return { items, members, assignments: await loadAssignments(items) };
-}
 
 /**
  * Saves a task or event from the item dialog: a new one (`item` null) or the changes to `item`,
@@ -66,7 +60,7 @@ export default function TodayPage({ family, member }) {
       setLoading(true);
       setLoadError("");
       try {
-        const loaded = await loadToday(family);
+        const loaded = await loadFamilyData(family);
         if (!active) return;
         // Ids, so the items themselves can change (ticked) without moving.
         setData({ ...loaded, ...layOut(loaded.items, new Date()) });
