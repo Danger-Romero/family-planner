@@ -1,12 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
-import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
-import CalendarEventTile from "./CalendarEventTile.jsx";
+import CalendarMemberColumn from "./CalendarMemberColumn.jsx";
 import CalendarEventsPanel from "./CalendarEventsPanel.jsx";
 import { buildDayTimeline, layoutDayEvents } from "../services/calendar.js";
 import { clockTime } from "../services/today.js";
-import { minTouchTarget } from "../theme/m3.js";
 
 const PIXELS_PER_MINUTE = 1;
 const TIME_COLUMN_WIDTH = 48;
@@ -34,8 +32,6 @@ export default function FamilyDayCalendar({
     allDayEvents: events.filter((event) => event.allDay),
     timedEvents: layoutDayEvents(events, selectedDate),
   }));
-
-  const canOpenAllDayDetails = columnWidth - 8 >= minTouchTarget;
 
   useEffect(() => {
     const node = scroller.current;
@@ -137,70 +133,6 @@ export default function FamilyDayCalendar({
               bgcolor: "background.paper",
             }}
           />
-          {memberColumns.map(({ member, eventCount }, index) => (
-            <Box
-              key={`heading-${member.id}`}
-              component="h4"
-              sx={{
-                gridRow: 1,
-                gridColumn: index + 2,
-                minWidth: 0,
-                m: 0,
-                overflowWrap: "anywhere",
-                borderBottom: 1,
-                borderColor: "divider",
-                position: "sticky",
-                top: 0,
-                zIndex: 2,
-                bgcolor: "background.paper",
-              }}
-            >
-              <ButtonBase
-                type="button"
-                aria-label={`View events for ${member.name} (${eventCount})`}
-                aria-haspopup="dialog"
-                onClick={() => openMemberEvents(member.id)}
-                sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  width: "100%",
-                  minWidth: 0,
-                  minHeight: minTouchTarget,
-                  height: "100%",
-                  p: 0.5,
-                  textAlign: "center",
-                  "&.Mui-focusVisible": {
-                    outline: "3px solid",
-                    outlineColor: "primary.main",
-                    outlineOffset: -3,
-                  },
-                }}
-              >
-                <Typography
-                  component="span"
-                  variant="titleSmall"
-                  sx={{
-                    maxWidth: "100%",
-                    overflowWrap: "anywhere",
-                    display: "-webkit-box",
-                    WebkitBoxOrient: "vertical",
-                    WebkitLineClamp: 2,
-                    overflow: "hidden",
-                  }}
-                >
-                  {member.name}
-                </Typography>
-                <Typography
-                  component="span"
-                  variant="labelSmall"
-                  sx={{ color: "text.secondary" }}
-                >
-                  {eventCount} {eventCount === 1 ? "event" : "events"}
-                </Typography>
-              </ButtonBase>
-            </Box>
-          ))}
-
           <Typography
             component="span"
             variant="labelSmall"
@@ -214,43 +146,6 @@ export default function FamilyDayCalendar({
           >
             All day
           </Typography>
-          {memberColumns.map(({ member, allDayEvents }, index) => (
-            <Box
-              key={`all-day-${member.id}`}
-              component="ul"
-              role="list"
-              aria-label={`All-day events for ${member.name}`}
-              sx={{
-                gridRow: 2,
-                gridColumn: index + 2,
-                display: "flex",
-                flexDirection: "column",
-                gap: 0.5,
-                minWidth: 0,
-                m: 0,
-                p: 0.5,
-                listStyle: "none",
-                borderBottom: 1,
-                borderColor: "divider",
-              }}
-            >
-              {allDayEvents.map((event) => (
-                <Box
-                  key={event.id}
-                  component="li"
-                  aria-hidden={!canOpenAllDayDetails || undefined}
-                >
-                  <CalendarEventTile
-                    event={event}
-                    member={member}
-                    interactive={canOpenAllDayDetails}
-                    onOpen={() => openEventDetails(member.id, event.id)}
-                  />
-                </Box>
-              ))}
-            </Box>
-          ))}
-
           {/* Hour lines span every column and use the same offsets as the labels. */}
           <Box
             aria-hidden="true"
@@ -304,60 +199,17 @@ export default function FamilyDayCalendar({
               </Typography>
             ))}
           </Box>
-          {memberColumns.map(({ member, timedEvents }, index) => (
-            <Box
-              key={`timeline-${member.id}`}
-              component="ul"
-              role="list"
-              aria-label={`Timed events for ${member.name}`}
-              sx={{
-                gridRow: 3,
-                gridColumn: index + 2,
-                position: "relative",
-                height: `${timelineHeight}px`,
-                minWidth: 0,
-                m: 0,
-                p: 0,
-                listStyle: "none",
-                borderInlineStart: "1px solid",
-                borderColor: "divider",
-              }}
-            >
-              {timedEvents.map(
-                ({ event, topMinutes, durationMinutes, lane, laneCount }) => {
-                  const eventHeight = durationMinutes * PIXELS_PER_MINUTE;
-                  const canOpenDetails =
-                    eventHeight - 2 >= minTouchTarget &&
-                    columnWidth / laneCount - 2 >= minTouchTarget;
-
-                  return (
-                    <Box
-                      key={event.id}
-                      component="li"
-                      aria-hidden={!canOpenDetails || undefined}
-                      sx={{
-                        position: "absolute",
-                        top: `${topMinutes * PIXELS_PER_MINUTE}px`,
-                        height: `${eventHeight}px`,
-                        insetInlineStart: `${(lane / laneCount) * 100}%`,
-                        width: `${100 / laneCount}%`,
-                        boxSizing: "border-box",
-                        minWidth: 0,
-                        p: "1px",
-                      }}
-                    >
-                      <CalendarEventTile
-                        event={event}
-                        member={member}
-                        fill
-                        interactive={canOpenDetails}
-                        onOpen={() => openEventDetails(member.id, event.id)}
-                      />
-                    </Box>
-                  );
-                },
-              )}
-            </Box>
+          {memberColumns.map((memberColumn, index) => (
+            <CalendarMemberColumn
+              key={memberColumn.member.id}
+              memberColumn={memberColumn}
+              gridColumn={index + 2}
+              columnWidth={columnWidth}
+              timelineHeight={timelineHeight}
+              pixelsPerMinute={PIXELS_PER_MINUTE}
+              onOpenMemberEvents={openMemberEvents}
+              onOpenEventDetails={openEventDetails}
+            />
           ))}
         </Box>
       </Box>
