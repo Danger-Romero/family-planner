@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Item from "../components/Item.jsx";
+import CalendarDateSelector from "../components/CalendarDateSelector.jsx";
+import CalendarTaskList from "../components/CalendarTaskList.jsx";
 import FamilyDayCalendar from "../components/FamilyDayCalendar.jsx";
 import { buildMemberCalendars, isOnDate } from "../services/calendar.js";
 import { loadFamilyData } from "../services/familyDataService.js";
@@ -17,9 +17,11 @@ export default function CalendarPage({ family }) {
   );
 
   const [selectedDate, setSelectedDate] = useState(() => days[0]);
-  const [items, setItems] = useState([]);
-  const [members, setMembers] = useState([]);
-  const [assignments, setAssignments] = useState([]);
+  const [calendarData, setCalendarData] = useState({
+    items: [],
+    members: [],
+    assignments: [],
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
@@ -32,14 +34,9 @@ export default function CalendarPage({ family }) {
       setError("");
 
       try {
-        const { items: loadedItems, members: loadedMembers, assignments: loadedAssignments } =
-          await loadFamilyData(family);
+        const loadedCalendarData = await loadFamilyData(family);
 
-        if (active) {
-          setItems(loadedItems);
-          setMembers(loadedMembers);
-          setAssignments(loadedAssignments);
-        }
+        if (active) setCalendarData(loadedCalendarData);
       } catch (error) {
         if (active) {
           setError(error.message || "Could not load the calendar.");
@@ -56,68 +53,21 @@ export default function CalendarPage({ family }) {
     };
   }, [family, reload]);
 
-  const visibleItems = items
-    .filter((item) => isOnDate(item, selectedDate))
-    .sort((first, second) => {
-      const firstDate = first.kind === "task" ? first.dueAt : first.startsAt;
+  const visibleTasks = calendarData.items
+    .filter((item) => item.kind === "task" && isOnDate(item, selectedDate))
+    .sort((first, second) => first.dueAt - second.dueAt);
 
-      const secondDate =
-        second.kind === "task" ? second.dueAt : second.startsAt;
-
-      return firstDate - secondDate;
-    });
-
-  const memberCalendars = buildMemberCalendars({ items, members, assignments }, selectedDate);
-
-  const visibleTasks = visibleItems.filter((item) => item.kind === "task");
+  const memberCalendars = buildMemberCalendars(calendarData, selectedDate);
 
   return (
     <>
       <h1>Calendar</h1>
 
-      <Box
-        role="group"
-        aria-label="Choose a date"
-        sx={{ display: "flex", gap: 1, overflowX: "auto", p: 1 }}
-      >
-        {days.map((date, index) => {
-          const selected = date.getTime() === selectedDate.getTime();
-
-          return (
-            <Button
-              key={date.getTime()}
-              type="button"
-              shape="square"
-              variant={selected ? "contained" : "outlined"}
-              aria-pressed={selected}
-              aria-label={date.toLocaleDateString(undefined, {
-                dateStyle: "full",
-              })}
-              onClick={() => setSelectedDate(date)}
-              sx={{
-                flexDirection: "column",
-                flex: "1 0 80px",
-                minHeight: 80,
-              }}
-            >
-              <span>
-                {index === 0
-                  ? "Today"
-                  : date.toLocaleDateString(undefined, {
-                      weekday: "short",
-                    })}
-              </span>
-
-              <span>
-                {date.toLocaleDateString(undefined, {
-                  month: "short",
-                  day: "numeric",
-                })}
-              </span>
-            </Button>
-          );
-        })}
-      </Box>
+      <CalendarDateSelector
+        days={days}
+        selectedDate={selectedDate}
+        onSelect={setSelectedDate}
+      />
 
       <h2>
         {selectedDate.toLocaleDateString(undefined, {
@@ -154,26 +104,11 @@ export default function CalendarPage({ family }) {
             )}
           </section>
 
-          <section>
-            <h3>Tasks</h3>
-
-            {visibleTasks.length === 0 ? (
-              <p>No tasks for this date.</p>
-            ) : (
-              <ul>
-                {visibleTasks.map((item) => (
-                  <Item
-                    key={item.id}
-                    item={item}
-                    members={members}
-                    assignments={assignments.filter(
-                      (assignment) => assignment.item === item.id,
-                    )}
-                  />
-                ))}
-              </ul>
-            )}
-          </section>
+          <CalendarTaskList
+            tasks={visibleTasks}
+            members={calendarData.members}
+            assignments={calendarData.assignments}
+          />
         </>
       )}
     </>
