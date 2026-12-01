@@ -5,7 +5,8 @@ import Typography from "@mui/material/Typography";
 import TodayView from "../components/today/TodayView.jsx";
 import { saveAssignments } from "../services/assignmentService.js";
 import { loadFamilyData } from "../services/familyDataService.js";
-import { addItem, setItemCompleted, updateItem } from "../services/itemService.js";
+import { addItem, deleteItem, setItemCompleted, updateItem } from "../services/itemService.js";
+import { createPendingDelete } from "../services/pendingDelete.js";
 import { planToday } from "../services/today.js";
 
 /**
@@ -26,18 +27,30 @@ async function saveItemToDatabase({ family, member, item, values }) {
   }
 }
 
-/** The ids in each section (see planToday), and the time they were worked out for. */
-function layOut(items, now) {
-  const plan = planToday(items, now);
+/** The ids in each section (see planToday) for `memberId`, and the time they were worked out for. */
+function layOut(items, assignments, members, memberId, now) {
+  const plan = planToday(items, assignments, members, memberId, now);
   const ids = (section) => section.map((item) => item.id);
-  return { now, urgent: ids(plan.urgent), schedule: ids(plan.schedule), anytime: ids(plan.anytime) };
+  return {
+    now,
+    urgent: ids(plan.urgent),
+    mine: ids(plan.mine),
+    unassigned: ids(plan.unassigned),
+    eventsToday: ids(plan.eventsToday),
+    eventsTomorrow: ids(plan.eventsTomorrow),
+  };
 }
 
 /**
- * The Today page. It loads the family's items, members and assignments, lets planToday
- * (services/today.js) decide what's urgent, what's on the schedule and which tasks have no date,
- * and saves a ticked task and a task or event from the item dialog.
+ * The Today page: the signed-in member's overview. It loads the family's items, members and
+ * assignments, lets planToday (services/today.js) decide what's urgent, which tasks are the
+ * member's, which tasks nobody is assigned to, and which events are today and tomorrow, and saves
+ * a ticked task and a task or event from the item dialog.
  * TodayView draws it.
+ *
+ * Deleting from the dialog hides the item at once, and only deletes it from the database when its
+ * Undo time is up (see createPendingDelete), or straight away when another item is deleted or the
+ * page is left. If that fails, the item shows up again where it was.
  *
  * Which section an item is in is worked out when the page loads, and again after an item is saved
  * from the dialog (it may belong somewhere else now). Not when a task is ticked: a ticked urgent
@@ -52,6 +65,39 @@ export default function TodayPage({ family, member }) {
   const [reload, setReload] = useState(0);
   const [savingIds, setSavingIds] = useState([]);
   const [saveError, setSaveError] = useState("");
+  // The item waiting for its Undo time to run out, and the items being deleted from the database.
+  const [pendingItem, setPendingItem] = useState(null);
+  const [deletingIds, setDeletingIds] = useState([]);
+
+  /**
+   * Deletes `item` from the database and then from the page. If that fails, the item is shown again
+   * with an error. It never throws: the Undo timer doesn't wait for it. The controller below keeps
+   * the first render's copy, so it only uses setters.
+   */
+  async function commitDelete(item) {
+    setDeletingIds((ids) => [...ids, item.id]);
+    try {
+      await deleteItem(item.id);
+      setData((current) => ({
+        ...current,
+        items: current.items.filter((other) => other.id !== item.id),
+        assignments: current.assignments.filter((assignment) => assignment.item !== item.id),
+      }));
+    } catch {
+      setSaveError(`Couldn't delete "${item.title}". Try again.`);
+    } finally {
+      setDeletingIds((ids) => ids.filter((id) => id !== item.id));
+    }
+  }
+
+  // Made once, so the pending item and its timer last as long as the page.
+  const [undoableDelete] = useState(() => createPendingDelete({ commit: commitDelete, onChange: setPendingItem }));
+  // Leaving the page finishes a pending delete.
+  useEffect(() => {
+    return () => {
+      undoableDelete.flush();
+    };
+  }, [undoableDelete]);
 
   useEffect(() => {
     let active = true;
@@ -63,7 +109,7 @@ export default function TodayPage({ family, member }) {
         const loaded = await loadFamilyData(family);
         if (!active) return;
         // Ids, so the items themselves can change (ticked) without moving.
-        setData({ ...loaded, ...layOut(loaded.items, new Date()) });
+        setData({ ...loaded, ...layOut(loaded.items, loaded.assignments, loaded.members, member?.id, new Date()) });
       } catch (error) {
         if (active) setLoadError(error.message || "Could not load today. Please try again.");
       } finally {
@@ -75,7 +121,7 @@ export default function TodayPage({ family, member }) {
     return () => {
       active = false;
     };
-  }, [family, reload]);
+  }, [family, member?.id, reload]);
 
   function setCompleted(id, completed) {
     setData((current) => ({
@@ -99,22 +145,31 @@ export default function TodayPage({ family, member }) {
     }
   }
 
-  /** Puts an item saved from the dialog on the page, with its `assignments` if they were saved too. */
+  /**
+   * Puts an item saved from the dialog on the page, with its `assignments` if they were saved too.
+   * The sections are worked out with the new assignments, so a task moves if who's involved changed.
+   */
   function showSaved(saved, assignments) {
     setData((current) => {
       const items = current.items.some((item) => item.id === saved.id)
         // The tick shown here wins: a tick may still be on its way to the database.
         ? current.items.map((item) => (item.id === saved.id ? { ...saved, completed: item.completed } : item))
         : [...current.items, saved];
+      const nextAssignments = assignments
+        ? [...current.assignments.filter((assignment) => assignment.item !== saved.id), ...assignments]
+        : current.assignments;
       return {
         ...current,
         items,
-        assignments: assignments
-          ? [...current.assignments.filter((assignment) => assignment.item !== saved.id), ...assignments]
-          : current.assignments,
-        ...layOut(items, new Date()),
+        assignments: nextAssignments,
+        ...layOut(items, nextAssignments, current.members, member?.id, new Date()),
       };
     });
+  }
+
+  function handleDelete(item) {
+    setSaveError("");
+    undoableDelete.start(item);
   }
 
   async function handleSaveItem(item, values) {
@@ -143,13 +198,19 @@ export default function TodayPage({ family, member }) {
   }
 
   const byId = new Map(data.items.map((item) => [item.id, item]));
+  // Leaves out the pending item and items being deleted. A deleted item's id can still be in a
+  // section until the sections are worked out again.
+  const shown = (id) => byId.has(id) && id !== pendingItem?.id && !deletingIds.includes(id);
+  const itemsOf = (ids) => ids.filter(shown).map((id) => byId.get(id));
   return (
     <TodayView
       familyName={family.name}
       now={data.now}
-      urgent={data.urgent.map((id) => byId.get(id))}
-      schedule={data.schedule.map((id) => byId.get(id))}
-      anytime={data.anytime.map((id) => byId.get(id))}
+      urgent={itemsOf(data.urgent)}
+      mine={itemsOf(data.mine)}
+      unassigned={itemsOf(data.unassigned)}
+      eventsToday={itemsOf(data.eventsToday)}
+      eventsTomorrow={itemsOf(data.eventsTomorrow)}
       members={data.members}
       assignments={data.assignments}
       memberId={member?.id}
@@ -157,6 +218,10 @@ export default function TodayPage({ family, member }) {
       error={saveError}
       onToggle={handleToggle}
       onSaveItem={handleSaveItem}
+      pendingDelete={pendingItem}
+      onDeleteItem={handleDelete}
+      onUndoDelete={undoableDelete.undo}
+      onDeleteNow={undoableDelete.flush}
     />
   );
 }

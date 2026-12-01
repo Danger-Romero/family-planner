@@ -15,7 +15,8 @@ function startOfDay(date) {
   return start;
 }
 
-function startOfNextDay(date) {
+/** Midnight at the start of the day after `date`. */
+export function startOfNextDay(date) {
   const next = startOfDay(date);
   next.setDate(next.getDate() + 1);
   return next;
@@ -59,6 +60,12 @@ export function urgencyLabel(task, now) {
 export function dueLabel(task, now) {
   if (!task.dueAt) return "";
   return sameDay(task.dueAt, now) ? clockTime(task.dueAt) : dayLabel(task.dueAt);
+}
+
+/** When a task that isn't urgent is due: "by 15:00" today, "Wed 21 Oct" on another day, "" without a date. */
+export function deadlineLabel(task, now) {
+  if (!task.dueAt) return "";
+  return sameDay(task.dueAt, now) ? `by ${clockTime(task.dueAt)}` : dayLabel(task.dueAt);
 }
 
 /** Does the event take up the whole of the day that `now` is in? */
@@ -105,25 +112,52 @@ function timeInDay(item, now) {
 
 const byTitle = (first, second) => first.title.localeCompare(second.title);
 
+/** Soonest due first, tasks without a date last; the same due time by title. */
+const byDue = (first, second) =>
+  (first.dueAt ?? Infinity) - (second.dueAt ?? Infinity) || byTitle(first, second);
+
+/** The family's events on the day of `day`: all-day events first, then in time order. */
+function eventsOn(items, day) {
+  return items
+    .filter((item) => item.kind === "event" && isOnDay(item, day))
+    .sort((first, second) => timeInDay(first, day) - timeInDay(second, day) || byTitle(first, second));
+}
+
 /**
- * The three sections of the Today page:
- * - `urgent`: urgent tasks (see isUrgent), overdue and soonest first, flagged ones without a date last;
- * - `schedule`: the day's other tasks and events, all-day events first, then in time order;
- * - `anytime`: unfinished tasks without a date, by title. They belong to no day, so they're on every one.
- * Done tasks stay in the schedule (crossed out). Tasks due on a later day aren't on Today.
+ * The sections of the Today page, for the member `memberId` who is signed in:
+ * - `urgent`: the whole family's urgent tasks (see isUrgent), overdue and soonest first, flagged
+ *   ones without a date last;
+ * - `mine`: the other tasks where `memberId` is responsible or attending, whatever the date. An
+ *   adult also gets the tasks whose people all lack a login (a child without a phone, say), since
+ *   nobody involved could see those on their own page;
+ * - `unassigned`: the other tasks nobody is responsible for or attending;
+ * - `eventsToday` and `eventsTomorrow`: the whole family's events on each day, all-day events
+ *   first, then in time order. An event that runs over both days is in both.
+ * `mine` and `unassigned` are soonest due first, tasks without a date last. Each task is in one
+ * section at most: an urgent task is only under `urgent`, and a task only other members have a
+ * role in isn't listed unless it's urgent. A done task stays (crossed out) if it's due today;
+ * other done tasks are left out. `assignments` are { item, member, role } as from loadAssignments;
+ * `members` are the family's members, as from loadMembers.
  */
-export function planToday(items, now) {
-  const urgent = items
-    .filter((item) => isUrgent(item, now))
-    .sort((first, second) =>
-      (first.dueAt ?? Infinity) - (second.dueAt ?? Infinity) || byTitle(first, second));
-  const schedule = items
-    .filter((item) => !isUrgent(item, now) && isOnDay(item, now))
-    .sort((first, second) => timeInDay(first, now) - timeInDay(second, now) || byTitle(first, second));
-  const anytime = items
-    .filter((item) => item.kind === "task" && !item.completed && !item.dueAt && !isUrgent(item, now))
-    .sort(byTitle);
-  return { urgent, schedule, anytime };
+export function planToday(items, assignments, members, memberId, now) {
+  const withLogin = new Set(members.filter((member) => member.user).map((member) => member.id));
+  const isAdult = members.some((member) => member.id === memberId && member.memberType === "adult");
+  const itemsOf = (list) => new Set(list.map((assignment) => assignment.item));
+  const assigned = itemsOf(assignments);
+  const mineIds = itemsOf(assignments.filter((assignment) => assignment.member === memberId));
+  // Tasks someone with a login is involved in, so it's on their page.
+  const seen = itemsOf(assignments.filter((assignment) => withLogin.has(assignment.member)));
+  const isMine = (task) => mineIds.has(task.id) || (isAdult && assigned.has(task.id) && !seen.has(task.id));
+  const urgent = items.filter((item) => isUrgent(item, now)).sort(byDue);
+  const listed = items.filter((item) =>
+    item.kind === "task" && !isUrgent(item, now) && (!item.completed || isOnDay(item, now)));
+  return {
+    urgent,
+    mine: listed.filter(isMine).sort(byDue),
+    unassigned: listed.filter((task) => !assigned.has(task.id)).sort(byDue),
+    eventsToday: eventsOn(items, now),
+    eventsTomorrow: eventsOn(items, startOfNextDay(now)),
+  };
 }
 
 /** "2026-10-19": the day of a date as the value of a date field, in local time. "" for no date. */
@@ -134,6 +168,34 @@ export function dateInput(date) {
 
 /** "15:00": the time of a date as the value of a time field. "" for no date. */
 export const timeInput = (date) => (date ? clockTime(date) : "");
+
+/**
+ * Can the item dialog hold the item's times? It has one date with a start and an end time, or
+ * all day, so it can't hold an event that runs over more than one day (made on another page, say).
+ * - A timed event fits when it ends on the day it starts. One that ends at midnight or later
+ *   (overnight, say) doesn't: its Ends field would be before Starts.
+ * - An all-day event fits when it's over by the midnight that ends its first day. The end is when
+ *   it's over (as in isOnDay), and the dialog saves an all-day event without an end, which means
+ *   the same.
+ * Tasks, new items (null) and events without an end always fit.
+ */
+export function fitsItemForm(item) {
+  if (item?.kind !== "event" || !item.endsAt) return true;
+  if (item.allDay) return item.endsAt <= startOfNextDay(item.startsAt);
+  return sameDay(item.startsAt, item.endsAt);
+}
+
+/**
+ * When an event that runs over more than one day (see fitsItemForm) starts and ends:
+ * "Fri 16 Oct, 08:00 – Sun 18 Oct, 20:00", or only the days when it's all day: "Fri 16 Oct – Sun
+ * 18 Oct". The end is when it's over, so an all-day event that ends at midnight was last on the
+ * day before.
+ */
+export function spanLabel(event) {
+  if (event.allDay) return `${dayLabel(event.startsAt)} – ${dayLabel(new Date(event.endsAt - 1))}`;
+  const dayAndTime = (date) => `${dayLabel(date)}, ${clockTime(date)}`;
+  return `${dayAndTime(event.startsAt)} – ${dayAndTime(event.endsAt)}`;
+}
 
 /**
  * Who is involved in an item, from its assignments: { [member id]: "responsible" | "attending" }.
@@ -156,15 +218,17 @@ function dateAt(date, time) {
 /**
  * The item dialog's fields as the values to save, or { error } saying what to fix.
  *
- * The fields are { kind, title, date, time, starts, ends, allDay, important, roles }: `date` as a
- * date field's value ("2026-10-19"), `time`, `starts` and `ends` as time fields' ("15:00"), and
- * `roles` as from rolesOf.
+ * The fields are { kind, title, date, time, starts, ends, allDay, important, roles, keptTimes }:
+ * `date` as a date field's value ("2026-10-19"), `time`, `starts` and `ends` as time fields'
+ * ("15:00"), `roles` as from rolesOf, and `keptTimes` null or an event the form can't hold (see
+ * fitsItemForm).
  * - A task is due on `date` at `time` (the end of the day without a time), or has no date.
  *   Gives { values: { kind, title, dueAt, manuallyUrgent, assignments } }.
- * - An event is on `date`, from `starts` to `ends` (no end without one), or all day.
- *   Gives { values: { kind, title, startsAt, endsAt, allDay, assignments } }.
+ * - An event is on `date`, from `starts` to `ends` (no end without one), or all day. With
+ *   `keptTimes`, it keeps that event's startsAt, endsAt and allDay, and the date and time fields
+ *   don't count. Gives { values: { kind, title, startsAt, endsAt, allDay, assignments } }.
  */
-export function readItemForm({ kind, title, date, time, starts, ends, allDay, important, roles }) {
+export function readItemForm({ kind, title, date, time, starts, ends, allDay, important, roles, keptTimes }) {
   if (!title.trim()) return { error: "Enter a title." };
   const assignments = Object.entries(roles).map(([member, role]) => ({ member, role }));
   const values = { kind, title: title.trim() };
@@ -173,6 +237,11 @@ export function readItemForm({ kind, title, date, time, starts, ends, allDay, im
     const dueAt = date ? dateAt(date, time || "23:59") : null;
     if (date && !dueAt) return { error: "Enter a valid date and deadline." };
     return { values: { ...values, dueAt, manuallyUrgent: important, assignments } };
+  }
+
+  if (keptTimes) {
+    const { startsAt, endsAt, allDay: keptAllDay } = keptTimes;
+    return { values: { ...values, startsAt, endsAt, allDay: keptAllDay, assignments } };
   }
 
   if (!date) return { error: "Pick the day of the event." };

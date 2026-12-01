@@ -6,8 +6,36 @@ import { peopleOf } from "../../services/today.js";
 import EventCard from "./EventCard.jsx";
 import TaskCard from "./TaskCard.jsx";
 
-/** A titled list of cards. Without items it shows `empty`, or nothing at all. */
-function Section({ title, items, renderItem, empty }) {
+/**
+ * One item as a TaskCard or an EventCard. `urgent`: the card says why it's urgent. `day`: the day
+ * an event is listed under, for its times. `onEdit(item)`: tapping the card opens it. With
+ * `readOnly`, a task only shows whether it's done, and the card can't be ticked or opened.
+ */
+function ItemCard({
+  item, now, members, assignments, savingIds = [], readOnly = false, onToggle, onEdit, urgent = false, day = now,
+}) {
+  const people = peopleOf(item.id, assignments, members);
+  return item.kind === "task" ? (
+    <TaskCard
+      task={item}
+      people={people}
+      now={now}
+      urgent={urgent}
+      saving={savingIds.includes(item.id)}
+      readOnly={readOnly}
+      onToggle={onToggle}
+      onEdit={onEdit}
+    />
+  ) : (
+    <EventCard event={item} people={people} day={day} onEdit={readOnly ? undefined : onEdit} />
+  );
+}
+
+/**
+ * A titled list of item cards; `cards` is what each ItemCard gets besides its item. Without items
+ * it shows `empty`, or nothing at all.
+ */
+export function Section({ title, items, cards, empty }) {
   const id = useId();
   if (items.length === 0 && !empty) return null;
   return (
@@ -22,43 +50,27 @@ function Section({ title, items, renderItem, empty }) {
       ) : (
         // role="list": Safari drops the list semantics of a list without bullets.
         <Stack component="ul" role="list" sx={{ listStyle: "none", m: 0, p: 0, gap: 1 }}>
-          {items.map(renderItem)}
+          {items.map((item) => <ItemCard key={item.id} item={item} {...cards} />)}
         </Stack>
       )}
     </Box>
   );
 }
 
-/** Shared Today lists; readOnly shows task status without completion or editing controls. */
+/**
+ * The family's Urgent, Schedule and Anytime lists (see planWallDisplay), as the wall display shows
+ * them. readOnly shows task status without completion or editing controls.
+ */
 export default function TodaySections({
   now, urgent, schedule, anytime = [], members, assignments, savingIds = [],
   readOnly = false, onToggle, onEdit,
 }) {
-  const card = (urgentSection) => (item) => {
-    const people = peopleOf(item.id, assignments, members);
-    return item.kind === "task" ? (
-      <TaskCard
-        key={item.id}
-        task={item}
-        people={people}
-        now={now}
-        urgent={urgentSection}
-        saving={savingIds.includes(item.id)}
-        readOnly={readOnly}
-        onToggle={onToggle}
-        onEdit={onEdit}
-      />
-    ) : (
-      // Support both EventCard date props while the Today branch is being integrated.
-      <EventCard key={item.id} event={item} people={people} now={now} day={now} />
-    );
-  };
-
+  const cards = { now, members, assignments, savingIds, readOnly, onToggle, onEdit };
   return (
     <>
-      <Section title="Urgent" items={urgent} renderItem={card(true)} />
-      <Section title="Schedule" items={schedule} renderItem={card(false)} empty="Nothing planned for today." />
-      <Section title="Anytime" items={anytime} renderItem={card(false)} />
+      <Section title="Urgent" items={urgent} cards={{ ...cards, urgent: true }} />
+      <Section title="Schedule" items={schedule} cards={cards} empty="Nothing planned for today." />
+      <Section title="Anytime" items={anytime} cards={cards} />
     </>
   );
 }

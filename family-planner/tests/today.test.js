@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  clockTime, dateInput, dayLabel, dueLabel, eventTimes, fullDate, isUrgent, peopleOf, planToday,
-  readItemForm, rolesOf, timeInput, urgencyLabel,
+  clockTime, dateInput, dayLabel, deadlineLabel, dueLabel, eventTimes, fitsItemForm, fullDate, isUrgent, peopleOf,
+  planToday, readItemForm, rolesOf, spanLabel, startOfNextDay, timeInput, urgencyLabel,
 } from "../src/services/today.js";
 
 // Monday 19 October 2026, 10:00 local time.
@@ -61,45 +61,109 @@ test("eventTimes fills the time column, also for events that cross midnight", ()
   assert.deepEqual(eventTimes(event("a", at(12, 0, 18), at(12, 0, 20)), now), { start: "All day", end: null });
 });
 
-test("planToday puts urgent tasks first and today's other items in time order", () => {
-  const items = [
-    task("sign up", { dueAt: at(12) }),
-    task("pay", { dueAt: at(9, 0, 21), manuallyUrgent: true }),
-    event("school run", at(7, 45), at(8, 15)),
-    task("pack kit", { dueAt: at(15) }),
-    event("football", at(15, 30), at(16, 30)),
-    event("dentist", at(16), at(16, 45)),
-    task("groceries", { dueAt: at(19) }),
-    task("tomorrow", { dueAt: at(9, 0, 20) }),
-    event("tomorrow's event", at(9, 0, 20)),
-    task("done", { dueAt: at(9), completed: true }),
-    event("yesterday", at(20, 0, 18), at(22, 0, 18)),
-    event("ends at midnight", at(22, 0, 18), at(0)),
-    event("night", at(22, 0, 18), at(1)),
-    event("holiday", at(0), at(0, 0, 20), { allDay: true }),
-    task("forgot", { dueAt: at(18, 0, 18) }),
-    task("someday"),
-    task("flagged someday", { manuallyUrgent: true }),
-    task("old chore", { completed: true }),
-  ];
-  const plan = planToday(items, now);
-  assert.deepEqual(plan.urgent.map((item) => item.id), ["forgot", "sign up", "pay", "flagged someday"]);
-  assert.deepEqual(plan.schedule.map((item) => item.id),
-    ["holiday", "night", "school run", "done", "pack kit", "football", "dentist", "groceries"]);
-  // Unfinished tasks without a date: they have no day, so they're always on Today.
-  assert.deepEqual(plan.anytime.map((item) => item.id), ["someday"]);
+test("deadlineLabel says when a task that isn't urgent is due", () => {
+  assert.equal(deadlineLabel(task("a", { dueAt: at(15) }), now), "by 15:00");
+  assert.equal(deadlineLabel(task("a", { dueAt: at(9, 0, 21) }), now), "Wed 21 Oct");
+  assert.equal(deadlineLabel(task("a", { dueAt: at(18, 0, 18), completed: true }), now), "Sun 18 Oct");
+  assert.equal(deadlineLabel(task("a"), now), "");
 });
 
-test("tasks without a date are listed under anytime, by title", () => {
-  const plan = planToday([task("Water plants"), task("Fix bike light"), task("Done", { completed: true })], now);
-  assert.deepEqual(plan.anytime.map((item) => item.id), ["Fix bike light", "Water plants"]);
-  assert.deepEqual(plan.urgent, []);
-  assert.deepEqual(plan.schedule, []);
+test("startOfNextDay is tomorrow at midnight, and eventTimes reads events as seen on that day", () => {
+  const tomorrow = startOfNextDay(now);
+  assert.deepEqual(tomorrow, at(0, 0, 20));
+  assert.deepEqual(eventTimes(event("a", at(8, 0, 20), at(9, 0, 20)), tomorrow), { start: "08:00", end: "09:00" });
+  assert.deepEqual(eventTimes(event("a", at(22), at(2, 0, 20)), tomorrow), { start: "Until", end: "02:00" });
+});
+
+const assignment = (item, member, role = "responsible") => ({ item, member, role });
+const ids = (section) => section.map((item) => item.id);
+// Two adults with a login.
+const family = [
+  { id: "me", memberType: "adult", user: "u1" },
+  { id: "mor", memberType: "adult", user: "u2" },
+];
+
+test("planToday splits the page into urgent, my tasks, not assigned, and events today and tomorrow", () => {
+  const items = [
+    task("mine later", { dueAt: at(9, 0, 21) }),
+    task("mine today", { dueAt: at(15) }),
+    task("mine someday"),
+    task("mine done today", { dueAt: at(9), completed: true }),
+    task("mine done earlier", { dueAt: at(9, 0, 18), completed: true }),
+    task("mine done someday", { completed: true }),
+    task("mine urgent", { dueAt: at(11) }),
+    task("mor's", { dueAt: at(15) }),
+    task("mor's overdue", { dueAt: at(18, 0, 18) }),
+    task("nobody's", { dueAt: at(9, 0, 20) }),
+    task("nobody's someday"),
+    task("nobody's flagged", { manuallyUrgent: true }),
+    event("holiday", at(0), at(0, 0, 20), { allDay: true }),
+    event("school run", at(7, 45), at(8, 15)),
+    event("football", at(15, 30), at(16, 30)),
+    event("night out", at(22), at(2, 0, 20)),
+    event("parents' meeting", at(8, 0, 20)),
+    event("tomorrow all day", at(0, 0, 20), at(0, 0, 21), { allDay: true }),
+    event("yesterday", at(20, 0, 18), at(22, 0, 18)),
+    event("wednesday", at(9, 0, 21)),
+  ];
+  const assignments = [
+    ...["mine later", "mine someday", "mine done today", "mine done earlier", "mine done someday", "mine urgent"]
+      .map((id) => assignment(id, "me")),
+    assignment("mine today", "me", "attending"),
+    assignment("mor's", "mor"),
+    assignment("mor's overdue", "mor"),
+    assignment("football", "mor", "attending"),
+  ];
+  const plan = planToday(items, assignments, family, "me", now);
+  // Everyone's urgent tasks, overdue and soonest first, flagged ones without a date last.
+  assert.deepEqual(ids(plan.urgent), ["mor's overdue", "mine urgent", "nobody's flagged"]);
+  // Responsible or attending, any date; done only if due today; by due time, undated last.
+  assert.deepEqual(ids(plan.mine), ["mine done today", "mine today", "mine later", "mine someday"]);
+  assert.deepEqual(ids(plan.unassigned), ["nobody's", "nobody's someday"]);
+  // The whole family's events, all-day first, then by time on that day.
+  assert.deepEqual(ids(plan.eventsToday), ["holiday", "school run", "football", "night out"]);
+  assert.deepEqual(ids(plan.eventsTomorrow), ["tomorrow all day", "night out", "parents' meeting"]);
 });
 
 test("items at the same time are in title order", () => {
-  const plan = planToday([event("b", at(15), at(16)), task("a", { dueAt: at(15) })], now);
-  assert.deepEqual(plan.schedule.map((item) => item.id), ["a", "b"]);
+  const items = [task("b", { dueAt: at(15) }), task("a", { dueAt: at(15) }), event("d", at(15), at(16)), event("c", at(15))];
+  const plan = planToday(items, [assignment("a", "me"), assignment("b", "me")], family, "me", now);
+  assert.deepEqual(ids(plan.mine), ["a", "b"]);
+  assert.deepEqual(ids(plan.eventsToday), ["c", "d"]);
+});
+
+test("without a signed-in member, my tasks is empty and the rest is unchanged", () => {
+  const plan = planToday([task("a", { dueAt: at(15) }), task("b")], [assignment("a", "me")], family, undefined, now);
+  assert.deepEqual(plan.mine, []);
+  assert.deepEqual(ids(plan.unassigned), ["b"]);
+});
+
+test("adults also get the tasks of members without a login, so those tasks aren't lost", () => {
+  const members = [
+    ...family,
+    { id: "kid", memberType: "child", user: "u3" },
+    { id: "emil", memberType: "child", user: null },
+  ];
+  const items = [
+    task("emil's chore"),
+    task("emil and mor", { dueAt: at(9, 0, 21) }),
+    task("gone member's"),
+  ];
+  const assignments = [
+    assignment("emil's chore", "emil"),
+    assignment("emil and mor", "emil"),
+    assignment("emil and mor", "mor", "attending"),
+    // A member who is no longer in the family can't see it either.
+    assignment("gone member's", "ghost"),
+  ];
+  const mineFor = (memberId) => ids(planToday(items, assignments, members, memberId, now).mine);
+  assert.deepEqual(mineFor("me"), ["emil's chore", "gone member's"]);
+  // Mor has a login and a role, so "emil and mor" is only hers.
+  assert.deepEqual(mineFor("mor"), ["emil and mor", "emil's chore", "gone member's"]);
+  // A child with a login only gets their own tasks.
+  assert.deepEqual(mineFor("kid"), []);
+  // They're assigned to someone, so they're never under Not assigned.
+  assert.deepEqual(planToday(items, assignments, members, "me", now).unassigned, []);
 });
 
 test("peopleOf splits an item's people into responsible and attending, by name", () => {
@@ -135,9 +199,37 @@ test("rolesOf gives each involved member one role, responsible if they have both
   assert.deepEqual(rolesOf([]), {});
 });
 
+test("fitsItemForm: the item dialog holds an event on one day, but not one that runs over more days", () => {
+  // Tasks, new items and events without an end always fit.
+  assert.equal(fitsItemForm(null), true);
+  assert.equal(fitsItemForm(task("a", { dueAt: at(15) })), true);
+  assert.equal(fitsItemForm(event("a", at(18))), true);
+  // A timed event fits when it ends on the day it starts.
+  assert.equal(fitsItemForm(event("a", at(15, 30), at(16, 30))), true);
+  assert.equal(fitsItemForm(event("a", at(8), at(23, 59))), true);
+  // Overnight, ending at midnight or over several days, the Ends field would be before Starts.
+  assert.equal(fitsItemForm(event("a", at(22), at(1, 0, 20))), false);
+  assert.equal(fitsItemForm(event("a", at(22), at(0, 0, 20))), false);
+  assert.equal(fitsItemForm(event("a", at(8, 0, 16), at(20, 0, 18))), false);
+  // All day, it fits when it's over by the midnight that ends its day (saved without an end, it's the same).
+  assert.equal(fitsItemForm(event("a", at(0), null, { allDay: true })), true);
+  assert.equal(fitsItemForm(event("a", at(0), at(12), { allDay: true })), true);
+  assert.equal(fitsItemForm(event("a", at(0), at(0, 0, 20), { allDay: true })), true);
+  assert.equal(fitsItemForm(event("a", at(0), at(0, 1, 20), { allDay: true })), false);
+  assert.equal(fitsItemForm(event("a", at(0, 0, 16), at(0, 0, 19), { allDay: true })), false);
+});
+
+test("spanLabel says when an event that runs over more than one day starts and ends", () => {
+  assert.equal(spanLabel(event("a", at(8, 0, 16), at(20, 0, 18))), "Fri 16 Oct, 08:00 – Sun 18 Oct, 20:00");
+  assert.equal(spanLabel(event("a", at(22), at(1, 0, 20))), "Mon 19 Oct, 22:00 – Tue 20 Oct, 01:00");
+  // All day, only the days. An end at midnight is when it's over, so its last day is the one before.
+  assert.equal(spanLabel(event("a", at(0, 0, 16), at(0, 0, 19), { allDay: true })), "Fri 16 Oct – Sun 18 Oct");
+  assert.equal(spanLabel(event("a", at(0, 0, 16), at(12, 0, 18), { allDay: true })), "Fri 16 Oct – Sun 18 Oct");
+});
+
 const form = (fields) => ({
   kind: "task", title: "Pack football kit", date: "", time: "", starts: "", ends: "", allDay: false,
-  important: false, roles: {}, ...fields,
+  important: false, roles: {}, keptTimes: null, ...fields,
 });
 
 test("readItemForm turns a task's fields into the values to save", () => {
@@ -173,4 +265,28 @@ test("readItemForm turns an event's fields into the values to save", () => {
   assert.deepEqual(event({ date: "2026-10-19" }), { error: "Enter when the event starts." });
   assert.deepEqual(event({ date: "2026-10-19", starts: "15:30", ends: "15:30" }), { error: "The event has to end after it starts." });
   assert.deepEqual(event({ date: "2026-10-19", starts: "15:30", ends: "99:00" }), { error: "Enter a valid date and time." });
+});
+
+test("readItemForm keeps the times of an event the form can't hold, and saves the rest as edited", () => {
+  const overnight = event("party", at(22), at(1, 0, 20));
+  // The fields as the dialog loads them: Ends is before Starts, which would be an error.
+  assert.deepEqual(
+    readItemForm(form({
+      kind: "event", title: " Party ", date: "2026-10-19", starts: "22:00", ends: "01:00",
+      roles: { ella: "responsible" }, keptTimes: overnight,
+    })),
+    {
+      values: {
+        kind: "event", title: "Party", startsAt: at(22), endsAt: at(1, 0, 20), allDay: false,
+        assignments: [{ member: "ella", role: "responsible" }],
+      },
+    },
+  );
+  // The date and time fields don't count, not even an empty date.
+  const holiday = event("holiday", at(0, 0, 16), at(0, 0, 19), { allDay: true });
+  assert.deepEqual(readItemForm(form({ kind: "event", title: "Holiday", keptTimes: holiday })).values, {
+    kind: "event", title: "Holiday", startsAt: at(0, 0, 16), endsAt: at(0, 0, 19), allDay: true, assignments: [],
+  });
+  // The title still has to be there.
+  assert.deepEqual(readItemForm(form({ kind: "event", title: " ", keptTimes: overnight })), { error: "Enter a title." });
 });
