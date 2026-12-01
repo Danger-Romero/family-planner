@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Button from "@mui/material/Button";
 import CalendarDateSelector from "../components/CalendarDateSelector.jsx";
-import Item from "../components/Item.jsx";
+import CalendarTaskList from "../components/CalendarTaskList.jsx";
 import FamilyDayCalendar from "../components/FamilyDayCalendar.jsx";
 import { buildMemberCalendars, isOnDate } from "../services/calendar.js";
 import { loadFamilyData } from "../services/familyDataService.js";
@@ -104,26 +104,11 @@ export default function CalendarPage({ family }) {
             )}
           </section>
 
-          <section>
-            <h3>Tasks</h3>
-
-            {visibleTasks.length === 0 ? (
-              <p>No tasks for this date.</p>
-            ) : (
-              <ul>
-                {visibleTasks.map((item) => (
-                  <Item
-                    key={item.id}
-                    item={item}
-                    members={calendarData.members}
-                    assignments={calendarData.assignments.filter(
-                      (assignment) => assignment.item === item.id,
-                    )}
-                  />
-                ))}
-              </ul>
-            )}
-          </section>
+          <CalendarTaskList
+            tasks={visibleTasks}
+            members={calendarData.members}
+            assignments={calendarData.assignments}
+          />
         </>
       )}
     </>
