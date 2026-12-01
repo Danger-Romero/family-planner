@@ -7,11 +7,12 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Typography from "@mui/material/Typography";
+import { formatCalendarEventTime } from "../services/calendar.js";
 import { minTouchTarget } from "../theme/m3.js";
 
 /** Shows a member's event list, or the details of the selected event. */
 export default function CalendarEventsPanel({
-  open, calendar, selectedEventId, formatEventTime, onSelectEvent, onClose,
+  open, calendar, selectedEventId, onSelectEvent, onClose,
 }) {
   const closeButton = useRef(null);
   const titleId = useId();
@@ -50,7 +51,7 @@ export default function CalendarEventsPanel({
         {activeEvent ? (
           <>
             <Typography id={descriptionId} variant="bodyMedium">
-              {formatEventTime(activeEvent)}
+              {formatCalendarEventTime(activeEvent)}
             </Typography>
             <Typography variant="bodyMedium" sx={{ mt: 1 }}>
               For {calendar.member.name}
@@ -70,7 +71,7 @@ export default function CalendarEventsPanel({
               <Box key={event.id} component="li" sx={{ minWidth: 0 }}>
                 <ButtonBase
                   type="button"
-                  aria-label={`View event: ${event.title}, ${formatEventTime(event)}`}
+                  aria-label={`View event: ${event.title}, ${formatCalendarEventTime(event)}`}
                   onClick={() => selectEvent(event.id)}
                   sx={{
                     display: "flex",
@@ -95,7 +96,7 @@ export default function CalendarEventsPanel({
                     {event.title}
                   </Typography>
                   <Typography component="span" variant="bodySmall" sx={{ color: "text.secondary" }}>
-                    {formatEventTime(event)}
+                    {formatCalendarEventTime(event)}
                   </Typography>
                 </ButtonBase>
               </Box>

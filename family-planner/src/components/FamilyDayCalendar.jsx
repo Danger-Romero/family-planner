@@ -4,10 +4,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import CalendarEventTile from "./CalendarEventTile.jsx";
 import CalendarEventsPanel from "./CalendarEventsPanel.jsx";
-import {
-  formatCalendarEventTime,
-  layoutDayEvents,
-} from "../services/calendar.js";
+import { layoutDayEvents } from "../services/calendar.js";
 import { clockTime } from "../services/today.js";
 import { minTouchTarget } from "../theme/m3.js";
 
@@ -261,7 +258,6 @@ export default function FamilyDayCalendar({
                   <CalendarEventTile
                     event={event}
                     member={member}
-                    timeDescription={formatCalendarEventTime(event)}
                     interactive={canOpenAllDayDetails}
                     onOpen={() => openEvent(member.id, event.id)}
                   />
@@ -368,7 +364,6 @@ export default function FamilyDayCalendar({
                       <CalendarEventTile
                         event={event}
                         member={member}
-                        timeDescription={formatCalendarEventTime(event)}
                         fill
                         interactive={canOpenDetails}
                         onOpen={() => openEvent(member.id, event.id)}
@@ -385,7 +380,6 @@ export default function FamilyDayCalendar({
         open={panel.open}
         calendar={activeCalendar}
         selectedEventId={panel.eventId}
-        formatEventTime={formatCalendarEventTime}
         onSelectEvent={(eventId) => openEvent(panel.memberId, eventId)}
         onClose={closePanel}
       />

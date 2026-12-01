@@ -1,12 +1,12 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
-import { calendarEventEnd } from "../services/calendar.js";
+import { calendarEventEnd, formatCalendarEventTime } from "../services/calendar.js";
 import { clockTime } from "../services/today.js";
 import { minTouchTarget } from "../theme/m3.js";
 
-/** Small tiles stay visual; timeDescription gives interactive tiles their full date/time label. */
-export default function CalendarEventTile({ event, member, timeDescription, interactive, fill = false, onOpen }) {
+/** Small tiles stay visual; interactive tiles include a full date/time label. */
+export default function CalendarEventTile({ event, member, interactive, fill = false, onOpen }) {
   const content = (
     <>
       <Typography
@@ -59,7 +59,7 @@ export default function CalendarEventTile({ event, member, timeDescription, inte
   return interactive ? (
     <ButtonBase
       type="button"
-      aria-label={`${member.name}: ${event.title}, ${timeDescription}`}
+      aria-label={`${member.name}: ${event.title}, ${formatCalendarEventTime(event)}`}
       aria-haspopup="dialog"
       onClick={onOpen}
       sx={{
