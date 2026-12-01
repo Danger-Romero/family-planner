@@ -49,7 +49,8 @@ export default function TodaySections({
         onEdit={onEdit}
       />
     ) : (
-      <EventCard key={item.id} event={item} people={people} now={now} />
+      // Support both EventCard date props while the Today branch is being integrated.
+      <EventCard key={item.id} event={item} people={people} now={now} day={now} />
     );
   };
 

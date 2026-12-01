@@ -1,4 +1,45 @@
+import { isUrgent } from "./today.js";
+
 const MINUTE = 60_000;
+
+/** Family-wide Urgent, Schedule and Anytime, independent of the personal Today planner. */
+export function planWallDisplay(items, now) {
+  const dayStart = new Date(now);
+  dayStart.setHours(0, 0, 0, 0);
+  const nextDay = new Date(dayStart);
+  nextDay.setDate(nextDay.getDate() + 1);
+  const byTitle = (first, second) => first.title.localeCompare(second.title);
+
+  function isOnDay(item) {
+    if (item.kind === "task") {
+      return Boolean(item.dueAt) && item.dueAt >= dayStart && item.dueAt < nextDay;
+    }
+    if (!item.startsAt) return false;
+    return item.endsAt
+      ? item.startsAt < nextDay && item.endsAt > dayStart
+      : item.startsAt >= dayStart && item.startsAt < nextDay;
+  }
+
+  function timeInDay(item) {
+    if (item.kind === "task") return item.dueAt.getTime();
+    if (item.allDay || (item.endsAt && item.startsAt < dayStart && item.endsAt >= nextDay)) {
+      return -Infinity;
+    }
+    return Math.max(item.startsAt.getTime(), dayStart.getTime());
+  }
+
+  const urgent = items
+    .filter((item) => isUrgent(item, now))
+    .sort((first, second) =>
+      (first.dueAt ?? Infinity) - (second.dueAt ?? Infinity) || byTitle(first, second));
+  const schedule = items
+    .filter((item) => !isUrgent(item, now) && isOnDay(item))
+    .sort((first, second) => timeInDay(first) - timeInDay(second) || byTitle(first, second));
+  const anytime = items
+    .filter((item) => item.kind === "task" && !item.completed && !item.dueAt && !isUrgent(item, now))
+    .sort(byTitle);
+  return { urgent, schedule, anytime };
+}
 
 /** Follow the local clock and refresh a mounted wall display. Returns its cleanup function. */
 export function watchWallDisplay({ load, onTime, onData, onError }) {

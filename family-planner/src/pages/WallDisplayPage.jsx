@@ -7,8 +7,8 @@ import FamilyDayCalendar from "../components/FamilyDayCalendar.jsx";
 import TodaySections from "../components/today/TodaySections.jsx";
 import { buildMemberCalendars } from "../services/calendar.js";
 import { loadFamilyData } from "../services/familyDataService.js";
-import { clockTime, fullDate, planToday } from "../services/today.js";
-import { watchWallDisplay } from "../services/wallDisplay.js";
+import { clockTime, fullDate } from "../services/today.js";
+import { planWallDisplay, watchWallDisplay } from "../services/wallDisplay.js";
 
 /** A viewport-sized wall display; Today and the calendar share one loaded dataset. */
 export default function WallDisplayPage({ family }) {
@@ -33,7 +33,7 @@ export default function WallDisplayPage({ family }) {
     setReload((count) => count + 1);
   }
 
-  const plan = data ? planToday(data.items, now) : null;
+  const plan = data ? planWallDisplay(data.items, now) : null;
   const today = new Date(now).setHours(0, 0, 0, 0);
   // A new Date every clock tick would rerun the calendar's initial scroll effect.
   const selectedDate = useMemo(() => new Date(today), [today]);

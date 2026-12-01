@@ -1,10 +1,57 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { watchWallDisplay } from "../src/services/wallDisplay.js";
+import { planWallDisplay, watchWallDisplay } from "../src/services/wallDisplay.js";
 
 const MINUTE = 60_000;
 const start = new Date(2026, 11, 1, 23, 59, 45).getTime();
 const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+const at = (day, hour = 0, minute = 0) => new Date(2026, 11, day, hour, minute);
+const task = (id, fields = {}) => ({ id, title: id, kind: "task", completed: false, dueAt: null, ...fields });
+const event = (id, startsAt, endsAt = null, allDay = false) =>
+  ({ id, title: id, kind: "event", startsAt, endsAt, allDay });
+const sectionIds = (plan) => Object.fromEntries(
+  Object.entries(plan).map(([section, items]) => [section, items.map((item) => item.id)]),
+);
+
+test("the wall planner keeps the whole family's urgent, scheduled and anytime items", () => {
+  const items = Object.freeze([
+    task("Parent's task", { dueAt: at(1, 20) }),
+    task("Child's task"),
+    task("Buy milk"),
+    task("overdue", { dueAt: at(1, 11) }),
+    task("soon", { dueAt: at(1, 15) }),
+    task("flagged", { manuallyUrgent: true }),
+    task("done today", { dueAt: at(1, 10), completed: true }),
+    task("done undated", { completed: true }),
+    task("tomorrow", { dueAt: at(2, 12) }),
+    event("All day", at(1), null, true),
+    event("Multi-day", at(0, 20), at(3)),
+    event("morning event", at(1, 9), at(1, 10)),
+    event("tomorrow's event", at(2, 9), at(2, 10)),
+  ].map(Object.freeze));
+  assert.deepEqual(sectionIds(planWallDisplay(items, at(1, 12))), {
+    urgent: ["overdue", "soon", "flagged"],
+    schedule: ["All day", "Multi-day", "morning event", "done today", "Parent's task"],
+    anytime: ["Buy milk", "Child's task"],
+  });
+});
+
+test("the wall planner advances the schedule at midnight and uses exclusive event ends", () => {
+  const items = [
+    event("ending at midnight", at(1, 23), at(2)),
+    event("overnight", at(1, 23), at(2, 1)),
+    event("starts at midnight", at(2), at(2, 1)),
+    event("no end", at(1, 23)),
+    event("all day tomorrow", at(2), null, true),
+    task("completed tomorrow", { dueAt: at(2), completed: true }),
+  ];
+  assert.deepEqual(sectionIds(planWallDisplay(items, at(1, 23, 59))).schedule,
+    ["ending at midnight", "no end", "overnight"]);
+  assert.deepEqual(sectionIds(planWallDisplay(items, at(2))).schedule,
+    ["all day tomorrow", "completed tomorrow", "overnight", "starts at midnight"]);
+  assert.deepEqual(sectionIds(planWallDisplay([], at(2))), { urgent: [], schedule: [], anytime: [] });
+});
 
 function watch(t, load = async () => ({ items: [] })) {
   t.mock.timers.enable({ apis: ["Date", "setTimeout", "setInterval"], now: start });
