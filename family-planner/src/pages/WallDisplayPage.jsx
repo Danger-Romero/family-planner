@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
@@ -7,37 +7,40 @@ import FamilyDayCalendar from "../components/FamilyDayCalendar.jsx";
 import TodaySections from "../components/today/TodaySections.jsx";
 import { buildMemberCalendars } from "../services/calendar.js";
 import { loadFamilyData } from "../services/familyDataService.js";
-import { fullDate, planToday } from "../services/today.js";
+import { clockTime, fullDate, planToday } from "../services/today.js";
+import { watchWallDisplay } from "../services/wallDisplay.js";
 
 /** A viewport-sized wall display; Today and the calendar share one loaded dataset. */
 export default function WallDisplayPage({ family }) {
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [now, setNow] = useState(() => new Date());
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
+  const loading = !data && !error;
 
-  useEffect(() => {
-    let active = true;
-
-    async function load() {
-      setLoading(true);
+  useEffect(() => watchWallDisplay({
+    load: () => loadFamilyData(family),
+    onTime: setNow,
+    onData: (loaded) => {
+      setData(loaded);
       setError("");
-      try {
-        const loaded = await loadFamilyData(family);
-        if (active) setData({ ...loaded, now: new Date() });
-      } catch (error) {
-        if (active) setError(error.message || "Could not load the wall display. Please try again.");
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
+    },
+    onError: (error) => setError(error.message || "Could not load the wall display. Please try again."),
+  }), [family, reload]);
 
-    load();
-    return () => { active = false; };
-  }, [family, reload]);
+  function retry() {
+    setError("");
+    setReload((count) => count + 1);
+  }
 
-  const plan = data ? planToday(data.items, data.now) : null;
-  const memberCalendars = data ? buildMemberCalendars(data, data.now) : [];
+  const plan = data ? planToday(data.items, now) : null;
+  const today = new Date(now).setHours(0, 0, 0, 0);
+  // A new Date every clock tick would rerun the calendar's initial scroll effect.
+  const selectedDate = useMemo(() => new Date(today), [today]);
+  const memberCalendars = useMemo(
+    () => data ? buildMemberCalendars(data, selectedDate) : [],
+    [data, selectedDate],
+  );
 
   return (
     <Box
@@ -66,11 +69,18 @@ export default function WallDisplayPage({ family }) {
             {family.name}
           </Typography>
           <Typography component="h1" variant="headlineMedium">Wall display</Typography>
-          {!loading && !error && data && (
-            <Typography variant="bodyMedium" sx={{ color: "text.secondary" }}>
-              {fullDate(data.now)}
-            </Typography>
-          )}
+          <Typography
+            component="time"
+            dateTime={now.toISOString()}
+            aria-label={`Current time: ${clockTime(now)}`}
+            variant="displayLarge"
+            sx={{ display: "block", my: 1, fontSize: "clamp(2rem, 6vw, 5rem)", lineHeight: 1.1, fontVariantNumeric: "tabular-nums" }}
+          >
+            {clockTime(now)}
+          </Typography>
+          <Typography variant="bodyMedium" sx={{ color: "text.secondary" }}>
+            {fullDate(now)}
+          </Typography>
         </Box>
 
         <Box
@@ -91,19 +101,22 @@ export default function WallDisplayPage({ family }) {
             },
           }}
         >
-          {loading ? (
-            <Typography role="status" variant="bodyMedium">Loading the wall display…</Typography>
-          ) : error ? (
-            <>
-              <Typography role="alert" variant="bodyMedium" sx={{ mb: 2 }}>{error}</Typography>
-              <Button variant="contained" onClick={() => setReload((count) => count + 1)}>
+          {error && (
+            <Box sx={{ mb: 2 }}>
+              <Typography role="alert" variant="bodyMedium" sx={{ mb: 2 }}>
+                {data && "Could not refresh. Showing the last loaded information. "}{error}
+              </Typography>
+              <Button variant="contained" onClick={retry}>
                 Try again
               </Button>
-            </>
+            </Box>
+          )}
+          {loading ? (
+            <Typography role="status" variant="bodyMedium">Loading the wall display…</Typography>
           ) : data && (
             <TodaySections
               {...plan}
-              now={data.now}
+              now={now}
               members={data.members}
               assignments={data.assignments}
               readOnly
@@ -120,12 +133,12 @@ export default function WallDisplayPage({ family }) {
         <Typography id="wall-family-calendar-heading" component="h2" variant="titleLarge" sx={{ flexShrink: 0, mb: 1 }}>
           Family calendar
         </Typography>
-        {!loading && !error && data && (
+        {data && (
           <Box sx={{ flex: 1, minWidth: 0, minHeight: 0 }}>
             {memberCalendars.length === 0 ? (
               <Typography variant="bodyMedium">No family members to show.</Typography>
             ) : (
-              <FamilyDayCalendar calendars={memberCalendars} selectedDate={data.now} height="100%" />
+              <FamilyDayCalendar calendars={memberCalendars} selectedDate={selectedDate} height="100%" />
             )}
           </Box>
         )}
