@@ -1,13 +1,9 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
-import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
 import Typography from "@mui/material/Typography";
 import CalendarEventTile from "./CalendarEventTile.jsx";
+import CalendarEventsPanel from "./CalendarEventsPanel.jsx";
 import { calendarEventEnd, layoutDayEvents } from "../services/calendar.js";
 import { clockTime } from "../services/today.js";
 import { minTouchTarget } from "../theme/m3.js";
@@ -46,11 +42,8 @@ function eventWhen(event) {
 export default function FamilyDayCalendar({ calendars, selectedDate, height = 500 }) {
   const scroller = useRef(null);
   const timelineStart = useRef(null);
-  const closeButton = useRef(null);
-  const titleId = useId();
-  const descriptionId = useId();
   const [columnWidth, setColumnWidth] = useState(0);
-  const [dialog, setDialog] = useState({
+  const [panel, setPanel] = useState({
     open: false,
     memberId: null,
     eventId: null,
@@ -73,22 +66,13 @@ export default function FamilyDayCalendar({ calendars, selectedDate, height = 50
   }, [calendars.length]);
 
   const activeCalendar = calendars.find(
-    ({ member }) => member.id === dialog.memberId,
-  );
-  const activeEvent = activeCalendar?.events.find(
-    (event) => event.id === dialog.eventId,
-  );
-  const dialogEvents = [...(activeCalendar?.events ?? [])].sort(
-    (first, second) =>
-      Number(second.allDay) - Number(first.allDay) ||
-      new Date(first.start) - new Date(second.start),
+    ({ member }) => member.id === panel.memberId,
   );
   const openEvent = (memberId, eventId) => {
-    setDialog({ open: true, memberId, eventId });
-    if (dialog.open) closeButton.current?.focus();
+    setPanel({ open: true, memberId, eventId });
   };
-  const closeDialog = () =>
-    setDialog((current) => ({ ...current, open: false }));
+  const closePanel = () =>
+    setPanel((current) => ({ ...current, open: false }));
 
   const dayStart = new Date(selectedDate);
   dayStart.setHours(0, 0, 0, 0);
@@ -202,7 +186,7 @@ export default function FamilyDayCalendar({ calendars, selectedDate, height = 50
                 aria-label={`View events for ${member.name} (${events.length})`}
                 aria-haspopup="dialog"
                 onClick={() =>
-                  setDialog({ open: true, memberId: member.id, eventId: null })
+                  setPanel({ open: true, memberId: member.id, eventId: null })
                 }
                 sx={{
                   display: "flex",
@@ -411,105 +395,14 @@ export default function FamilyDayCalendar({ calendars, selectedDate, height = 50
           ))}
         </Box>
       </Box>
-      <Dialog
-        open={dialog.open && Boolean(activeCalendar)}
-        onClose={closeDialog}
-        fullWidth
-        maxWidth="sm"
-        aria-labelledby={titleId}
-        aria-describedby={activeEvent ? descriptionId : undefined}
-      >
-        <DialogTitle
-          id={titleId}
-          component="h2"
-          variant="titleLarge"
-          sx={{ overflowWrap: "anywhere" }}
-        >
-          {activeEvent?.title ??
-            (activeCalendar
-              ? `Events for ${activeCalendar.member.name}`
-              : "Events")}
-        </DialogTitle>
-        <DialogContent sx={{ minWidth: 0, overflowWrap: "anywhere" }}>
-          {activeEvent ? (
-            <>
-              <Typography id={descriptionId} variant="bodyMedium">
-                {eventWhen(activeEvent)}
-              </Typography>
-              <Typography variant="bodyMedium" sx={{ mt: 1 }}>
-                For {activeCalendar.member.name}
-              </Typography>
-            </>
-          ) : dialogEvents.length === 0 ? (
-            <Typography variant="bodyMedium">
-              No events for this date.
-            </Typography>
-          ) : (
-            <Box
-              component="ul"
-              role="list"
-              sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: 1 }}
-            >
-              {dialogEvents.map((event) => (
-                <Box key={event.id} component="li" sx={{ minWidth: 0 }}>
-                  <ButtonBase
-                    type="button"
-                    aria-label={`View event: ${event.title}, ${eventWhen(event)}`}
-                    onClick={() =>
-                      openEvent(activeCalendar.member.id, event.id)
-                    }
-                    sx={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "stretch",
-                      width: "100%",
-                      minHeight: minTouchTarget,
-                      minWidth: 0,
-                      p: 1,
-                      textAlign: "start",
-                      border: 1,
-                      borderColor: "divider",
-                      borderRadius: 1,
-                      "&.Mui-focusVisible": {
-                        outline: "3px solid",
-                        outlineColor: "primary.main",
-                        outlineOffset: -3,
-                      },
-                    }}
-                  >
-                    <Typography component="span" variant="bodyMedium">
-                      {event.title}
-                    </Typography>
-                    <Typography
-                      component="span"
-                      variant="bodySmall"
-                      sx={{ color: "text.secondary" }}
-                    >
-                      {eventWhen(event)}
-                    </Typography>
-                  </ButtonBase>
-                </Box>
-              ))}
-            </Box>
-          )}
-        </DialogContent>
-        <DialogActions>
-          {activeEvent && (
-            <Button
-              key="back"
-              onClick={() => {
-                setDialog((current) => ({ ...current, eventId: null }));
-                closeButton.current?.focus();
-              }}
-            >
-              Back to events
-            </Button>
-          )}
-          <Button key="close" ref={closeButton} autoFocus onClick={closeDialog}>
-            Close
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <CalendarEventsPanel
+        open={panel.open}
+        calendar={activeCalendar}
+        selectedEventId={panel.eventId}
+        formatEventTime={eventWhen}
+        onSelectEvent={(eventId) => openEvent(panel.memberId, eventId)}
+        onClose={closePanel}
+      />
     </>
   );
 }
