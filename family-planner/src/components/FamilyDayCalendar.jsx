@@ -4,7 +4,10 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import CalendarEventTile from "./CalendarEventTile.jsx";
 import CalendarEventsPanel from "./CalendarEventsPanel.jsx";
-import { calendarEventEnd, layoutDayEvents } from "../services/calendar.js";
+import {
+  formatCalendarEventTime,
+  layoutDayEvents,
+} from "../services/calendar.js";
 import { clockTime } from "../services/today.js";
 import { minTouchTarget } from "../theme/m3.js";
 
@@ -12,34 +15,12 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const PIXELS_PER_MINUTE = 1;
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
-const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-  timeZoneName: "short",
-});
-
-function eventWhen(event) {
-  const start = new Date(event.start);
-  const end = calendarEventEnd(event.start, event.end);
-  if (event.allDay) {
-    // All-day end dates are exclusive; a midnight end belongs to the previous day.
-    const lastDay = new Date(Math.max(start.getTime(), end.getTime() - 1));
-    const dates =
-      start.toDateString() === lastDay.toDateString()
-        ? dateFormat.format(start)
-        : `${dateFormat.format(start)} – ${dateFormat.format(lastDay)}`;
-    return `All day · ${dates}`;
-  }
-  return `${dateTimeFormat.format(start)} – ${dateTimeFormat.format(end)}`;
-}
-
 /** Shared day calendar; height defaults to 500px or fills a sized parent with "100%". */
-export default function FamilyDayCalendar({ calendars, selectedDate, height = 500 }) {
+export default function FamilyDayCalendar({
+  calendars,
+  selectedDate,
+  height = 500,
+}) {
   const scroller = useRef(null);
   const timelineStart = useRef(null);
   const [columnWidth, setColumnWidth] = useState(0);
@@ -48,7 +29,7 @@ export default function FamilyDayCalendar({ calendars, selectedDate, height = 50
     memberId: null,
     eventId: null,
   });
-  
+
   const gridColumns = `48px repeat(${Math.max(calendars.length, 1)}, minmax(0, 1fr))`;
 
   const memberColumns = calendars.map(({ member, events }) => ({
@@ -81,8 +62,7 @@ export default function FamilyDayCalendar({ calendars, selectedDate, height = 50
   const openEvent = (memberId, eventId) => {
     setPanel({ open: true, memberId, eventId });
   };
-  const closePanel = () =>
-    setPanel((current) => ({ ...current, open: false }));
+  const closePanel = () => setPanel((current) => ({ ...current, open: false }));
 
   const dayStart = new Date(selectedDate);
   dayStart.setHours(0, 0, 0, 0);
@@ -281,7 +261,7 @@ export default function FamilyDayCalendar({ calendars, selectedDate, height = 50
                   <CalendarEventTile
                     event={event}
                     member={member}
-                    timeDescription={eventWhen(event)}
+                    timeDescription={formatCalendarEventTime(event)}
                     interactive={canOpenAllDayDetails}
                     onOpen={() => openEvent(member.id, event.id)}
                   />
@@ -388,7 +368,7 @@ export default function FamilyDayCalendar({ calendars, selectedDate, height = 50
                       <CalendarEventTile
                         event={event}
                         member={member}
-                        timeDescription={eventWhen(event)}
+                        timeDescription={formatCalendarEventTime(event)}
                         fill
                         interactive={canOpenDetails}
                         onOpen={() => openEvent(member.id, event.id)}
@@ -405,7 +385,7 @@ export default function FamilyDayCalendar({ calendars, selectedDate, height = 50
         open={panel.open}
         calendar={activeCalendar}
         selectedEventId={panel.eventId}
-        formatEventTime={eventWhen}
+        formatEventTime={formatCalendarEventTime}
         onSelectEvent={(eventId) => openEvent(panel.memberId, eventId)}
         onClose={closePanel}
       />

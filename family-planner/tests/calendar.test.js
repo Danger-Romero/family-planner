@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
-import { buildMemberCalendars, calendarEventEnd, isOnDate, layoutDayEvents } from "../src/services/calendar.js";
+import {
+  buildMemberCalendars,
+  calendarEventEnd,
+  formatCalendarEventTime,
+  isOnDate,
+  layoutDayEvents,
+} from "../src/services/calendar.js";
 
 const at = (hour, minute = 0, day = 26) =>
   new Date(2026, 10, day, hour, minute);
@@ -18,6 +24,32 @@ const placements = (events) =>
   layoutDayEvents(events, selectedDate).map(
     ({ event: placed, ...position }) => ({ id: placed.id, ...position }),
   );
+
+test("all-day labels show the covered dates and exclude a midnight end date", () => {
+  assert.equal(
+    formatCalendarEventTime(event("single-day", at(0), at(0, 0, 27), { allDay: true })),
+    "All day · 26 Nov 2026",
+  );
+  assert.equal(
+    formatCalendarEventTime(event("several-days", at(0), at(0, 0, 29), { allDay: true })),
+    "All day · 26 Nov 2026 – 28 Nov 2026",
+  );
+  assert.equal(
+    formatCalendarEventTime(event("no-end", at(0), null, { allDay: true })),
+    "All day · 26 Nov 2026",
+  );
+});
+
+test("timed labels show both full dates, including overnight events and the default end", () => {
+  assert.match(
+    formatCalendarEventTime(event("overnight", at(23, 30, 25), at(0, 30))),
+    /25 Nov 2026.*23:30.* – .*26 Nov 2026.*00:30/,
+  );
+  assert.match(
+    formatCalendarEventTime(event("no-end", at(9, 45))),
+    /26 Nov 2026.*09:45.* – .*26 Nov 2026.*10:15/,
+  );
+});
 
 test("calendar date selection includes midnight tasks and overlapping events, with exclusive ends", () => {
   assert.equal(isOnDate({ kind: "task", dueAt: at(0) }, selectedDate), true);
