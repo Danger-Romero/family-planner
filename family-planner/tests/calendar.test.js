@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
-import { calendarEventEnd, layoutDayEvents } from "../src/services/calendar.js";
+import { buildMemberCalendars, calendarEventEnd, isOnDate, layoutDayEvents } from "../src/services/calendar.js";
 
 const at = (hour, minute = 0, day = 26) =>
   new Date(2026, 10, day, hour, minute);
@@ -18,6 +18,62 @@ const placements = (events) =>
   layoutDayEvents(events, selectedDate).map(
     ({ event: placed, ...position }) => ({ id: placed.id, ...position }),
   );
+
+test("calendar date selection includes midnight tasks and overlapping events, with exclusive ends", () => {
+  assert.equal(isOnDate({ kind: "task", dueAt: at(0) }, selectedDate), true);
+  assert.equal(isOnDate({ kind: "task", dueAt: at(0, 0, 27) }, selectedDate), false);
+  assert.equal(isOnDate({ kind: "task", dueAt: null }, selectedDate), false);
+
+  const onDate = (start, end) => isOnDate({ kind: "event", startsAt: start, endsAt: end }, selectedDate);
+  assert.equal(onDate(at(23, 50, 25), null), true);
+  assert.equal(onDate(at(23, 0, 25), at(0)), false);
+  assert.equal(onDate(at(20, 0, 25), at(4, 0, 27)), true);
+  assert.equal(onDate(at(0, 0, 27), at(1, 0, 27)), false);
+  assert.equal(onDate(null, null), false);
+});
+
+test("member calendars share assigned events once per member, preserving order and empty columns", () => {
+  const members = Object.freeze([
+    { id: "alice", name: "Alice" },
+    { id: "bob", name: "Bob" },
+    { id: "child", name: "Child" },
+  ]);
+  const item = (id, startsAt, endsAt = null, allDay = false) =>
+    Object.freeze({ id, title: id, kind: "event", startsAt, endsAt, allDay });
+  const items = Object.freeze([
+    item("later", at(10)),
+    item("overnight", at(23, 50, 25)),
+    item("all-day", at(0), at(0, 0, 27), true),
+    item("tomorrow", at(9, 0, 27)),
+    item("unassigned", at(11)),
+    { id: "task", kind: "task", dueAt: at(9) },
+  ]);
+  const assignments = Object.freeze([
+    { item: "later", member: "alice", role: "responsible" },
+    { item: "later", member: "alice", role: "attending" },
+    { item: "later", member: "bob", role: "attending" },
+    { item: "overnight", member: "alice", role: "attending" },
+    { item: "all-day", member: "alice", role: "attending" },
+    { item: "tomorrow", member: "alice", role: "attending" },
+    { item: "task", member: "alice", role: "responsible" },
+    { item: "unassigned", member: "unknown", role: "attending" },
+  ]);
+
+  const calendars = buildMemberCalendars({ items, members, assignments }, selectedDate);
+  assert.deepEqual(calendars.map(({ member, events }) => [member.id, events.map(({ id }) => id)]), [
+    ["alice", ["overnight", "all-day", "later"]],
+    ["bob", ["later"]],
+    ["child", []],
+  ]);
+  assert.deepEqual(calendars[1].events[0], {
+    id: "later", title: "later", start: at(10).toISOString(), end: at(10, 30).toISOString(), allDay: false,
+  });
+  assert.equal(calendars[0].events[1].allDay, true);
+  assert.equal(calendars[0].member, members[0]);
+  assert.deepEqual(buildMemberCalendars({ items: [], members, assignments: [] }, selectedDate),
+    members.map((member) => ({ member, events: [] })));
+  assert.deepEqual(buildMemberCalendars({ items, members: [], assignments }, selectedDate), []);
+});
 
 test("timed events use start and duration, and adjacent events get the full width", () => {
   assert.deepEqual(

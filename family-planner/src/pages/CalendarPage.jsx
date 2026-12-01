@@ -3,10 +3,8 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Item from "../components/Item.jsx";
 import FamilyDayCalendar from "../components/FamilyDayCalendar.jsx";
-import { calendarEventEnd } from "../services/calendar.js";
-import { loadItems } from "../services/itemService.js";
-import { loadMembers } from "../services/memberService.js";
-import { loadAssignments } from "../services/assignmentService.js";
+import { buildMemberCalendars, isOnDate } from "../services/calendar.js";
+import { loadFamilyData } from "../services/familyDataService.js";
 
 export default function CalendarPage({ family }) {
   const [days] = useState(() =>
@@ -17,24 +15,6 @@ export default function CalendarPage({ family }) {
       return date;
     }),
   );
-
-  function isOnDate(item, date) {
-    const start = new Date(date);
-    start.setHours(0, 0, 0, 0);
-
-    const end = new Date(start);
-    end.setDate(end.getDate() + 1);
-
-    if (item.kind === "task") {
-      return Boolean(item.dueAt && item.dueAt >= start && item.dueAt < end);
-    }
-
-    if (item.kind === "event" && item.startsAt) {
-      return item.startsAt < end && calendarEventEnd(item.startsAt, item.endsAt) > start;
-    }
-
-    return false;
-  }
 
   const [selectedDate, setSelectedDate] = useState(() => days[0]);
   const [items, setItems] = useState([]);
@@ -52,12 +32,8 @@ export default function CalendarPage({ family }) {
       setError("");
 
       try {
-        const [loadedItems, loadedMembers] = await Promise.all([
-          loadItems(family),
-          loadMembers(family),
-        ]);
-
-        const loadedAssignments = await loadAssignments(loadedItems);
+        const { items: loadedItems, members: loadedMembers, assignments: loadedAssignments } =
+          await loadFamilyData(family);
 
         if (active) {
           setItems(loadedItems);
@@ -91,26 +67,7 @@ export default function CalendarPage({ family }) {
       return firstDate - secondDate;
     });
 
-  const calendarEvents = visibleItems
-    .filter((item) => item.kind === "event")
-    .map((item) => ({
-      id: item.id,
-      title: item.title,
-      start: item.startsAt.toISOString(),
-      end: calendarEventEnd(item.startsAt, item.endsAt).toISOString(),
-      allDay: item.allDay,
-    }));
-
-  const memberCalendars = members.map((member) => ({
-    member,
-    events: calendarEvents.filter((event) =>
-      assignments.some(
-        //prevents duplicates if a member is both responsible and attending
-        (assignment) =>
-          assignment.item === event.id && assignment.member === member.id,
-      ),
-    ),
-  }));
+  const memberCalendars = buildMemberCalendars({ items, members, assignments }, selectedDate);
 
   const visibleTasks = visibleItems.filter((item) => item.kind === "task");
 

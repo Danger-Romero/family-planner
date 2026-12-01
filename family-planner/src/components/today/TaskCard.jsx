@@ -1,3 +1,5 @@
+import CheckBoxOutlined from "@mui/icons-material/CheckBoxOutlined";
+import CheckBoxOutlineBlank from "@mui/icons-material/CheckBoxOutlineBlank";
 import Flag from "@mui/icons-material/Flag";
 import Schedule from "@mui/icons-material/Schedule";
 import Box from "@mui/material/Box";
@@ -17,9 +19,12 @@ import People from "./People.jsx";
  * The whole card is a button that calls `onEdit(task)`. A button can't hold the checkbox, so the
  * CardActionArea lies under the content and fills the card, and the content lets clicks through
  * to it, except on the checkbox. The action area is a child of the Card, so the card gets the
- * theme's tappable-card states (src/theme/components/card.js).
+ * theme's tappable-card states (src/theme/components/card.js). In readOnly mode, a static icon
+ * shows completion and the card has no controls.
  */
-export default function TaskCard({ task, people, now, urgent = false, saving = false, onToggle, onEdit }) {
+export default function TaskCard({ task, people, now, urgent = false, saving = false, readOnly = false, onToggle, onEdit }) {
+  const editable = !readOnly && Boolean(onEdit);
+  const StatusIcon = task.completed ? CheckBoxOutlined : CheckBoxOutlineBlank;
   const reason = urgent ? urgencyLabel(task, now) : null;
   const ReasonIcon = reason === "Flagged" ? Flag : Schedule;
   // Urgent: the day or time it's due. Otherwise "by 15:00", or nothing for a task without a date.
@@ -32,16 +37,26 @@ export default function TaskCard({ task, people, now, urgent = false, saving = f
         sx={{
           gap: 0.5, alignItems: "flex-start", p: 1.5, pl: 0.5,
           // Above the action area, but clicks go through to it.
-          position: "relative", zIndex: 1, pointerEvents: onEdit ? "none" : undefined,
+          position: "relative", zIndex: 1, pointerEvents: editable ? "none" : undefined,
         }}
       >
-        <Checkbox
-          checked={task.completed}
-          disabled={saving}
-          onChange={(event) => onToggle(task, event.target.checked)}
-          slotProps={{ input: { "aria-label": `Done: ${task.title}` } }}
-          sx={{ pointerEvents: "auto" }}
-        />
+        {readOnly ? (
+          <Box
+            role="img"
+            aria-label={`${task.completed ? "Completed" : "Incomplete"}: ${task.title}`}
+            sx={{ width: 48, height: 48, flexShrink: 0, display: "grid", placeItems: "center", color: "text.secondary" }}
+          >
+            <StatusIcon sx={{ fontSize: 18 }} />
+          </Box>
+        ) : (
+          <Checkbox
+            checked={task.completed}
+            disabled={saving}
+            onChange={(event) => onToggle(task, event.target.checked)}
+            slotProps={{ input: { "aria-label": `Done: ${task.title}` } }}
+            sx={{ pointerEvents: "auto" }}
+          />
+        )}
         <Stack sx={{ flex: 1, minWidth: 0, pt: 1.5, gap: 1 }}>
           <Typography
             variant="titleMedium"
@@ -70,7 +85,7 @@ export default function TaskCard({ task, people, now, urgent = false, saving = f
           </Stack>
         </Stack>
       </Stack>
-      {onEdit && (
+      {editable && (
         // After the content, so the checkbox comes first when tabbing, as it does when reading.
         <CardActionArea
           aria-label={`Edit: ${task.title}`}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Button from "@mui/material/Button";
+import { Link } from "react-router-dom";
 import FamilyForm from "../components/FamilyForm.jsx";
 import AddMemberForm from "../components/AddMemberForm.jsx";
 import Member from "../components/Member.jsx";
@@ -85,6 +86,9 @@ export default function FamilyPage({
       <p>
         You are {member.name} ({member.memberType}).
       </p>
+      <Button component={Link} to="/family/display" variant="outlined">
+        Open wall display
+      </Button>
       <h2>Members</h2>
       {loading ? (
         <p role="status">Loading members...</p>

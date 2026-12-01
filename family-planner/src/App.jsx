@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useMatch, useNavigate } from "react-router-dom";
 import NavigationBar from "./components/NavigationBar.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import CalendarPage from "./pages/CalendarPage.jsx";
@@ -10,6 +10,7 @@ import OverviewPage from "./pages/OverviewPage.jsx";
 import PlanWeekPage from "./pages/PlanWeekPage.jsx";
 import SetupPage from "./pages/SetupPage.jsx";
 import TodayPage from "./pages/TodayPage.jsx";
+import WallDisplayPage from "./pages/WallDisplayPage.jsx";
 import { parseConfigured } from "./services/parse.js";
 import { currentUser, isInvalidSession, logOut } from "./services/authService.js";
 import { createFamily, loadFamily } from "./services/familyService.js";
@@ -25,6 +26,7 @@ export default function App() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [reload, setReload] = useState(0);
   const navigate = useNavigate();
+  const wallDisplay = useMatch("/family/display");
 
   useEffect(() => {
     let active = true;
@@ -137,6 +139,12 @@ export default function App() {
               element={family ? <PlanWeekPage /> : <Navigate to="/family" replace />}
             />
             <Route
+              path="/family/display"
+              element={family
+                ? <WallDisplayPage key={family.id} family={family} />
+                : <Navigate to="/family" replace />}
+            />
+            <Route
               path="/family"
               element={
                 <FamilyPage
@@ -154,8 +162,8 @@ export default function App() {
           </Routes>
         )}
       </main>
-      {/* Hidden until there is a family: before that, every tab would lead to Family. */}
-      {!loading && !error && family && <NavigationBar />}
+      {/* The wall display has its own way back; hiding this also removes the bar's spacer. */}
+      {!loading && !error && family && !wallDisplay && <NavigationBar />}
     </>
   );
 }

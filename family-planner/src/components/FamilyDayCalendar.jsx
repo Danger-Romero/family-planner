@@ -117,8 +117,8 @@ function EventTile({ event, member, interactive, fill = false, onOpen }) {
   );
 }
 
-/** Shared day calendar; each calendar contains a member and their events for the selected day. */
-export default function FamilyDayCalendar({ calendars, selectedDate }) {
+/** Shared day calendar; height defaults to 500px or fills a sized parent with "100%". */
+export default function FamilyDayCalendar({ calendars, selectedDate, height = 500 }) {
   const scroller = useRef(null);
   const timelineStart = useRef(null);
   const closeButton = useRef(null);
@@ -218,7 +218,8 @@ export default function FamilyDayCalendar({ calendars, selectedDate }) {
           },
         )}`}
         sx={{
-          height: 500,
+          height,
+          minHeight: 0,
           overflowY: "auto",
           minWidth: 0,
           boxSizing: "border-box",

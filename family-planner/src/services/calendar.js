@@ -8,6 +8,44 @@ export function calendarEventEnd(start, end) {
     : new Date(end);
 }
 
+/** A task due on a local date, or an event overlapping it (exclusive end). */
+export function isOnDate(item, date) {
+  const start = new Date(date);
+  start.setHours(0, 0, 0, 0);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
+
+  if (item.kind === "task") {
+    return Boolean(item.dueAt && item.dueAt >= start && item.dueAt < end);
+  }
+  if (item.kind === "event" && item.startsAt) {
+    return item.startsAt < end && calendarEventEnd(item.startsAt, item.endsAt) > start;
+  }
+  return false;
+}
+
+/** FamilyDayCalendar's member columns, built from the same items and people as Today. */
+export function buildMemberCalendars({ items, members, assignments }, selectedDate) {
+  const events = items
+    .filter((item) => item.kind === "event" && isOnDate(item, selectedDate))
+    .sort((first, second) => first.startsAt - second.startsAt)
+    .map((item) => ({
+      id: item.id,
+      title: item.title,
+      start: item.startsAt.toISOString(),
+      end: calendarEventEnd(item.startsAt, item.endsAt).toISOString(),
+      allDay: item.allDay,
+    }));
+
+  return members.map((member) => ({
+    member,
+    // A member with both roles still sees each event only once.
+    events: events.filter((event) => assignments.some(
+      (assignment) => assignment.item === event.id && assignment.member === member.id,
+    )),
+  }));
+}
+
 /**
  * Lay out one member's timed events on a local day, without changing the input.
  * Events use the calendar's { start, end, allDay } model; dates may be Dates or ISO strings.
