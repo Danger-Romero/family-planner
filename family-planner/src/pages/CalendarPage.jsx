@@ -53,20 +53,11 @@ export default function CalendarPage({ family }) {
     };
   }, [family, reload]);
 
-  const visibleItems = calendarData.items
-    .filter((item) => isOnDate(item, selectedDate))
-    .sort((first, second) => {
-      const firstDate = first.kind === "task" ? first.dueAt : first.startsAt;
-
-      const secondDate =
-        second.kind === "task" ? second.dueAt : second.startsAt;
-
-      return firstDate - secondDate;
-    });
+  const visibleTasks = calendarData.items
+    .filter((item) => item.kind === "task" && isOnDate(item, selectedDate))
+    .sort((first, second) => first.dueAt - second.dueAt);
 
   const memberCalendars = buildMemberCalendars(calendarData, selectedDate);
-
-  const visibleTasks = visibleItems.filter((item) => item.kind === "task");
 
   return (
     <>
