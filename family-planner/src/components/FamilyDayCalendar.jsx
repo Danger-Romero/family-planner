@@ -7,6 +7,7 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Typography from "@mui/material/Typography";
+import CalendarEventTile from "./CalendarEventTile.jsx";
 import { calendarEventEnd, layoutDayEvents } from "../services/calendar.js";
 import { clockTime } from "../services/today.js";
 import { minTouchTarget } from "../theme/m3.js";
@@ -39,82 +40,6 @@ function eventWhen(event) {
     return `All day · ${dates}`;
   }
   return `${dateTimeFormat.format(start)} – ${dateTimeFormat.format(end)}`;
-}
-
-/** Small tiles stay visual; the member's heading opens a list with full-size controls. */
-function EventTile({ event, member, interactive, fill = false, onOpen }) {
-  const content = (
-    <>
-      <Typography
-        component="span"
-        variant="bodySmall"
-        sx={{
-          display: "-webkit-box",
-          WebkitBoxOrient: "vertical",
-          WebkitLineClamp: fill ? 3 : 2,
-          overflow: "hidden",
-          overflowWrap: "anywhere",
-        }}
-      >
-        {event.title}
-      </Typography>
-      {!event.allDay && (!fill || interactive) && (
-        <Typography
-          component="span"
-          variant="labelSmall"
-          sx={{
-            flexShrink: 0,
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-          }}
-        >
-          {clockTime(new Date(event.start))}–
-          {clockTime(calendarEventEnd(event.start, event.end))}
-        </Typography>
-      )}
-    </>
-  );
-  const sx = {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "stretch",
-    justifyContent: "flex-start",
-    width: "100%",
-    height: fill ? "100%" : undefined,
-    minHeight: fill ? 0 : minTouchTarget,
-    minWidth: 0,
-    boxSizing: "border-box",
-    p: 0.5,
-    borderRadius: 1,
-    overflow: "hidden",
-    textAlign: "start",
-    bgcolor: "secondary.main",
-    color: "secondary.contrastText",
-  };
-  return interactive ? (
-    <ButtonBase
-      type="button"
-      aria-label={`${member.name}: ${event.title}, ${eventWhen(event)}`}
-      aria-haspopup="dialog"
-      onClick={onOpen}
-      sx={{
-        ...sx,
-        "&.Mui-focusVisible": {
-          outline: "3px solid",
-          outlineColor: "primary.main",
-          outlineOffset: -3,
-        },
-        "&:hover": { boxShadow: "inset 0 0 0 1px currentColor" },
-      }}
-    >
-      {content}
-    </ButtonBase>
-  ) : (
-    <Box aria-hidden="true" sx={sx}>
-      {content}
-    </Box>
-  );
 }
 
 /** Shared day calendar; height defaults to 500px or fills a sized parent with "100%". */
@@ -361,9 +286,10 @@ export default function FamilyDayCalendar({ calendars, selectedDate, height = 50
                     component="li"
                     aria-hidden={columnWidth - 8 < minTouchTarget || undefined}
                   >
-                    <EventTile
+                    <CalendarEventTile
                       event={event}
                       member={member}
+                      timeDescription={eventWhen(event)}
                       interactive={columnWidth - 8 >= minTouchTarget}
                       onOpen={() => openEvent(member.id, event.id)}
                     />
@@ -466,9 +392,10 @@ export default function FamilyDayCalendar({ calendars, selectedDate, height = 50
                       p: "1px",
                     }}
                   >
-                    <EventTile
+                    <CalendarEventTile
                       event={event}
                       member={member}
+                      timeDescription={eventWhen(event)}
                       fill
                       interactive={
                         durationMinutes * PIXELS_PER_MINUTE - 2 >=
