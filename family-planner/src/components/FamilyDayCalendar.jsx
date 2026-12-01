@@ -4,13 +4,12 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import CalendarEventTile from "./CalendarEventTile.jsx";
 import CalendarEventsPanel from "./CalendarEventsPanel.jsx";
-import { layoutDayEvents } from "../services/calendar.js";
+import { buildDayTimeline, layoutDayEvents } from "../services/calendar.js";
 import { clockTime } from "../services/today.js";
 import { minTouchTarget } from "../theme/m3.js";
 
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
 const PIXELS_PER_MINUTE = 1;
+const TIME_COLUMN_WIDTH = 48;
 
 /** Shared day calendar; height defaults to 500px or fills a sized parent with "100%". */
 export default function FamilyDayCalendar({
@@ -27,7 +26,7 @@ export default function FamilyDayCalendar({
     eventId: null,
   });
 
-  const gridColumns = `48px repeat(${Math.max(calendars.length, 1)}, minmax(0, 1fr))`;
+  const gridColumns = `${TIME_COLUMN_WIDTH}px repeat(${Math.max(calendars.length, 1)}, minmax(0, 1fr))`;
 
   const memberColumns = calendars.map(({ member, events }) => ({
     member,
@@ -44,7 +43,7 @@ export default function FamilyDayCalendar({
       setColumnWidth(
         Math.max(
           0,
-          (node.clientWidth - 48) / Math.max(calendars.length, 1) - 1,
+          (node.clientWidth - TIME_COLUMN_WIDTH) / Math.max(calendars.length, 1) - 1,
         ),
       );
     measure();
@@ -56,34 +55,22 @@ export default function FamilyDayCalendar({
   const activeCalendar = calendars.find(
     ({ member }) => member.id === panel.memberId,
   );
-  const openEvent = (memberId, eventId) => {
-    setPanel({ open: true, memberId, eventId });
-  };
-  const closePanel = () => setPanel((current) => ({ ...current, open: false }));
-
-  const dayStart = new Date(selectedDate);
-  dayStart.setHours(0, 0, 0, 0);
-
-  const dayEnd = new Date(dayStart);
-  dayEnd.setDate(dayEnd.getDate() + 1);
-
-  // Local days can contain 23 or 25 hours when daylight saving time changes.
-  const timelineHeight = ((dayEnd - dayStart) / MINUTE) * PIXELS_PER_MINUTE;
-  const hours = [];
-  for (let time = dayStart.getTime(); time < dayEnd.getTime(); time += HOUR) {
-    hours.push({
-      date: new Date(time),
-      top: ((time - dayStart.getTime()) / MINUTE) * PIXELS_PER_MINUTE,
-    });
+  function openMemberEvents(memberId) {
+    setPanel({ open: true, memberId, eventId: null });
   }
 
-  const morning = new Date(dayStart);
-  morning.setHours(8, 0, 0, 0);
-  const eightAmMinutes = (morning - dayStart) / MINUTE;
+  function openEventDetails(memberId, eventId) {
+    setPanel({ open: true, memberId, eventId });
+  }
+
+  const closePanel = () => setPanel((current) => ({ ...current, open: false }));
+
+  const { hours, dayDurationMinutes, morningMinutes } = buildDayTimeline(selectedDate);
+  const timelineHeight = dayDurationMinutes * PIXELS_PER_MINUTE;
   const eventStarts = memberColumns.flatMap(({ timedEvents }) =>
     timedEvents.map(({ topMinutes }) => topMinutes),
   );
-  const startMinutes = Math.min(eightAmMinutes, ...eventStarts);
+  const startMinutes = Math.min(morningMinutes, ...eventStarts);
 
   useLayoutEffect(() => {
     const container = scroller.current;
@@ -172,9 +159,7 @@ export default function FamilyDayCalendar({
                 type="button"
                 aria-label={`View events for ${member.name} (${eventCount})`}
                 aria-haspopup="dialog"
-                onClick={() =>
-                  setPanel({ open: true, memberId: member.id, eventId: null })
-                }
+                onClick={() => openMemberEvents(member.id)}
                 sx={{
                   display: "flex",
                   flexDirection: "column",
@@ -259,7 +244,7 @@ export default function FamilyDayCalendar({
                     event={event}
                     member={member}
                     interactive={canOpenAllDayDetails}
-                    onOpen={() => openEvent(member.id, event.id)}
+                    onOpen={() => openEventDetails(member.id, event.id)}
                   />
                 </Box>
               ))}
@@ -277,12 +262,12 @@ export default function FamilyDayCalendar({
               pointerEvents: "none",
             }}
           >
-            {hours.map(({ date, top }) => (
+            {hours.map(({ date, topMinutes }) => (
               <Box
                 key={date.getTime()}
                 sx={{
                   position: "absolute",
-                  top: `${top}px`,
+                  top: `${topMinutes * PIXELS_PER_MINUTE}px`,
                   insetInline: 0,
                   borderTop: 1,
                   borderColor: "divider",
@@ -300,7 +285,7 @@ export default function FamilyDayCalendar({
               height: `${timelineHeight}px`,
             }}
           >
-            {hours.map(({ date, top }) => (
+            {hours.map(({ date, topMinutes }) => (
               <Typography
                 key={date.getTime()}
                 component="time"
@@ -308,7 +293,7 @@ export default function FamilyDayCalendar({
                 variant="labelSmall"
                 sx={{
                   position: "absolute",
-                  top: `${top}px`,
+                  top: `${topMinutes * PIXELS_PER_MINUTE}px`,
                   insetInline: 0,
                   pt: 0.5,
                   textAlign: "center",
@@ -366,7 +351,7 @@ export default function FamilyDayCalendar({
                         member={member}
                         fill
                         interactive={canOpenDetails}
-                        onOpen={() => openEvent(member.id, event.id)}
+                        onOpen={() => openEventDetails(member.id, event.id)}
                       />
                     </Box>
                   );
@@ -380,7 +365,7 @@ export default function FamilyDayCalendar({
         open={panel.open}
         calendar={activeCalendar}
         selectedEventId={panel.eventId}
-        onSelectEvent={(eventId) => openEvent(panel.memberId, eventId)}
+        onSelectEvent={(eventId) => openEventDetails(panel.memberId, eventId)}
         onClose={closePanel}
       />
     </>

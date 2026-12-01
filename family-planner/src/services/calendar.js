@@ -1,4 +1,5 @@
 const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 const DEFAULT_DURATION = 30 * MINUTE;
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
@@ -71,6 +72,33 @@ export function buildMemberCalendars({ items, members, assignments }, selectedDa
       (assignment) => assignment.item === event.id && assignment.member === member.id,
     )),
   }));
+}
+
+/** Hour labels, day duration, and the 08:00 offset, measured in elapsed minutes. */
+export function buildDayTimeline(selectedDate) {
+  const dayStart = new Date(selectedDate);
+  dayStart.setHours(0, 0, 0, 0);
+
+  // Local days can contain 23 or 25 hours when daylight saving time changes.
+  const dayEnd = new Date(dayStart);
+  dayEnd.setDate(dayEnd.getDate() + 1);
+
+  const hours = [];
+  for (let time = dayStart.getTime(); time < dayEnd.getTime(); time += HOUR) {
+    hours.push({
+      date: new Date(time),
+      topMinutes: (time - dayStart.getTime()) / MINUTE,
+    });
+  }
+
+  const morning = new Date(dayStart);
+  morning.setHours(8, 0, 0, 0);
+
+  return {
+    hours,
+    dayDurationMinutes: (dayEnd - dayStart) / MINUTE,
+    morningMinutes: (morning - dayStart) / MINUTE,
+  };
 }
 
 /**

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
 import {
+  buildDayTimeline,
   buildMemberCalendars,
   calendarEventEnd,
   formatCalendarEventTime,
@@ -105,6 +106,20 @@ test("member calendars share assigned events once per member, preserving order a
   assert.deepEqual(buildMemberCalendars({ items: [], members, assignments: [] }, selectedDate),
     members.map((member) => ({ member, events: [] })));
   assert.deepEqual(buildMemberCalendars({ items, members: [], assignments }, selectedDate), []);
+});
+
+test("day timelines cover the local day and preserve the selected date", () => {
+  const originalDate = selectedDate.getTime();
+  const { hours, dayDurationMinutes, morningMinutes } = buildDayTimeline(selectedDate);
+
+  assert.equal(dayDurationMinutes, 1440);
+  assert.equal(morningMinutes, 480);
+  assert.equal(hours.length, 24);
+  assert.equal(hours[0].date.getTime(), at(0).getTime());
+  assert.equal(hours[0].topMinutes, 0);
+  assert.equal(hours.at(-1).date.getTime(), at(23).getTime());
+  assert.equal(hours.at(-1).topMinutes, 1380);
+  assert.equal(selectedDate.getTime(), originalDate);
 });
 
 test("timed events use start and duration, and adjacent events get the full width", () => {
@@ -285,9 +300,17 @@ test("Copenhagen daylight-saving days and repeated clock times use elapsed minut
       "-e",
       `
     import assert from 'node:assert/strict';
-    import { layoutDayEvents } from ${JSON.stringify(helperUrl)};
-    for (const [month, day, minutes] of [[2, 29, 1380], [9, 25, 1500]]) {
+    import { buildDayTimeline, layoutDayEvents } from ${JSON.stringify(helperUrl)};
+    for (const [month, day, minutes, morningMinutes] of [[2, 29, 1380, 420], [9, 25, 1500, 540]]) {
       const selected = new Date(2026, month, day, 12);
+      const timeline = buildDayTimeline(selected);
+      assert.equal(timeline.dayDurationMinutes, minutes);
+      assert.equal(timeline.hours.length, minutes / 60);
+      assert.equal(timeline.morningMinutes, morningMinutes);
+      assert.deepEqual(
+        timeline.hours.filter(({ date }) => date.getHours() === 2).map(({ topMinutes }) => topMinutes),
+        month === 2 ? [] : [120, 180],
+      );
       const [placed] = layoutDayEvents([{
         id: 'dst', start: new Date(2026, month, day - 1, 20), end: new Date(2026, month, day + 1, 4),
       }], selected);
