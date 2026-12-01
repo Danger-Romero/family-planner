@@ -5,35 +5,11 @@ import Fab from "@mui/material/Fab";
 import Snackbar from "@mui/material/Snackbar";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { useId, useRef, useState } from "react";
-import { fullDate, peopleOf, startOfNextDay } from "../../services/today.js";
+import { useRef, useState } from "react";
+import { fullDate, startOfNextDay } from "../../services/today.js";
 import { barHeight } from "../NavigationBar.jsx";
-import EventCard from "./EventCard.jsx";
 import ItemDialog from "./ItemDialog.jsx";
-import TaskCard from "./TaskCard.jsx";
-
-/** A titled list of cards. Without items it shows `empty`, or nothing at all. */
-function Section({ title, items, renderItem, empty }) {
-  const id = useId();
-  if (items.length === 0 && !empty) return null;
-  return (
-    <Box component="section" aria-labelledby={id} sx={{ mb: 3 }}>
-      <Typography id={id} variant="titleLarge" component="h2" sx={{ mb: 1 }}>
-        {title}
-      </Typography>
-      {items.length === 0 ? (
-        <Typography variant="bodyMedium" sx={{ color: "text.secondary" }}>
-          {empty}
-        </Typography>
-      ) : (
-        // role="list": Safari drops the list semantics of a list without bullets.
-        <Stack component="ul" role="list" sx={{ listStyle: "none", m: 0, p: 0, gap: 1 }}>
-          {items.map(renderItem)}
-        </Stack>
-      )}
-    </Box>
-  );
-}
+import { Section } from "./TodaySections.jsx";
 
 // Above the "+" (56px high, 16px above the navigation bar), with 16px between them.
 const snackbarBottom = `calc(${barHeight}px + env(safe-area-inset-bottom) + 88px)`;
@@ -101,24 +77,8 @@ export default function TodayView({
     if (snackbar.contains(document.activeElement)) headingRef.current?.focus({ preventScroll: true });
   }
 
-  // `day`: the day an event card is listed under, for its times.
-  const card = ({ urgent: urgentSection = false, day = now } = {}) => (item) => {
-    const people = peopleOf(item.id, assignments, members);
-    return item.kind === "task" ? (
-      <TaskCard
-        key={item.id}
-        task={item}
-        people={people}
-        now={now}
-        urgent={urgentSection}
-        saving={savingIds.includes(item.id)}
-        onToggle={onToggle}
-        onEdit={openDialog}
-      />
-    ) : (
-      <EventCard key={item.id} event={item} people={people} day={day} onEdit={openDialog} />
-    );
-  };
+  // What every card gets (see Section). Tomorrow's events also get the day they're listed under.
+  const cards = { now, members, assignments, savingIds, onToggle, onEdit: openDialog };
 
   return (
     // The bottom padding keeps the last card clear of the "+".
@@ -163,11 +123,12 @@ export default function TodayView({
         </Typography>
       )}
 
-      <Section title="Urgent" items={urgent} renderItem={card({ urgent: true })} />
-      <Section title="My tasks" items={mine} renderItem={card()} empty="Nothing for you right now." />
-      <Section title="Not assigned" items={unassigned} renderItem={card()} />
-      <Section title="Events today" items={eventsToday} renderItem={card()} empty="No events today." />
-      <Section title="Events tomorrow" items={eventsTomorrow} renderItem={card({ day: startOfNextDay(now) })} />
+      <Section title="Urgent" items={urgent} cards={{ ...cards, urgent: true }} />
+      <Section title="My tasks" items={mine} cards={cards} empty="Nothing for you right now." />
+      <Section title="Not assigned" items={unassigned} cards={cards} />
+      <Section title="Events today" items={eventsToday} cards={cards} empty="No events today." />
+      <Section title="Events tomorrow" items={eventsTomorrow} cards={{ ...cards, day: startOfNextDay(now) }} />
+
 
       <Fab
         aria-label="New task or event"
