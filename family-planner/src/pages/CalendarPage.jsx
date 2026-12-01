@@ -17,9 +17,11 @@ export default function CalendarPage({ family }) {
   );
 
   const [selectedDate, setSelectedDate] = useState(() => days[0]);
-  const [items, setItems] = useState([]);
-  const [members, setMembers] = useState([]);
-  const [assignments, setAssignments] = useState([]);
+  const [calendarData, setCalendarData] = useState({
+    items: [],
+    members: [],
+    assignments: [],
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
@@ -32,14 +34,9 @@ export default function CalendarPage({ family }) {
       setError("");
 
       try {
-        const { items: loadedItems, members: loadedMembers, assignments: loadedAssignments } =
-          await loadFamilyData(family);
+        const loadedCalendarData = await loadFamilyData(family);
 
-        if (active) {
-          setItems(loadedItems);
-          setMembers(loadedMembers);
-          setAssignments(loadedAssignments);
-        }
+        if (active) setCalendarData(loadedCalendarData);
       } catch (error) {
         if (active) {
           setError(error.message || "Could not load the calendar.");
@@ -56,7 +53,7 @@ export default function CalendarPage({ family }) {
     };
   }, [family, reload]);
 
-  const visibleItems = items
+  const visibleItems = calendarData.items
     .filter((item) => isOnDate(item, selectedDate))
     .sort((first, second) => {
       const firstDate = first.kind === "task" ? first.dueAt : first.startsAt;
@@ -67,7 +64,7 @@ export default function CalendarPage({ family }) {
       return firstDate - secondDate;
     });
 
-  const memberCalendars = buildMemberCalendars({ items, members, assignments }, selectedDate);
+  const memberCalendars = buildMemberCalendars(calendarData, selectedDate);
 
   const visibleTasks = visibleItems.filter((item) => item.kind === "task");
 
@@ -165,8 +162,8 @@ export default function CalendarPage({ family }) {
                   <Item
                     key={item.id}
                     item={item}
-                    members={members}
-                    assignments={assignments.filter(
+                    members={calendarData.members}
+                    assignments={calendarData.assignments.filter(
                       (assignment) => assignment.item === item.id,
                     )}
                   />
