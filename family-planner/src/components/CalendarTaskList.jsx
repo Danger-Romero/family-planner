@@ -1,7 +1,13 @@
-import Item from "./Item.jsx";
+import TaskCard from "./today/TaskCard.jsx";
+import { peopleOf } from "../services/today.js";
 
 /** Displays the supplied tasks with their assignments, or an empty message. */
-export default function CalendarTaskList({ tasks, members, assignments }) {
+export default function CalendarTaskList({
+  tasks,
+  members,
+  assignments,
+  selectedDate,
+}) {
   return (
     <section>
       <h3>Tasks</h3>
@@ -9,15 +15,14 @@ export default function CalendarTaskList({ tasks, members, assignments }) {
       {tasks.length === 0 ? (
         <p>No tasks for this date.</p>
       ) : (
-        <ul>
+        <ul role="list" style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {tasks.map((task) => (
-            <Item
+            <TaskCard
               key={task.id}
-              item={task}
-              members={members}
-              assignments={assignments.filter(
-                (assignment) => assignment.item === task.id,
-              )}
+              task={task}
+              people={peopleOf(task.id, assignments, members)}
+              now={selectedDate}
+              readOnly
             />
           ))}
         </ul>

@@ -108,6 +108,7 @@ export default function CalendarPage({ family }) {
             tasks={visibleTasks}
             members={calendarData.members}
             assignments={calendarData.assignments}
+            selectedDate={selectedDate}
           />
         </>
       )}
