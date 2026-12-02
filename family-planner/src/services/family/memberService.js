@@ -96,7 +96,9 @@ export async function addMember({ name, memberType, username = "", birthDate = "
   if (account) {
     try {
       const savedFamily = await new Parse.Query(Family).get(family.id);
-      const items = await new Parse.Query(Item).equalTo("family", family).findAll();
+      const loadedItems = await new Parse.Query(Item).equalTo("family", family).findAll();
+      // Private Items and their Assignments keep their creator-only permissions.
+      const items = loadedItems.filter((item) => (item.get("visibility") ?? "everyone") === "everyone");
       const assignments = items.length
         ? await new Parse.Query("Assignment").containedIn("item", items).findAll()
         : [];
