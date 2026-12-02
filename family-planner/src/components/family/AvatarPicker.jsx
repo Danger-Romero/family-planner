@@ -1,4 +1,5 @@
 import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 import { useId } from "react";
 import { avatarIcons } from "../../services/family/avatars.js";
 import { minTouchTarget, scheme } from "../../theme/m3.js";
@@ -15,7 +16,10 @@ export default function AvatarPicker({ name, value, onChange, disabled = false }
   const group = useId();
   return (
     <Box component="fieldset" disabled={disabled} sx={{ border: 0, m: 0, p: 0, minWidth: 0 }}>
-      <legend>Avatar</legend>
+      {/* Styled like the text fields' floating labels, which sit above their fields the same way. */}
+      <Typography component="legend" variant="bodySmall" sx={{ color: "text.secondary", p: 0, mb: 0.5 }}>
+        Avatar
+      </Typography>
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
         {choices.map((choice) => (
           <Box

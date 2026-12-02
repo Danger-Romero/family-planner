@@ -40,8 +40,14 @@ export async function loadMembers(family) {
   );
 }
 
+// An error that belongs to one form field ("name", "username" or "birthDate"), so the form can
+// show it under that field.
+function fieldError(field, message, options) {
+  return Object.assign(new Error(message, options), { field });
+}
+
 export async function addMember({ name, memberType, username = "", birthDate = "", avatarIcon = "" }) {
-  if (!name.trim()) throw new Error("Enter a member name.");
+  if (!name.trim()) throw fieldError("name", "Enter a member name.");
   if (!["adult", "child"].includes(memberType)) throw new Error("Choose adult or child.");
   if (avatarIcon && !isAvatarIcon(avatarIcon)) throw new Error("Choose one of the avatar icons.");
 
@@ -49,7 +55,7 @@ export async function addMember({ name, memberType, username = "", birthDate = "
   if (birthDate) {
     birthday = new Date(birthDate + "T00:00:00.000Z");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || Number.isNaN(birthday.getTime()) || birthday.toISOString().slice(0, 10) !== birthDate) {
-      throw new Error("Enter a valid birth date.");
+      throw fieldError("birthDate", "Enter a valid birth date.");
     }
   }
 
@@ -64,7 +70,9 @@ export async function addMember({ name, memberType, username = "", birthDate = "
     account = await new Parse.Query(Parse.User)
       .equalTo("username", username.trim())
       .first();
-    if (!account) throw new Error("No user with that username. Ask them to sign up first.");
+    if (!account) {
+      throw fieldError("username", `No account has the username "${username.trim()}". If ${name.trim()} hasn't signed up, leave this blank.`);
+    }
   }
 
   const members = await new Parse.Query(Member).equalTo("family", family).findAll();
@@ -82,7 +90,7 @@ export async function addMember({ name, memberType, username = "", birthDate = "
       await member.save();
     } catch (error) {
       if (error.code === Parse.Error.DUPLICATE_VALUE) {
-        throw new Error("That account already belongs to a family. If it was just added here, add the same username again to finish sharing.", { cause: error });
+        throw fieldError("username", "That account already belongs to a family. If it was just added here, add the same username again to finish sharing.", { cause: error });
       }
       // The shared database doesn't let the app add columns (see the README's database setup).
       if (avatarIcon && error.code === Parse.Error.OPERATION_FORBIDDEN) {

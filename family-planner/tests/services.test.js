@@ -234,6 +234,32 @@ test("children cannot use the member service to add other members", async (t) =>
   assert.ok(api.calls.every((call) => call.method === "GET"));
 });
 
+test("member errors name the field they belong to", async (t) => {
+  session(t);
+  await assert.rejects(addMember({ name: " ", memberType: "adult" }), (error) => {
+    assert.match(error.message, /member name/);
+    assert.equal(error.field, "name");
+    return true;
+  });
+  await assert.rejects(addMember({ name: "Zoe", memberType: "child", birthDate: "2020-02-31" }), (error) => {
+    assert.match(error.message, /valid birth date/);
+    assert.equal(error.field, "birthDate");
+    return true;
+  });
+});
+
+test("an unknown username explains how to leave it blank", async (t) => {
+  const api = session(t);
+  currentMemberReply(api);
+  api.reply("GET", "classes/_User", { results: [] });
+  await assert.rejects(addMember({ name: " Emma ", memberType: "child", username: " Emma " }), (error) => {
+    assert.equal(error.message, 'No account has the username "Emma". If Emma hasn\'t signed up, leave this blank.');
+    assert.equal(error.field, "username");
+    return true;
+  });
+  assert.ok(api.calls.every((call) => call.method === "GET"));
+});
+
 test("a failed sharing lookup leaves the saved Member and gives a retry instruction", async (t) => {
   const api = session(t);
   const failure = new Parse.Error(Parse.Error.OPERATION_FORBIDDEN, "Family read denied");
@@ -244,6 +270,7 @@ test("a failed sharing lookup leaves the saved Member and gives a retry instruct
   api.reply("GET", "classes/Family", () => { throw failure; });
   await assert.rejects(addMember({ name: "Bob", memberType: "child", username: "Bob" }), (error) => {
     assert.match(error.message, /member exists.*same username.*retry/i);
+    assert.equal(error.field, undefined);
     assert.equal(error.cause, failure);
     return true;
   });
@@ -335,6 +362,7 @@ test("duplicate account membership rejects an invitation without granting sharin
   api.reply("POST", "classes/Member", () => { throw failure; });
   await assert.rejects(addMember({ name: "Bob", memberType: "adult", username: "Bob" }), (error) => {
     assert.match(error.message, /already belongs to a family/);
+    assert.equal(error.field, "username");
     assert.equal(error.cause, failure);
     return true;
   });
