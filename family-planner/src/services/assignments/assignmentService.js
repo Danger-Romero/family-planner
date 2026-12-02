@@ -1,6 +1,7 @@
 import Parse from "../core/parse.js";
 import { loadMembers } from "../family/memberService.js";
-import { createFamilyACL } from "../family/familyAccess.js";
+import { createItemACL } from "../family/familyAccess.js";
+import { syncBusyBlocks } from "../items/busyBlockService.js";
 
 const Assignment = Parse.Object.extend("Assignment");
 const Item = Parse.Object.extend("Item");
@@ -15,18 +16,33 @@ function toAssignment(row) {
   };
 }
 
-export async function loadAssignments(items) {
+async function loadAssignmentRows(items) {
   if (items.length === 0) return [];
 
   const pointers = items.map((item) =>
     Item.createWithoutData(item.id),
   );
 
-  const rows = await new Parse.Query(Assignment)
+  return new Parse.Query(Assignment)
     .containedIn("item", pointers)
     .findAll();
+}
 
-  return rows.map(toAssignment);
+export async function loadAssignments(items) {
+  return (await loadAssignmentRows(items)).map(toAssignment);
+}
+
+function applyACL(rows, acl) {
+  const changed = rows.filter((row) => !row.getACL()?.equals(acl));
+  changed.forEach((row) => row.setACL(acl));
+  return changed;
+}
+
+/** Updates permissions even when an Item's selected people stay the same. */
+export async function setAssignmentsACL(itemId, acl) {
+  const rows = await loadAssignmentRows([{ id: itemId }]);
+  const changed = applyACL(rows, acl);
+  if (changed.length > 0) await Parse.Object.saveAll(changed);
 }
 
 export async function deleteAssignments(itemId) {
@@ -72,11 +88,17 @@ export async function saveAssignments(family, itemId, selection) {
     }
   }
 
-  const acl = createFamilyACL(members, true);
+  const visibility = item.get("visibility") ?? "everyone";
+  const creatorId = item.get("createdBy")?.id;
+  const acl = createItemACL(members, creatorId, visibility);
+  if (visibility === "onlyMe" && !members.some((member) => member.id === creatorId && member.user === user.id)) {
+    throw new Error("Only the creator can assign members to a private item.");
+  }
 
   // A retry reads the saved pairs again, including any partial batch saves.
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const current = await loadAssignments([item]);
+    const currentRows = await loadAssignmentRows([item]);
+    const current = currentRows.map(toAssignment);
     const missing = selected.filter((pair) =>
       !current.some((row) => row.member === pair.member && row.role === pair.role),
     );
@@ -92,7 +114,8 @@ export async function saveAssignments(family, itemId, selection) {
     });
 
     try {
-      if (additions.length > 0) await Parse.Object.saveAll(additions);
+      const changes = [...applyACL(currentRows, acl), ...additions];
+      if (changes.length > 0) await Parse.Object.saveAll(changes);
     } catch (error) {
       // Another account may have saved a missing pair after our query.
       if (attempt === 0 && error.code === Parse.Error.DUPLICATE_VALUE) continue;
@@ -106,6 +129,8 @@ export async function saveAssignments(family, itemId, selection) {
       await Parse.Object.destroyAll(removed.map((row) => Assignment.createWithoutData(row.id)));
     }
 
-    return loadAssignments([item]);
+    const saved = await loadAssignments([item]);
+    if (visibility === "onlyMe") await syncBusyBlocks(item, saved, members);
+    return saved;
   }
 }

@@ -275,6 +275,7 @@ test("Item deletion destroys its assignments before destroying the Item", async 
   const api = session(t);
   deletionQueryReply(api, [assignmentRow(), assignmentRow("assignment2", "member2", "attending")]);
   deletionsReply(api, ["assignment1", "assignment2"]);
+  api.reply("GET", "classes/Busy_Block", { results: [] });
   api.reply("DELETE", "classes/Item/item1", {});
   await deleteItem("item1");
 });
@@ -297,6 +298,7 @@ test("partial assignment cleanup keeps the Item and a retry deletes only remaini
 
   deletionQueryReply(api, [remaining]);
   deletionsReply(api, ["assignment2"]);
+  api.reply("GET", "classes/Busy_Block", { results: [] });
   api.reply("DELETE", "classes/Item/item1", {});
   await deleteItem("item1");
 });

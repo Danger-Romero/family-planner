@@ -96,17 +96,28 @@ export async function addMember({ name, memberType, username = "", birthDate = "
   if (account) {
     try {
       const savedFamily = await new Parse.Query(Family).get(family.id);
-      const items = await new Parse.Query(Item).equalTo("family", family).findAll();
+      const loadedItems = await new Parse.Query(Item).equalTo("family", family).findAll();
+      // Private Items and their Assignments keep their creator-only permissions.
+      const items = loadedItems.filter((item) => (item.get("visibility") ?? "everyone") === "everyone");
       const assignments = items.length
         ? await new Parse.Query("Assignment").containedIn("item", items).findAll()
         : [];
+      const blocks = await new Parse.Query("Busy_Block").equalTo("family", family).findAll();
       const people = members.map(toMember);
       savedFamily.setACL(createFamilyACL(people));
       members.forEach((each) => each.setACL(createFamilyACL(people)));
       items.forEach((item) => item.setACL(createFamilyACL(people, true)));
       assignments.forEach((assignment) => assignment.setACL(createFamilyACL(people, true)));
+      blocks.forEach((block) => {
+        const acl = block.getACL();
+        if (!acl) throw new Error("A busy block is missing its sharing permissions.");
+        // Preserve the original creator's entry, including a child creator's write access.
+        acl.setReadAccess(account.id, true);
+        if (member.get("memberType") === "adult") acl.setWriteAccess(account.id, true);
+        block.setACL(acl);
+      });
       // Like shareList in the course examples, this is several saves, not a transaction.
-      await Parse.Object.saveAll([savedFamily, ...members, ...items, ...assignments]);
+      await Parse.Object.saveAll([savedFamily, ...members, ...items, ...assignments, ...blocks]);
     } catch (error) {
       throw new Error("The member exists, but sharing could not be updated. Add the same username again to retry.", { cause: error });
     }

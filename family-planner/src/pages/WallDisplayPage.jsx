@@ -19,7 +19,7 @@ export default function WallDisplayPage({ family }) {
   const loading = !data && !error;
 
   useEffect(() => watchWallDisplay({
-    load: () => loadFamilyData(family),
+    load: () => loadFamilyData(family, { hidePrivateDetails: true }),
     onTime: setNow,
     onData: (loaded) => {
       setData(loaded);

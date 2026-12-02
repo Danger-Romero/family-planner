@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Item from "../components/items/Item.jsx";
-import { loadItems } from "../services/items/itemService.js";
-import { loadMembers } from "../services/family/memberService.js";
-import { loadAssignments } from "../services/assignments/assignmentService.js";
+import { loadFamilyData } from "../services/family/familyDataService.js";
 
 export default function OverviewPage({ family }) {
   const [items, setItems] = useState([]);
@@ -22,11 +20,7 @@ export default function OverviewPage({ family }) {
       setError("");
 
       try {
-        const [loadedItems, loadedMembers] = await Promise.all([
-          loadItems(family),
-          loadMembers(family),
-        ]);
-        const loadedAssignments = await loadAssignments(loadedItems);
+        const { items: loadedItems, members: loadedMembers, assignments: loadedAssignments } = await loadFamilyData(family);
 
         if (!cancelled) {
           setItems(loadedItems);

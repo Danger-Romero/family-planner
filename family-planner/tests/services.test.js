@@ -52,6 +52,7 @@ function sharingReplies(api, memberType, memberId = "bobMember", failureCode = n
     assert.deepEqual(body.where.item, { $in: [pointer("Item", "item1")] });
     return { results: [assignmentRow()] };
   });
+  api.reply("GET", "classes/Busy_Block", { results: [] });
   api.reply("POST", "batch", (body) => {
     assert.equal(body.transaction, undefined);
     const familyACL = { ...ownerACL, bob: memberType === "adult" ? { read: true, write: true } : { read: true } };
@@ -314,6 +315,7 @@ test("sharing a family without Items skips the Assignment lookup", async (t) => 
   api.reply("POST", "classes/Member", saved("bobMember"));
   familyReply(api);
   api.reply("GET", "classes/Item", { results: [] });
+  api.reply("GET", "classes/Busy_Block", { results: [] });
   api.reply("POST", "batch", (body) => {
     assert.deepEqual(body.requests.map((request) => request.path).sort(), [
       "/parse/classes/Family/family1", "/parse/classes/Member/bobMember", "/parse/classes/Member/member1",
@@ -623,6 +625,7 @@ test("unauthenticated creation makes no requests", async (t) => {
 test("write failures propagate and completion changes only Item.completed", async (t) => {
   const api = session(t);
   const failure = new Parse.Error(Parse.Error.OBJECT_NOT_FOUND, "No write access");
+  api.reply("GET", "classes/Item", { results: [itemRow()] });
   api.reply("PUT", "classes/Item/item1", (body) => {
     assert.deepEqual(body, { completed: true });
     throw failure;
@@ -632,6 +635,7 @@ test("write failures propagate and completion changes only Item.completed", asyn
     assert.deepEqual(body.where.item, pointer("Item", "item2"));
     return { results: [] };
   });
+  api.reply("GET", "classes/Busy_Block", { results: [] });
   api.reply("DELETE", "classes/Item/item2", () => { throw failure; });
   await assert.rejects(deleteItem("item2"), (error) => error === failure);
   familyMembersReply(api);

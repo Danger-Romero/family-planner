@@ -40,7 +40,7 @@ export const fullDate = (date) =>
 
 /** True for an unfinished task that is flagged, overdue or due within URGENT_WITHIN_HOURS. */
 export function isUrgent(item, now) {
-  if (item.kind !== "task" || item.completed) return false;
+  if (item.kind !== "task" || item.completed || item.isPrivatePlaceholder) return false;
   if (item.manuallyUrgent) return true;
   return Boolean(item.dueAt) && item.dueAt - now <= URGENT_WITHIN_HOURS * HOUR;
 }
@@ -147,14 +147,16 @@ export function planToday(items, assignments, members, memberId, now) {
   const mineIds = itemsOf(assignments.filter((assignment) => assignment.member === memberId));
   // Tasks someone with a login is involved in, so it's on their page.
   const seen = itemsOf(assignments.filter((assignment) => withLogin.has(assignment.member)));
-  const isMine = (task) => mineIds.has(task.id) || (isAdult && assigned.has(task.id) && !seen.has(task.id));
+  const isMine = (task) => (task.visibility === "onlyMe" && task.createdBy === memberId) ||
+    mineIds.has(task.id) || (isAdult && assigned.has(task.id) && !seen.has(task.id));
   const urgent = items.filter((item) => isUrgent(item, now)).sort(byDue);
   const listed = items.filter((item) =>
-    item.kind === "task" && !isUrgent(item, now) && (!item.completed || isOnDay(item, now)));
+    item.kind === "task" && !item.isPrivatePlaceholder && !isUrgent(item, now) && (!item.completed || isOnDay(item, now)));
   return {
     urgent,
     mine: listed.filter(isMine).sort(byDue),
     unassigned: listed.filter((task) => !assigned.has(task.id)).sort(byDue),
+    privateTasks: items.filter((item) => item.kind === "task" && item.isPrivatePlaceholder).sort(byDue),
     eventsToday: eventsOn(items, now),
     eventsTomorrow: eventsOn(items, startOfNextDay(now)),
   };
@@ -228,10 +230,14 @@ function dateAt(date, time) {
  *   `keptTimes`, it keeps that event's startsAt, endsAt and allDay, and the date and time fields
  *   don't count. Gives { values: { kind, title, startsAt, endsAt, allDay, assignments } }.
  */
-export function readItemForm({ kind, title, date, time, starts, ends, allDay, important, roles, keptTimes }) {
+export function readItemForm({ kind, title, date, time, starts, ends, allDay, important, roles, keptTimes, visibility }) {
   if (!title.trim()) return { error: "Enter a title." };
+  if (visibility !== undefined && !["everyone", "onlyMe"].includes(visibility)) {
+    return { error: "Choose everyone or onlyMe for visibility." };
+  }
   const assignments = Object.entries(roles).map(([member, role]) => ({ member, role }));
   const values = { kind, title: title.trim() };
+  if (visibility !== undefined) values.visibility = visibility;
 
   if (kind === "task") {
     const dueAt = date ? dateAt(date, time || "23:59") : null;
