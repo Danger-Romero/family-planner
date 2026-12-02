@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { logIn, signUp } from "../services/authService.js";
+import { logIn, signUp } from "../services/auth/authService.js";
 import Button from "@mui/material/Button";
 
 export default function AuthPage({ onAuthenticated }) {

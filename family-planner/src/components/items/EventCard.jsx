@@ -2,8 +2,8 @@ import Card from "@mui/material/Card";
 import CardActionArea from "@mui/material/CardActionArea";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { eventTimes } from "../../services/today.js";
-import People from "./People.jsx";
+import { eventTimes } from "../../services/planning/today.js";
+import People from "../assignments/People.jsx";
 
 /**
  * One event on the Today page: its times in a 48px column (as wide as a task's checkbox), its title and its people.

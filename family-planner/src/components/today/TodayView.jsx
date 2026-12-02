@@ -6,9 +6,9 @@ import Snackbar from "@mui/material/Snackbar";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useRef, useState } from "react";
-import { fullDate, startOfNextDay } from "../../services/today.js";
-import { barHeight } from "../NavigationBar.jsx";
-import ItemDialog from "./ItemDialog.jsx";
+import { fullDate, startOfNextDay } from "../../services/planning/today.js";
+import { barHeight } from "../layout/NavigationBar.jsx";
+import ItemDialog from "../items/ItemDialog.jsx";
 import { Section } from "./TodaySections.jsx";
 
 // Above the "+" (56px high, 16px above the navigation bar), with 16px between them.
@@ -17,7 +17,7 @@ const snackbarBottom = `calc(${barHeight}px + env(safe-area-inset-bottom) + 88px
 /**
  * The Today page as it looks: the header, the Urgent, My tasks, Not assigned, Events today and
  * Events tomorrow sections, the "+" and the Undo snackbar.
- * It draws what it's given; TodayPage loads and saves the data and planToday (services/today.js)
+ * It draws what it's given; TodayPage loads and saves the data and planToday (services/planning/today.js)
  * decides what goes where. `savingIds` are tasks whose tick is being saved; `onToggle(task, done)`
  * is called when a task is ticked or unticked.
  *

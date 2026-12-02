@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Button from "@mui/material/Button";
-import AssignmentFields from "./AssignmentFields.jsx";
+import AssignmentFields from "../assignments/AssignmentFields.jsx";
 
 export default function NewItemForm({ members = [], onAdd, disabled }) {
   const [kind, setKind] = useState("task");

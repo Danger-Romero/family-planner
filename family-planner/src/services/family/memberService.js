@@ -1,4 +1,4 @@
-import Parse from "./parse.js";
+import Parse from "../core/parse.js";
 import { createFamilyACL } from "./familyAccess.js";
 import { isAvatarIcon } from "./avatars.js";
 

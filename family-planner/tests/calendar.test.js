@@ -8,7 +8,7 @@ import {
   formatCalendarEventTime,
   isOnDate,
   layoutDayEvents,
-} from "../src/services/calendar.js";
+} from "../src/services/planning/calendar.js";
 
 const at = (hour, minute = 0, day = 26) =>
   new Date(2026, 10, day, hour, minute);
@@ -290,7 +290,7 @@ test("layout and end-time fallback preserve the original data and selected date"
 });
 
 test("Copenhagen daylight-saving days and repeated clock times use elapsed minutes", () => {
-  const helperUrl = new URL("../src/services/calendar.js", import.meta.url)
+  const helperUrl = new URL("../src/services/planning/calendar.js", import.meta.url)
     .href;
   // Run in a separate timezone-specific process so the test also works on UTC machines.
   execFileSync(

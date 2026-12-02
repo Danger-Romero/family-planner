@@ -8,8 +8,8 @@ import CardActionArea from "@mui/material/CardActionArea";
 import Checkbox from "@mui/material/Checkbox";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { deadlineLabel, dueLabel, urgencyLabel } from "../../services/today.js";
-import People from "./People.jsx";
+import { deadlineLabel, dueLabel, urgencyLabel } from "../../services/planning/today.js";
+import People from "../assignments/People.jsx";
 
 /**
  * One task on the Today page: a checkbox to mark it done, its title, when it's due and its people.

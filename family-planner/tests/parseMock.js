@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import Parse from "../src/services/parse.js";
+import Parse from "../src/services/core/parse.js";
 export { Parse };
 
 export const timestamp = "2026-11-05T10:00:00.000Z";

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { planWallDisplay, watchWallDisplay } from "../src/services/wallDisplay.js";
+import { planWallDisplay, watchWallDisplay } from "../src/services/planning/wallDisplay.js";
 
 const MINUTE = 60_000;
 const start = new Date(2026, 11, 1, 23, 59, 45).getTime();

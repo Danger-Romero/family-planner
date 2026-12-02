@@ -1,5 +1,5 @@
 import Avatar from "@mui/material/Avatar";
-import { initialOf } from "../services/avatars.js";
+import { initialOf } from "../../services/family/avatars.js";
 import { avatarIconComponents } from "./avatarIconComponents.js";
 
 /**

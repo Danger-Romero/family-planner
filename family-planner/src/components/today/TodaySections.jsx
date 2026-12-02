@@ -2,9 +2,9 @@ import { useId } from "react";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { peopleOf } from "../../services/today.js";
-import EventCard from "./EventCard.jsx";
-import TaskCard from "./TaskCard.jsx";
+import { peopleOf } from "../../services/planning/today.js";
+import EventCard from "../items/EventCard.jsx";
+import TaskCard from "../items/TaskCard.jsx";
 
 /**
  * One item as a TaskCard or an EventCard. `urgent`: the card says why it's urgent. `day`: the day

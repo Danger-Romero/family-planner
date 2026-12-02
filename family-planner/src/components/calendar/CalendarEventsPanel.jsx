@@ -7,8 +7,8 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Typography from "@mui/material/Typography";
-import { formatCalendarEventTime } from "../services/calendar.js";
-import { minTouchTarget } from "../theme/m3.js";
+import { formatCalendarEventTime } from "../../services/planning/calendar.js";
+import { minTouchTarget } from "../../theme/m3.js";
 
 /** Shows a member's event list, or the details of the selected event. */
 export default function CalendarEventsPanel({

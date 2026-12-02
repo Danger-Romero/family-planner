@@ -1,5 +1,5 @@
-import { loadAssignments } from "./assignmentService.js";
-import { loadItems } from "./itemService.js";
+import { loadAssignments } from "../assignments/assignmentService.js";
+import { loadItems } from "../items/itemService.js";
 import { loadMembers } from "./memberService.js";
 
 /** One family dataset for views that show both items and their people. */

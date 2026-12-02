@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   clockTime, dateInput, dayLabel, deadlineLabel, dueLabel, eventTimes, fitsItemForm, fullDate, isUrgent, peopleOf,
   planToday, readItemForm, rolesOf, spanLabel, startOfNextDay, timeInput, urgencyLabel,
-} from "../src/services/today.js";
+} from "../src/services/planning/today.js";
 
 // Monday 19 October 2026, 10:00 local time.
 const at = (hours, minutes = 0, day = 19) => new Date(2026, 9, day, hours, minutes);

@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import CalendarEventTile from "./CalendarEventTile.jsx";
-import { minTouchTarget } from "../theme/m3.js";
+import { minTouchTarget } from "../../theme/m3.js";
 
 /** One member's three cells share the parent calendar's grid without a wrapper. */
 export default function CalendarMemberColumn({

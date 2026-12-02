@@ -1,4 +1,4 @@
-import Parse from "./parse.js";
+import Parse from "../core/parse.js";
 
 function toUser(user) {
   if (!user) return null;

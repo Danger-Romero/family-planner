@@ -1,4 +1,4 @@
-import Parse from "./parse.js";
+import Parse from "../core/parse.js";
 import { loadCurrentMember, toMember } from "./memberService.js";
 import { createFamilyACL } from "./familyAccess.js";
 

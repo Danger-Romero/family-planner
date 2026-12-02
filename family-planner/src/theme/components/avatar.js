@@ -5,7 +5,7 @@
  * `<Avatar role="img" aria-label="Anna">A</Avatar>` (responsible) or
  * `<Avatar variant="outlined" role="img" aria-label="Ella">E</Avatar>` (attending), with an initial
  * or an icon inside; `variant="dashed"` is someone who isn't involved, when picking who is. For a
- * family member, use `MemberAvatar` (src/components/MemberAvatar.jsx).
+ * family member, use `MemberAvatar` (src/components/family/MemberAvatar.jsx).
  * The variants are only visible: give every avatar `role="img"` and an `aria-label`.
  *
  * | `variant`                 | Look                                                   |

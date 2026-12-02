@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import Item from "../components/Item.jsx";
-import { loadItems } from "../services/itemService.js";
-import { loadMembers } from "../services/memberService.js";
-import { loadAssignments } from "../services/assignmentService.js";
+import Item from "../components/items/Item.jsx";
+import { loadItems } from "../services/items/itemService.js";
+import { loadMembers } from "../services/family/memberService.js";
+import { loadAssignments } from "../services/assignments/assignmentService.js";
 
 export default function OverviewPage({ family }) {
   const [items, setItems] = useState([]);

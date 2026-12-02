@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Parse, session, pointer, saved, memberRow, itemRow, assignmentRow } from "./parseMock.js";
-import { loadAssignments, saveAssignments, deleteAssignments } from "../src/services/assignmentService.js";
-import { deleteItem } from "../src/services/itemService.js";
+import { loadAssignments, saveAssignments, deleteAssignments } from "../src/services/assignments/assignmentService.js";
+import { deleteItem } from "../src/services/items/itemService.js";
 
 const family = { id: "family1", name: "Our family" };
 const responsible = { member: "member1", role: "responsible" };

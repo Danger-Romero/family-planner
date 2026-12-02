@@ -1,9 +1,9 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
-import { calendarEventEnd, formatCalendarEventTime } from "../services/calendar.js";
-import { clockTime } from "../services/today.js";
-import { minTouchTarget } from "../theme/m3.js";
+import { calendarEventEnd, formatCalendarEventTime } from "../../services/planning/calendar.js";
+import { clockTime } from "../../services/planning/today.js";
+import { minTouchTarget } from "../../theme/m3.js";
 
 /** Small tiles stay visual; interactive tiles include a full date/time label. */
 export default function CalendarEventTile({ event, member, interactive, fill = false, onOpen }) {
