@@ -1,10 +1,21 @@
 import { useEffect, useState } from "react";
 import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
 import { Link } from "react-router-dom";
 import FamilyForm from "../components/family/FamilyForm.jsx";
 import AddMemberForm from "../components/family/AddMemberForm.jsx";
 import Member from "../components/family/Member.jsx";
 import { loadMembers, addMember } from "../services/family/memberService.js";
+
+// The M3 type scale, as on Today: headline for the page, title for its sections. Typography has no
+// margins, so these replace the browser's heading margins.
+function PageHeading({ children }) {
+  return <Typography variant="headlineMedium" component="h1" sx={{ mt: 2, mb: 1 }}>{children}</Typography>;
+}
+
+function SectionHeading({ children }) {
+  return <Typography variant="titleLarge" component="h2" sx={{ mt: 3, mb: 1 }}>{children}</Typography>;
+}
 
 export default function FamilyPage({
   user,
@@ -44,17 +55,22 @@ export default function FamilyPage({
 
   async function handleAdd(values) {
     const saved = await addMember(values);
+    // Re-adding an account already in the family returns its existing member.
+    const alreadyInFamily = members.some((each) => each.id === saved.id);
     setMembers((currentMembers) =>
       [...currentMembers.filter((each) => each.id !== saved.id), saved].sort(
         (first, second) => first.name.localeCompare(second.name),
       ),
     );
+    return { member: saved, alreadyInFamily };
   }
 
   // Family is the settings page, so signing out lives here.
   const account = (
     <>
-      <p>Signed in as {user.username}.</p>
+      <Typography variant="bodyMedium" sx={{ mt: 4, mb: 1 }}>
+        Signed in as {user.username}.
+      </Typography>
       <Button variant="outlined" onClick={onLogout} disabled={loggingOut}>
         {loggingOut ? "Logging out..." : "Log out"}
       </Button>
@@ -64,14 +80,14 @@ export default function FamilyPage({
   if (!family) {
     return (
       <>
-        <h1>Your family</h1>
-        <p>
+        <PageHeading>Your family</PageHeading>
+        <Typography variant="bodyLarge" sx={{ mb: 1 }}>
           Create a family, or ask an adult family member to add your username:{" "}
           <strong>{user.username}</strong>.
-        </p>
-        <p>
+        </Typography>
+        <Typography variant="bodyLarge">
           If someone has just added you, refresh the page to load your family.
-        </p>
+        </Typography>
         <FamilyForm onCreate={onCreate} />
         {account}
       </>
@@ -82,19 +98,23 @@ export default function FamilyPage({
 
   return (
     <>
-      <h1>{family.name}</h1>
-      <p>
+      <PageHeading>{family.name}</PageHeading>
+      <Typography variant="bodyLarge" sx={{ mb: 2 }}>
         You are {member.name} ({member.memberType}).
-      </p>
+      </Typography>
       <Button component={Link} to="/family/display" variant="outlined">
         Open wall display
       </Button>
-      <h2>Members</h2>
+      <SectionHeading>Members</SectionHeading>
       {loading ? (
-        <p role="status">Loading members...</p>
+        <Typography role="status" variant="bodyMedium">
+          Loading members...
+        </Typography>
       ) : error ? (
         <>
-          <p role="alert">{error}</p>
+          <Typography role="alert" variant="bodyMedium" sx={{ color: "error.main", mb: 1 }}>
+            {error}
+          </Typography>
           <Button
             type="button"
             variant="contained"
@@ -113,15 +133,13 @@ export default function FamilyPage({
       )}
       {isAdult && !loading && !error ? (
         <>
-          <h2>Add a family member</h2>
-          <p>
-            A login account is optional. To link one, enter a username that has
-            already signed up.
-          </p>
+          <SectionHeading>Add a family member</SectionHeading>
           <AddMemberForm onAdd={handleAdd} />
         </>
       ) : !isAdult ? (
-        <p>Adult family members can add more members.</p>
+        <Typography variant="bodyMedium" sx={{ mt: 3 }}>
+          Adult family members can add more members.
+        </Typography>
       ) : null}
       {account}
     </>
