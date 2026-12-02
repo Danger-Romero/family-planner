@@ -1,17 +1,22 @@
 erDiagram
+    %% Implemented classes use uppercase labels here; BUSY_BLOCK is Busy_Block in Parse.
+    %% Parse also adds createdAt, updatedAt, and ACL to each class.
     FAMILY ||--o{ MEMBER : contains
     FAMILY ||--o{ ITEM : owns
-    FAMILY ||--o{ WALL_DISPLAY : has
+    FAMILY ||--o{ BUSY_BLOCK : shares
     _User |o--o| MEMBER : account_for
     MEMBER ||--o{ ITEM : creates
     ITEM ||--o{ ASSIGNMENT : has
     MEMBER ||--o{ ASSIGNMENT : receives
+    MEMBER ||--o{ BUSY_BLOCK : appears_in
+    ITEM ||--o{ BUSY_BLOCK : has
+
+    %% Planned features: stored wall settings, repeat rules, and saved views.
+    FAMILY ||--o{ WALL_DISPLAY : has
     ITEM ||--o| REPEAT_RULE : follows
     MEMBER ||--o{ SAVED_VIEW : owns
     SAVED_VIEW ||--o{ SAVED_VIEW_MEMBER : includes
     MEMBER ||--o{ SAVED_VIEW_MEMBER : selected_in
-    MEMBER ||--o{ BUSY_BLOCK : appears_in
-    ITEM ||--o{ BUSY_BLOCK : has
 
     _User {
         String objectId PK
@@ -30,7 +35,7 @@ erDiagram
         String memberType "adult or child"
         Date birthDate
         String avatarIcon "optional; icon name, none = initial"
-        Pointer defaultSavedView FK "optional Saved_View"
+        Pointer defaultSavedView FK "planned; optional Saved_View"
     }
     ITEM {
         String objectId PK
@@ -45,14 +50,19 @@ erDiagram
         Boolean allDay
         Boolean manuallyUrgent
         Boolean completed
-        String visibility "everyone adults onlyMe"
+        String visibility "everyone or onlyMe"
     }
+    %% Unique (item, member); scheduling fields only, no title, note, or role.
     BUSY_BLOCK {
         String objectId PK
+        Pointer family FK
         Pointer item FK
         Pointer member FK
-        Date startsAt
-        Date endsAt
+        String kind "task or event"
+        Date dueAt "optional; tasks only"
+        Date startsAt "events only"
+        Date endsAt "optional; events only"
+        Boolean allDay
     }
     ASSIGNMENT {
         String objectId PK
@@ -60,6 +70,7 @@ erDiagram
         Pointer member FK
         String role "responsible or attending"
     }
+    %% The entities below are planned and are not required for current setup.
     REPEAT_RULE {
         String objectId PK
         Pointer item FK

@@ -2,6 +2,7 @@ import CheckBoxOutlined from "@mui/icons-material/CheckBoxOutlined";
 import CheckBoxOutlineBlank from "@mui/icons-material/CheckBoxOutlineBlank";
 import Flag from "@mui/icons-material/Flag";
 import Schedule from "@mui/icons-material/Schedule";
+import LockOutlined from "@mui/icons-material/LockOutlined";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardActionArea from "@mui/material/CardActionArea";
@@ -23,9 +24,11 @@ import People from "../assignments/People.jsx";
  * shows completion and the card has no controls.
  */
 export default function TaskCard({ task, people, now, urgent = false, saving = false, readOnly = false, onToggle, onEdit }) {
-  const editable = !readOnly && Boolean(onEdit);
-  const StatusIcon = task.completed ? CheckBoxOutlined : CheckBoxOutlineBlank;
-  const reason = urgent ? urgencyLabel(task, now) : null;
+  const blocked = task.isPrivatePlaceholder === true;
+  const title = blocked ? "Private task" : task.title;
+  const editable = !readOnly && !blocked && Boolean(onEdit);
+  const StatusIcon = blocked ? LockOutlined : task.completed ? CheckBoxOutlined : CheckBoxOutlineBlank;
+  const reason = urgent && !blocked ? urgencyLabel(task, now) : null;
   const ReasonIcon = reason === "Flagged" ? Flag : Schedule;
   // Urgent: the day or time it's due. Otherwise "by 15:00" today, the day ("Wed 21 Oct") on another
   // day, or nothing for a task without a date.
@@ -41,10 +44,10 @@ export default function TaskCard({ task, people, now, urgent = false, saving = f
           position: "relative", zIndex: 1, pointerEvents: editable ? "none" : undefined,
         }}
       >
-        {readOnly ? (
+        {readOnly || blocked ? (
           <Box
             role="img"
-            aria-label={`${task.completed ? "Completed" : "Incomplete"}: ${task.title}`}
+            aria-label={blocked ? "Private task" : `${task.completed ? "Completed" : "Incomplete"}: ${title}`}
             sx={{ width: 48, height: 48, flexShrink: 0, display: "grid", placeItems: "center", color: "text.secondary" }}
           >
             <StatusIcon sx={{ fontSize: 18 }} />
@@ -62,9 +65,9 @@ export default function TaskCard({ task, people, now, urgent = false, saving = f
           <Typography
             variant="titleMedium"
             component="h3"
-            sx={task.completed ? { textDecorationLine: "line-through", color: "text.secondary" } : undefined}
+            sx={!blocked && task.completed ? { textDecorationLine: "line-through", color: "text.secondary" } : undefined}
           >
-            {task.title}
+            {title}
           </Typography>
           <Stack direction="row" sx={{ alignItems: "center", gap: 0.75, flexWrap: "wrap" }}>
             {reason && (
@@ -82,7 +85,7 @@ export default function TaskCard({ task, people, now, urgent = false, saving = f
               </Typography>
             )}
             <Box sx={{ flex: 1 }} />
-            <People {...people} />
+            {!blocked && <People {...people} />}
           </Stack>
         </Stack>
       </Stack>

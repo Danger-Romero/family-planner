@@ -57,18 +57,28 @@ export function buildMemberCalendars({ items, members, assignments }, selectedDa
   const events = items
     .filter((item) => item.kind === "event" && isOnDate(item, selectedDate))
     .sort((first, second) => first.startsAt - second.startsAt)
-    .map((item) => ({
-      id: item.id,
-      title: item.title,
-      start: item.startsAt.toISOString(),
-      end: calendarEventEnd(item.startsAt, item.endsAt).toISOString(),
-      allDay: item.allDay,
-    }));
+    .map((item) => {
+      const event = {
+        id: item.id,
+        title: item.title,
+        start: item.startsAt.toISOString(),
+        end: calendarEventEnd(item.startsAt, item.endsAt).toISOString(),
+        allDay: item.allDay,
+      };
+      if (item.isPrivatePlaceholder) {
+        event.isPrivatePlaceholder = true;
+        event.memberIds = item.memberIds;
+      } else if (item.visibility === "onlyMe") {
+        const assignedMembers = assignments.filter((row) => row.item === item.id).map((row) => row.member);
+        event.memberIds = assignedMembers.length ? assignedMembers : [item.createdBy];
+      }
+      return event;
+    });
 
   return members.map((member) => ({
     member,
     // A member with both roles still sees each event only once.
-    events: events.filter((event) => assignments.some(
+    events: events.filter((event) => event.memberIds ? event.memberIds.includes(member.id) : assignments.some(
       (assignment) => assignment.item === event.id && assignment.member === member.id,
     )),
   }));

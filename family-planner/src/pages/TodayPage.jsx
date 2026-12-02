@@ -21,7 +21,7 @@ async function saveItemToDatabase({ family, member, item, values }) {
   try {
     return { item: saved, assignments: await saveAssignments(family, saved.id, assignments) };
   } catch (cause) {
-    const error = new Error(`"${saved.title}" was saved, but not who's responsible and attending. Try again.`, { cause });
+    const error = new Error(`"${saved.title}" was saved, but its people or shared availability could not be fully updated. Try again.`, { cause });
     error.item = saved;
     throw error;
   }
@@ -36,6 +36,7 @@ function layOut(items, assignments, members, memberId, now) {
     urgent: ids(plan.urgent),
     mine: ids(plan.mine),
     unassigned: ids(plan.unassigned),
+    privateTasks: ids(plan.privateTasks),
     eventsToday: ids(plan.eventsToday),
     eventsTomorrow: ids(plan.eventsTomorrow),
   };
@@ -131,15 +132,16 @@ export default function TodayPage({ family, member }) {
   }
 
   async function handleToggle(task, completed) {
+    if (task.isPrivatePlaceholder) return;
     setSaveError("");
     setSavingIds((ids) => [...ids, task.id]);
     // Shown at once; taken back if saving fails.
     setCompleted(task.id, completed);
     try {
       await setItemCompleted(task.id, completed);
-    } catch {
-      setCompleted(task.id, !completed);
-      setSaveError(`Couldn't save "${task.title}". Try again.`);
+    } catch (error) {
+      setCompleted(task.id, error.item?.completed ?? !completed);
+      setSaveError(error.item ? error.message : `Couldn't save "${task.title}". Try again.`);
     } finally {
       setSavingIds((ids) => ids.filter((id) => id !== task.id));
     }
@@ -209,6 +211,7 @@ export default function TodayPage({ family, member }) {
       urgent={itemsOf(data.urgent)}
       mine={itemsOf(data.mine)}
       unassigned={itemsOf(data.unassigned)}
+      privateTasks={itemsOf(data.privateTasks)}
       eventsToday={itemsOf(data.eventsToday)}
       eventsTomorrow={itemsOf(data.eventsTomorrow)}
       members={data.members}

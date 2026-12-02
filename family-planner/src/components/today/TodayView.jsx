@@ -32,12 +32,14 @@ const snackbarBottom = `calc(${barHeight}px + env(safe-area-inset-bottom) + 88px
  * `onDeleteNow()`. The page hides that item and decides when it's really deleted.
  */
 export default function TodayView({
-  familyName, now, urgent, mine, unassigned = [], eventsToday, eventsTomorrow = [], members, assignments, memberId,
+  familyName, now, urgent, mine, unassigned = [], privateTasks = [], eventsToday, eventsTomorrow = [], members, assignments, memberId,
   savingIds = [], error = "", onToggle, onSaveItem, pendingDelete = null, onDeleteItem, onUndoDelete, onDeleteNow,
 }) {
   // A new key each time it opens, so its fields start from the item again.
   const [dialog, setDialog] = useState({ key: 0, open: false, item: null });
-  const openDialog = (item) => setDialog(({ key }) => ({ key: key + 1, open: true, item }));
+  const openDialog = (item) => {
+    if (!item?.isPrivatePlaceholder) setDialog(({ key }) => ({ key: key + 1, open: true, item }));
+  };
   // Keeps the item while the dialog fades out.
   const closeDialog = () => setDialog((current) => ({ ...current, open: false }));
   const headingRef = useRef(null);
@@ -126,6 +128,7 @@ export default function TodayView({
       <Section title="Urgent" items={urgent} cards={{ ...cards, urgent: true }} />
       <Section title="My tasks" items={mine} cards={cards} empty="Nothing for you right now." />
       <Section title="Not assigned" items={unassigned} cards={cards} />
+      <Section title="Private tasks" items={privateTasks} cards={cards} />
       <Section title="Events today" items={eventsToday} cards={cards} empty="No events today." />
       <Section title="Events tomorrow" items={eventsTomorrow} cards={{ ...cards, day: startOfNextDay(now) }} />
 

@@ -72,6 +72,15 @@ function itemUpdateReply(api, visibility, acl) {
   });
 }
 
+function availabilityReply(api, visibility, rows = [assignmentRow()]) {
+  if (visibility === "onlyMe") assignmentsReply(api, rows);
+  api.reply("GET", "classes/Busy_Block", { results: visibility === "everyone" ? [] : rows.map((row, index) => ({
+    objectId: "block" + index, family: pointer("Family", "family1"), item: pointer("Item", "item1"),
+    member: row.member, kind: "task", allDay: false,
+    ACL: createBusyBlockACL(members, "member1").toJSON(), createdAt: timestamp,
+  })) });
+}
+
 test("private Item ACLs use the original creator's account, including child creators", () => {
   assert.deepEqual(createItemACL(members, "member1", "onlyMe").toJSON(), privateACL);
   assert.deepEqual(createItemACL(members, "member2", "onlyMe").toJSON(), {
@@ -113,6 +122,14 @@ for (const kind of ["task", "event"]) {
       assert.deepEqual(body.createdBy, pointer("Member", "member1"));
       return saved("item1");
     });
+    api.reply("GET", "classes/Busy_Block", { results: [] });
+    api.reply("POST", "batch", (body) => {
+      assert.equal(body.requests.length, 1);
+      assert.equal(body.requests[0].path, "/parse/classes/Busy_Block");
+      assert.deepEqual(body.requests[0].body.ACL, createBusyBlockACL(members, "member1").toJSON());
+      assert.equal(body.requests[0].body.title, undefined);
+      return [{ success: saved("block1") }];
+    });
     const item = await addItem(family, members[0], {
       kind, title: "Private details", visibility: "onlyMe",
       ...(kind === "event" ? { startsAt: new Date(timestamp) } : {}),
@@ -143,6 +160,7 @@ test("making an Item private restricts its unchanged Assignments before saving t
   assignmentsReply(api, [{ ...assignmentRow(), ACL: sharedACL }]);
   aclUpdateReply(api, ["assignment1"], privateACL);
   itemUpdateReply(api, "onlyMe", privateACL);
+  availabilityReply(api, "onlyMe");
 
   const item = await updateItem("item1", { kind: "task", title: "Private details", visibility: "onlyMe" });
   assert.equal(item.visibility, "onlyMe");
@@ -157,6 +175,7 @@ test("editing a private Item without a visibility value retains its privacy", as
   membersReply(api);
   assignmentsReply(api, [assignmentRow()]);
   itemUpdateReply(api, "onlyMe", privateACL);
+  availabilityReply(api, "onlyMe");
 
   const item = await updateItem("item1", { kind: "task", title: "Updated private details" });
   assert.equal(item.visibility, "onlyMe");
@@ -170,6 +189,7 @@ test("sharing a private Item saves the shared Item before expanding Assignment a
   itemUpdateReply(api, "everyone", sharedACL);
   assignmentsReply(api, [assignmentRow()]);
   aclUpdateReply(api, ["assignment1"], sharedACL);
+  availabilityReply(api, "everyone");
 
   assert.equal((await updateItem("item1", { kind: "task", title: "Shared", visibility: "everyone" })).visibility, "everyone");
   assert.deepEqual(api.calls.filter((call) => call.method !== "GET").map((call) => call.path), [
@@ -208,6 +228,7 @@ test("failed Assignment restriction prevents an Item save and a retry repairs on
   assignmentsReply(api, [rows[0], { ...rows[1], ACL: sharedACL }]);
   aclUpdateReply(api, ["assignment2"], privateACL);
   itemUpdateReply(api, "onlyMe", privateACL);
+  availabilityReply(api, "onlyMe", rows);
   assert.equal((await updateItem("item1", values)).visibility, "onlyMe");
 });
 
@@ -219,13 +240,14 @@ test("retrying a shared visibility save repairs Assignments after the Item was a
   membersReply(api);
   itemUpdateReply(api, "everyone", sharedACL);
   api.reply("GET", "classes/Assignment", () => { throw failure; });
-  await assert.rejects(updateItem("item1", values), (error) => error === failure);
+  await assert.rejects(updateItem("item1", values), (error) => error.cause === failure && error.item.id === "item1");
 
   itemReply(api, "everyone");
   membersReply(api);
   itemUpdateReply(api, "everyone", sharedACL);
   assignmentsReply(api, [assignmentRow()]);
   aclUpdateReply(api, ["assignment1"], sharedACL);
+  availabilityReply(api, "everyone");
   assert.equal((await updateItem("item1", values)).visibility, "everyone");
 });
 
@@ -247,6 +269,7 @@ test("family members can still edit someone else's shared Item", async (t) => {
   membersReply(api);
   itemUpdateReply(api, "everyone", sharedACL);
   assignmentsReply(api, [{ ...assignmentRow(), ACL: sharedACL }]);
+  availabilityReply(api, "everyone");
 
   const item = await updateItem("item1", { kind: "task", title: "Shared edit", visibility: "everyone" });
   assert.equal(item.createdBy, "member2");
@@ -271,6 +294,11 @@ test("private Assignment saves protect both new records and unchanged people", a
     return [{ success: { updatedAt: timestamp } }, { success: saved("assignment2") }];
   });
   assignmentsReply(api, [assignmentRow(), assignmentRow("assignment2", "member2", "attending")]);
+  api.reply("GET", "classes/Busy_Block", { results: ["member1", "member2"].map((id, index) => ({
+    objectId: "block" + index, family: pointer("Family", "family1"), item: pointer("Item", "item1"),
+    member: pointer("Member", id), kind: "task", allDay: false,
+    ACL: createBusyBlockACL(members, "member1").toJSON(), createdAt: timestamp,
+  })) });
   const rows = await saveAssignments(family, "item1", [responsible, { member: "member2", role: "attending" }]);
   assert.deepEqual(rows.map((row) => row.id), ["assignment1", "assignment2"]);
 });
@@ -281,6 +309,11 @@ test("an unchanged private selection with correct ACLs makes no writes", async (
   membersReply(api);
   assignmentsReply(api, [assignmentRow()]);
   assignmentsReply(api, [assignmentRow()]);
+  api.reply("GET", "classes/Busy_Block", { results: [{
+    objectId: "block1", family: pointer("Family", "family1"), item: pointer("Item", "item1"),
+    member: pointer("Member", "member1"), kind: "task", allDay: false,
+    ACL: createBusyBlockACL(members, "member1").toJSON(), createdAt: timestamp,
+  }] });
   assert.equal((await saveAssignments(family, "item1", [responsible]))[0].id, "assignment1");
   assert.ok(api.calls.every((call) => call.method === "GET"));
 });
@@ -306,6 +339,7 @@ for (const includeSharedItem of [true, false]) {
       ...(includeSharedItem ? [itemRow()] : []),
     ] });
     if (includeSharedItem) assignmentsReply(api, [assignmentRow()]);
+    api.reply("GET", "classes/Busy_Block", { results: [] });
     api.reply("POST", "batch", (body) => {
       const expected = [
         "/parse/classes/Family/family1", "/parse/classes/Member/member1", "/parse/classes/Member/bobMember",

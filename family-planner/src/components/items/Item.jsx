@@ -4,6 +4,7 @@ import AssignmentForm from "../assignments/AssignmentForm.jsx";
 
 export default function Item({ item, members = [], assignments = [], onToggle, onRemove, onSaveAssignments, disabled }) {
   const [editing, setEditing] = useState(false);
+  const blocked = item.isPrivatePlaceholder === true;
 
   function memberNames(role) {
     return assignments
@@ -22,7 +23,7 @@ export default function Item({ item, members = [], assignments = [], onToggle, o
 
   return (
     <li>
-      {item.kind === "task" && onToggle ? (
+      {item.kind === "task" && onToggle && !blocked ? (
         <label>
           <input
             type="checkbox"
@@ -33,7 +34,7 @@ export default function Item({ item, members = [], assignments = [], onToggle, o
           {item.title}
         </label>
       ) : (
-        item.title
+        blocked ? `🔒 ${item.kind === "task" ? "Private task" : "Busy"}` : item.title
       )}{" "}
       ({item.kind}){" "}
       {item.kind === "task" && item.dueAt && (
@@ -49,9 +50,9 @@ export default function Item({ item, members = [], assignments = [], onToggle, o
           )}
         </>
       )}
-      <p><strong>Responsible:</strong> {memberNames("responsible")}</p>
-      <p><strong>Attending:</strong> {memberNames("attending")}</p>
-      {onSaveAssignments && (
+      {!blocked && <p><strong>Responsible:</strong> {memberNames("responsible")}</p>}
+      {!blocked && <p><strong>Attending:</strong> {memberNames("attending")}</p>}
+      {onSaveAssignments && !blocked && (
         editing ? (
           <AssignmentForm
             members={members}
@@ -73,7 +74,7 @@ export default function Item({ item, members = [], assignments = [], onToggle, o
           </Button>
         )
       )}{" "}
-      {onRemove && (
+      {onRemove && !blocked && (
         <Button
           type="button"
           variant="tonal"

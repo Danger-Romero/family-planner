@@ -278,6 +278,8 @@ export default function ItemDialog({
   const [hasEnd, setHasEnd] = useState(isTimedEvent ? Boolean(item.endsAt) : true);
   const [allDay, setAllDay] = useState(item?.allDay ?? false);
   const [important, setImportant] = useState(item?.manuallyUrgent ?? false);
+  const [visibility, setVisibility] = useState(item?.visibility ?? "everyone");
+  const canChangePrivacy = !item || item.createdBy === memberId;
   const [roles, setRoles] = useState(() => rolesOf(assignments));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -376,7 +378,7 @@ export default function ItemDialog({
       kind, title,
       date: isTask ? (hasTaskDate ? taskDate : "") : date,
       time: isTask && hasTaskDate && hasTaskTime ? time : "",
-      starts, ends, allDay, important, roles, keptTimes,
+      starts, ends, allDay, important, roles, keptTimes, visibility,
     });
     if (form.error) {
       setError(form.error);
@@ -576,6 +578,20 @@ export default function ItemDialog({
               </Hint>
             </Card>
           )}
+
+          <Stack sx={{ gap: 0.5 }}>
+            <SwitchRow
+              label="Private — only you can see the details"
+              checked={visibility === "onlyMe"}
+              onChange={(checked) => setVisibility(checked ? "onlyMe" : "everyone")}
+              disabled={saving || !canChangePrivacy}
+            />
+            <Hint>
+              {canChangePrivacy
+                ? "Your family will see only a private task card or a busy timeslot."
+                : "Only the creator can change privacy."}
+            </Hint>
+          </Stack>
 
           <ButtonBase
             ref={peopleRowRef}

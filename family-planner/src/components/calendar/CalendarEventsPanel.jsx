@@ -17,7 +17,7 @@ export default function CalendarEventsPanel({
   const closeButton = useRef(null);
   const titleId = useId();
   const descriptionId = useId();
-  const activeEvent = calendar?.events.find((event) => event.id === selectedEventId);
+  const activeEvent = calendar?.events.find((event) => event.id === selectedEventId && !event.isPrivatePlaceholder);
   const events = [...(calendar?.events ?? [])].sort(
     (first, second) =>
       Number(second.allDay) - Number(first.allDay) ||
@@ -69,10 +69,11 @@ export default function CalendarEventsPanel({
           >
             {events.map((event) => (
               <Box key={event.id} component="li" sx={{ minWidth: 0 }}>
-                <ButtonBase
-                  type="button"
-                  aria-label={`View event: ${event.title}, ${formatCalendarEventTime(event)}`}
-                  onClick={() => selectEvent(event.id)}
+                <Box
+                  component={event.isPrivatePlaceholder ? "div" : ButtonBase}
+                  type={event.isPrivatePlaceholder ? undefined : "button"}
+                  aria-label={`${event.isPrivatePlaceholder ? "Busy" : `View event: ${event.title}`}, ${formatCalendarEventTime(event)}`}
+                  onClick={event.isPrivatePlaceholder ? undefined : () => selectEvent(event.id)}
                   sx={{
                     display: "flex",
                     flexDirection: "column",
@@ -93,12 +94,12 @@ export default function CalendarEventsPanel({
                   }}
                 >
                   <Typography component="span" variant="bodyMedium">
-                    {event.title}
+                    {event.isPrivatePlaceholder ? "🔒 Busy" : event.title}
                   </Typography>
                   <Typography component="span" variant="bodySmall" sx={{ color: "text.secondary" }}>
                     {formatCalendarEventTime(event)}
                   </Typography>
-                </ButtonBase>
+                </Box>
               </Box>
             ))}
           </Box>

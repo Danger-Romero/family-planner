@@ -1,6 +1,7 @@
 import Parse from "../core/parse.js";
 import { loadMembers } from "../family/memberService.js";
 import { createItemACL } from "../family/familyAccess.js";
+import { syncBusyBlocks } from "../items/busyBlockService.js";
 
 const Assignment = Parse.Object.extend("Assignment");
 const Item = Parse.Object.extend("Item");
@@ -128,6 +129,8 @@ export async function saveAssignments(family, itemId, selection) {
       await Parse.Object.destroyAll(removed.map((row) => Assignment.createWithoutData(row.id)));
     }
 
-    return loadAssignments([item]);
+    const saved = await loadAssignments([item]);
+    if (visibility === "onlyMe") await syncBusyBlocks(item, saved, members);
+    return saved;
   }
 }
