@@ -304,8 +304,20 @@ src/
   App.jsx       # Login session, current member/family, and routes
   pages/        # Today, Auth, Family, and Setup pages. Items (no route) and
                 #   Overview (not in the navigation) are to be merged into Today
-  components/   # Family/member forms, item entries, and assignment forms/fields
-  services/     # Parse connection, accounts, families, members, items, assignments, ACLs
+  components/
+    layout/       # Navigation and application layout
+    family/       # Family/member forms and avatars
+    calendar/     # Calendar layout, date selection, event tiles, and task list
+    items/        # Shared task/event cards, forms, and editing dialog
+    assignments/  # Selecting and displaying responsible and attending members
+    today/        # Today overview and section composition
+  services/
+    core/         # Shared Parse client setup
+    auth/         # Accounts, login, logout, and sessions
+    family/       # Families, members, avatars, access, and combined family data
+    items/        # Task/event persistence and deletion with Undo
+    assignments/  # Responsible and attending assignments
+    planning/     # Calendar, Today, and wall-display logic
 tests/          # Service tests and Parse persistence mock
 docs/           # Planned ER diagram
 ```

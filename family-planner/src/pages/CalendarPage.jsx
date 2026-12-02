@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import Button from "@mui/material/Button";
-import CalendarDateSelector from "../components/CalendarDateSelector.jsx";
-import CalendarTaskList from "../components/CalendarTaskList.jsx";
-import FamilyDayCalendar from "../components/FamilyDayCalendar.jsx";
-import { buildMemberCalendars, isOnDate } from "../services/calendar.js";
-import { loadFamilyData } from "../services/familyDataService.js";
+import CalendarDateSelector from "../components/calendar/CalendarDateSelector.jsx";
+import CalendarTaskList from "../components/calendar/CalendarTaskList.jsx";
+import FamilyDayCalendar from "../components/calendar/FamilyDayCalendar.jsx";
+import { buildMemberCalendars, isOnDate } from "../services/planning/calendar.js";
+import { loadFamilyData } from "../services/family/familyDataService.js";
 
 export default function CalendarPage({ family }) {
   const [days] = useState(() =>

@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import MemberAvatar from "../MemberAvatar.jsx";
+import MemberAvatar from "../family/MemberAvatar.jsx";
 
 const RoleLabel = ({ children }) => (
   <Typography variant="labelMedium" sx={{ color: "text.secondary" }}>
@@ -12,7 +12,7 @@ const RoleLabel = ({ children }) => (
 /**
  * Who an item belongs to: "Responsible" with filled avatars, then "Attending" with outlined ones.
  * Without anyone responsible it says so, in the error colour, so nobody forgets it.
- * `responsible` and `attending` are lists of members (see peopleOf in services/today.js).
+ * `responsible` and `attending` are lists of members (see peopleOf in services/planning/today.js).
  */
 export default function People({ responsible, attending }) {
   return (

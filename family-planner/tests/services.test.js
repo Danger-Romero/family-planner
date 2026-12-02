@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Parse, session, timestamp, pointer, saved, familyRow, memberRow, itemRow, assignmentRow } from "./parseMock.js";
-import { currentUser, signUp, logIn, logOut } from "../src/services/authService.js";
-import { createFamily, loadFamily } from "../src/services/familyService.js";
-import { loadCurrentMember, loadMembers, addMember } from "../src/services/memberService.js";
-import { addItem, loadItems, setItemCompleted, deleteItem, updateItem } from "../src/services/itemService.js";
+import { currentUser, signUp, logIn, logOut } from "../src/services/auth/authService.js";
+import { createFamily, loadFamily } from "../src/services/family/familyService.js";
+import { loadCurrentMember, loadMembers, addMember } from "../src/services/family/memberService.js";
+import { addItem, loadItems, setItemCompleted, deleteItem, updateItem } from "../src/services/items/itemService.js";
 
 const family = { id: "family1", name: "Our family" };
 const member = {

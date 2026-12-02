@@ -3,11 +3,11 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import TodayView from "../components/today/TodayView.jsx";
-import { saveAssignments } from "../services/assignmentService.js";
-import { loadFamilyData } from "../services/familyDataService.js";
-import { addItem, deleteItem, setItemCompleted, updateItem } from "../services/itemService.js";
-import { createPendingDelete } from "../services/pendingDelete.js";
-import { planToday } from "../services/today.js";
+import { saveAssignments } from "../services/assignments/assignmentService.js";
+import { loadFamilyData } from "../services/family/familyDataService.js";
+import { addItem, deleteItem, setItemCompleted, updateItem } from "../services/items/itemService.js";
+import { createPendingDelete } from "../services/items/pendingDelete.js";
+import { planToday } from "../services/planning/today.js";
 
 /**
  * Saves a task or event from the item dialog: a new one (`item` null) or the changes to `item`,
@@ -43,7 +43,7 @@ function layOut(items, assignments, members, memberId, now) {
 
 /**
  * The Today page: the signed-in member's overview. It loads the family's items, members and
- * assignments, lets planToday (services/today.js) decide what's urgent, which tasks are the
+ * assignments, lets planToday (services/planning/today.js) decide what's urgent, which tasks are the
  * member's, which tasks nobody is assigned to, and which events are today and tomorrow, and saves
  * a ticked task and a task or event from the item dialog.
  * TodayView draws it.

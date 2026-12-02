@@ -1,4 +1,4 @@
-// The icon for each avatar icon name in src/services/avatars.js.
+// The icon for each avatar icon name in src/services/family/avatars.js.
 import Bike from "@mui/icons-material/DirectionsBike";
 import Heart from "@mui/icons-material/Favorite";
 import Flower from "@mui/icons-material/LocalFlorist";

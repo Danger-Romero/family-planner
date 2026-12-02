@@ -21,10 +21,10 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   URGENT_WITHIN_HOURS, dateInput, fitsItemForm, readItemForm, rolesOf, spanLabel, timeInput,
-} from "../../services/today.js";
+} from "../../services/planning/today.js";
 import { scheme, stateLayer, withOpacity } from "../../theme/m3";
-import MemberAvatar from "../MemberAvatar.jsx";
-import People from "./People.jsx";
+import MemberAvatar from "../family/MemberAvatar.jsx";
+import People from "../assignments/People.jsx";
 
 /** The bar at the top of each view: a button at the start, the view's title, a button at the end. */
 function TopBar({ titleId, titleRef, title, start, end }) {
@@ -246,7 +246,7 @@ function PeoplePicker({ members, roles, onChange, you }) {
  * pairs, and `memberId` who is signed in. The fields start from `item` when the dialog is mounted,
  * so give it a new `key` each time it opens.
  *
- * Saving calls `onSave(values)` with the values from readItemForm (services/today.js): a task's
+ * Saving calls `onSave(values)` with the values from readItemForm (services/planning/today.js): a task's
  * { kind, title, dueAt, manuallyUrgent, assignments } or an event's { kind, title, startsAt,
  * endsAt, allDay, assignments }. The dialog waits for it, and if it throws, shows the error and
  * stays open. Closing it is up to the parent (`onClose`, and after a save).

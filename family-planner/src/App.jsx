@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { Link, Navigate, Route, Routes, useMatch, useNavigate } from "react-router-dom";
-import NavigationBar from "./components/NavigationBar.jsx";
+import NavigationBar from "./components/layout/NavigationBar.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import CalendarPage from "./pages/CalendarPage.jsx";
 import FamilyPage from "./pages/FamilyPage.jsx";
@@ -11,10 +11,10 @@ import PlanWeekPage from "./pages/PlanWeekPage.jsx";
 import SetupPage from "./pages/SetupPage.jsx";
 import TodayPage from "./pages/TodayPage.jsx";
 import WallDisplayPage from "./pages/WallDisplayPage.jsx";
-import { parseConfigured } from "./services/parse.js";
-import { currentUser, isInvalidSession, logOut } from "./services/authService.js";
-import { createFamily, loadFamily } from "./services/familyService.js";
-import { loadCurrentMember } from "./services/memberService.js";
+import { parseConfigured } from "./services/core/parse.js";
+import { currentUser, isInvalidSession, logOut } from "./services/auth/authService.js";
+import { createFamily, loadFamily } from "./services/family/familyService.js";
+import { loadCurrentMember } from "./services/family/memberService.js";
 import "./App.css";
 
 export default function App() {

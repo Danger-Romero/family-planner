@@ -1,5 +1,5 @@
-import TaskCard from "./today/TaskCard.jsx";
-import { peopleOf } from "../services/today.js";
+import TaskCard from "../items/TaskCard.jsx";
+import { peopleOf } from "../../services/planning/today.js";
 
 /** Displays the supplied tasks with their assignments, or an empty message. */
 export default function CalendarTaskList({

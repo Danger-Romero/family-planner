@@ -1,6 +1,6 @@
-import Parse from "./parse.js";
-import { loadMembers } from "./memberService.js";
-import { createFamilyACL } from "./familyAccess.js";
+import Parse from "../core/parse.js";
+import { loadMembers } from "../family/memberService.js";
+import { createFamilyACL } from "../family/familyAccess.js";
 
 const Assignment = Parse.Object.extend("Assignment");
 const Item = Parse.Object.extend("Item");

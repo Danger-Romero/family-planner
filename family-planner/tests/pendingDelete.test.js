@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { UNDO_SECONDS, createPendingDelete } from "../src/services/pendingDelete.js";
+import { UNDO_SECONDS, createPendingDelete } from "../src/services/items/pendingDelete.js";
 
 function setup(t) {
   t.mock.timers.enable({ apis: ["setTimeout"] });

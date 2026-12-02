@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { avatarIcons, initialOf, isAvatarIcon } from "../src/services/avatars.js";
+import { avatarIcons, initialOf, isAvatarIcon } from "../src/services/family/avatars.js";
 
 test("avatarIcons lists the 12 icons in order", () => {
   assert.deepEqual(avatarIcons.map((icon) => icon.name),

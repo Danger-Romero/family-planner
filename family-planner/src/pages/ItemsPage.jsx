@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
-import Item from "../components/Item.jsx";
-import NewItemForm from "../components/NewItemForm.jsx";
-import { loadMembers } from "../services/memberService.js";
-import { loadAssignments, saveAssignments } from "../services/assignmentService.js";
+import Item from "../components/items/Item.jsx";
+import NewItemForm from "../components/items/NewItemForm.jsx";
+import { loadMembers } from "../services/family/memberService.js";
+import { loadAssignments, saveAssignments } from "../services/assignments/assignmentService.js";
 import {
   loadItems,
   addItem,
   setItemCompleted,
   deleteItem,
-} from "../services/itemService.js";
+} from "../services/items/itemService.js";
 
 export default function ItemsPage({ family, member }) {
   const [items, setItems] = useState([]);

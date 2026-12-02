@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import { useId } from "react";
-import { avatarIcons } from "../services/avatars.js";
-import { minTouchTarget, scheme } from "../theme/m3.js";
+import { avatarIcons } from "../../services/family/avatars.js";
+import { minTouchTarget, scheme } from "../../theme/m3.js";
 import MemberAvatar from "./MemberAvatar.jsx";
 
 const choices = [{ name: "", label: "Initial" }, ...avatarIcons];

@@ -3,12 +3,12 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import { Link } from "react-router-dom";
-import FamilyDayCalendar from "../components/FamilyDayCalendar.jsx";
+import FamilyDayCalendar from "../components/calendar/FamilyDayCalendar.jsx";
 import TodaySections from "../components/today/TodaySections.jsx";
-import { buildMemberCalendars } from "../services/calendar.js";
-import { loadFamilyData } from "../services/familyDataService.js";
-import { clockTime, fullDate } from "../services/today.js";
-import { planWallDisplay, watchWallDisplay } from "../services/wallDisplay.js";
+import { buildMemberCalendars } from "../services/planning/calendar.js";
+import { loadFamilyData } from "../services/family/familyDataService.js";
+import { clockTime, fullDate } from "../services/planning/today.js";
+import { planWallDisplay, watchWallDisplay } from "../services/planning/wallDisplay.js";
 
 /** A viewport-sized wall display; Today and the calendar share one loaded dataset. */
 export default function WallDisplayPage({ family }) {

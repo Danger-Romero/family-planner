@@ -1,4 +1,4 @@
-import Parse from "./parse.js";
+import Parse from "../core/parse.js";
 
 // Family and Member records can be changed by adults. Items can be changed
 // by every linked account. Members without accounts need no ACL entry.

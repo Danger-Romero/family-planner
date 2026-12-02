@@ -18,7 +18,7 @@ import BottomNavigation from '@mui/material/BottomNavigation';
 import BottomNavigationAction from '@mui/material/BottomNavigationAction';
 import { styled } from '@mui/material/styles';
 import { Link, useLocation } from 'react-router-dom';
-import { motion, scheme, stateLayer, transition, typescale } from '../theme/m3';
+import { motion, scheme, stateLayer, transition, typescale } from '../../theme/m3';
 
 const destinations = [
   { value: 'today', label: 'Today', to: '/', icon: TodayOutlined, selectedIcon: Today },

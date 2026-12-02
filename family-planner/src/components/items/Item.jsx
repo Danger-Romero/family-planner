@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Button from '@mui/material/Button';
-import AssignmentForm from "./AssignmentForm.jsx";
+import AssignmentForm from "../assignments/AssignmentForm.jsx";
 
 export default function Item({ item, members = [], assignments = [], onToggle, onRemove, onSaveAssignments, disabled }) {
   const [editing, setEditing] = useState(false);

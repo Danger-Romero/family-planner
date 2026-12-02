@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import Button from "@mui/material/Button";
 import { Link } from "react-router-dom";
-import FamilyForm from "../components/FamilyForm.jsx";
-import AddMemberForm from "../components/AddMemberForm.jsx";
-import Member from "../components/Member.jsx";
-import { loadMembers, addMember } from "../services/memberService.js";
+import FamilyForm from "../components/family/FamilyForm.jsx";
+import AddMemberForm from "../components/family/AddMemberForm.jsx";
+import Member from "../components/family/Member.jsx";
+import { loadMembers, addMember } from "../services/family/memberService.js";
 
 export default function FamilyPage({
   user,
