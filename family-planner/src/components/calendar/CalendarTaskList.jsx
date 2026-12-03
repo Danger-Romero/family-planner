@@ -1,0 +1,32 @@
+import TaskCard from "../items/TaskCard.jsx";
+import { peopleOf } from "../../services/planning/today.js";
+
+/** Displays the supplied tasks with their assignments, or an empty message. */
+export default function CalendarTaskList({
+  tasks,
+  members,
+  assignments,
+  selectedDate,
+}) {
+  return (
+    <section>
+      <h3>Tasks</h3>
+
+      {tasks.length === 0 ? (
+        <p>No tasks for this date.</p>
+      ) : (
+        <ul role="list" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+          {tasks.map((task) => (
+            <TaskCard
+              key={task.id}
+              task={task}
+              people={peopleOf(task.id, assignments, members)}
+              now={selectedDate}
+              readOnly
+            />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
