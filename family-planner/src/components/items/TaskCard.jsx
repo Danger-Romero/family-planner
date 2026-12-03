@@ -10,6 +10,7 @@ import Checkbox from "@mui/material/Checkbox";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { deadlineLabel, dueLabel, urgencyLabel } from "../../services/planning/today.js";
+import BusyPeople from "../assignments/BusyPeople.jsx";
 import People from "../assignments/People.jsx";
 
 /**
@@ -22,8 +23,10 @@ import People from "../assignments/People.jsx";
  * to it, except on the checkbox. The action area is a child of the Card, so the card gets the
  * theme's tappable-card states (src/theme/components/card.js). In readOnly mode, a static icon
  * shows completion and the card has no controls.
+ *
+ * A private task (`task.isPrivatePlaceholder`) shows `busyMembers` as plain avatars instead of its people.
  */
-export default function TaskCard({ task, people, now, urgent = false, saving = false, readOnly = false, onToggle, onEdit }) {
+export default function TaskCard({ task, people, busyMembers = [], now, urgent = false, saving = false, readOnly = false, onToggle, onEdit }) {
   const blocked = task.isPrivatePlaceholder === true;
   const title = blocked ? "Private task" : task.title;
   const editable = !readOnly && !blocked && Boolean(onEdit);
@@ -85,7 +88,7 @@ export default function TaskCard({ task, people, now, urgent = false, saving = f
               </Typography>
             )}
             <Box sx={{ flex: 1 }} />
-            {!blocked && <People {...people} />}
+            {blocked ? <BusyPeople members={busyMembers} /> : <People {...people} />}
           </Stack>
         </Stack>
       </Stack>

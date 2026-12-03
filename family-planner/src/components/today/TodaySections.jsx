@@ -2,7 +2,7 @@ import { useId } from "react";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { peopleOf } from "../../services/planning/today.js";
+import { busyMembersOf, peopleOf } from "../../services/planning/today.js";
 import EventCard from "../items/EventCard.jsx";
 import TaskCard from "../items/TaskCard.jsx";
 
@@ -15,10 +15,12 @@ function ItemCard({
   item, now, members, assignments, savingIds = [], readOnly = false, onToggle, onEdit, urgent = false, day = now,
 }) {
   const people = peopleOf(item.id, assignments, members);
+  const busyMembers = busyMembersOf(item, members);
   return item.kind === "task" ? (
     <TaskCard
       task={item}
       people={people}
+      busyMembers={busyMembers}
       now={now}
       urgent={urgent}
       saving={savingIds.includes(item.id)}
@@ -27,7 +29,7 @@ function ItemCard({
       onEdit={onEdit}
     />
   ) : (
-    <EventCard event={item} people={people} day={day} onEdit={readOnly ? undefined : onEdit} />
+    <EventCard event={item} people={people} busyMembers={busyMembers} day={day} onEdit={readOnly ? undefined : onEdit} />
   );
 }
 

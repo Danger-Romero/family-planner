@@ -275,3 +275,12 @@ export function peopleOf(itemId, assignments, members) {
       .sort((first, second) => first.name.localeCompare(second.name));
   return { responsible: withRole("responsible"), attending: withRole("attending") };
 }
+
+/** A private placeholder's busy members, by name. Busy blocks have no roles. */
+export function busyMembersOf(item, members) {
+  if (item.isPrivatePlaceholder !== true) return [];
+  const ids = item.memberIds ?? [];
+  return members
+    .filter((member) => ids.includes(member.id))
+    .sort((first, second) => first.name.localeCompare(second.name));
+}
