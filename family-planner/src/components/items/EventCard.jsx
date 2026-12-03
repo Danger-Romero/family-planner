@@ -4,6 +4,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import LockOutlined from "@mui/icons-material/LockOutlined";
 import { eventTimes } from "../../services/planning/today.js";
+import BusyPeople from "../assignments/BusyPeople.jsx";
 import People from "../assignments/People.jsx";
 
 /**
@@ -12,8 +13,10 @@ import People from "../assignments/People.jsx";
  *
  * With `onEdit`, the whole card is a button that calls `onEdit(event)`: the CardActionArea lies
  * under the content and fills the card, and the content lets clicks through to it (as in TaskCard).
+ *
+ * A private event (`event.isPrivatePlaceholder`) shows "Busy" and `busyMembers` as plain avatars instead of its people.
  */
-export default function EventCard({ event, people, day, onEdit }) {
+export default function EventCard({ event, people, busyMembers = [], day, onEdit }) {
   const { start, end } = eventTimes(event, day);
   const blocked = event.isPrivatePlaceholder === true;
   const editable = Boolean(onEdit) && !blocked;
@@ -43,7 +46,7 @@ export default function EventCard({ event, people, day, onEdit }) {
             {blocked && <LockOutlined aria-hidden="true" sx={{ fontSize: 16, mr: 0.5 }} />}
             {blocked ? "Busy" : event.title}
           </Typography>
-          {!blocked && <People {...people} />}
+          {blocked ? <BusyPeople members={busyMembers} /> : <People {...people} />}
         </Stack>
       </Stack>
       {editable && (

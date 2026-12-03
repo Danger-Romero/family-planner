@@ -7,21 +7,23 @@ import { createServer } from "vite";
 
 // Vite compiles the actual JSX; rendering runs locally without a browser or network listener.
 let vite;
-let TaskCard, EventCard, CalendarEventTile, TodayView;
+let TaskCard, EventCard, CalendarEventTile, TodayView, TodaySections;
 const theme = createTheme();
 const now = new Date("2026-12-03T14:00:00.000Z");
 const noop = () => {};
 const task = { id: "private", title: "Secret title", kind: "task", dueAt: null, completed: false, isPrivatePlaceholder: true };
 const people = { responsible: [{ id: "person", name: "Secret person" }], attending: [] };
+const busy = [{ id: "m1", name: "Anna" }, { id: "m2", name: "Mo" }];
 
 before(async () => {
   vite = await createServer({
     logLevel: "silent", appType: "custom", server: { middlewareMode: true, ws: false },
     optimizeDeps: { noDiscovery: true },
   });
-  [TaskCard, EventCard, CalendarEventTile, TodayView] = await Promise.all([
+  [TaskCard, EventCard, CalendarEventTile, TodayView, TodaySections] = await Promise.all([
     "/src/components/items/TaskCard.jsx", "/src/components/items/EventCard.jsx",
     "/src/components/calendar/CalendarEventTile.jsx", "/src/components/today/TodayView.jsx",
+    "/src/components/today/TodaySections.jsx",
   ].map(async (path) => (await vite.ssrLoadModule(path)).default));
 });
 after(async () => { await vite?.close(); });
@@ -67,4 +69,31 @@ test("Today renders the dedicated private task section with no hidden details", 
   });
   assert.match(html, /Private tasks/);
   assert.doesNotMatch(html, /Secret title|Done: Secret/);
+});
+
+test("private task cards show the busy members' avatars, without assignment people or roles", () => {
+  const html = render(TaskCard, { task, people, busyMembers: busy, now, onToggle: noop, onEdit: noop });
+  assert.match(html, /aria-label="Anna"/);
+  assert.match(html, /aria-label="Mo"/);
+  assert.doesNotMatch(html, /Secret|Responsible|Attending|No one responsible|<button/);
+});
+
+test("private event cards show the busy members' avatars, without assignment people or roles", () => {
+  const html = render(EventCard, { event: { ...task, kind: "event", startsAt: now, endsAt: null }, people, busyMembers: busy, day: now, onEdit: noop });
+  assert.match(html, /aria-label="Anna"/);
+  assert.doesNotMatch(html, /Secret|Responsible|Attending|No one responsible|<button/);
+});
+
+test("Today and the wall display look up busy members from the placeholder, by name", () => {
+  const placeholder = { ...task, id: "busy", kind: "event", title: "Busy", startsAt: now, endsAt: null, memberIds: ["m2", "m1"] };
+  const today = render(TodayView, {
+    familyName: "Family", now, urgent: [], mine: [], unassigned: [], privateTasks: [],
+    eventsToday: [placeholder], eventsTomorrow: [], members: busy, assignments: [], memberId: "m1",
+    onToggle: noop, onSaveItem: noop,
+  });
+  assert.ok(today.indexOf('aria-label="Anna"') > -1);
+  assert.ok(today.indexOf('aria-label="Anna"') < today.indexOf('aria-label="Mo"'));
+  const wall = render(TodaySections, { now, urgent: [], schedule: [placeholder], members: busy, assignments: [], readOnly: true });
+  assert.match(wall, /aria-label="Anna"/);
+  assert.match(wall, /aria-label="Mo"/);
 });

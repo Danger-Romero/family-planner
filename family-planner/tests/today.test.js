@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  clockTime, dateInput, dayLabel, deadlineLabel, dueLabel, eventTimes, fitsItemForm, fullDate, isUrgent, peopleOf,
+  busyMembersOf, clockTime, dateInput, dayLabel, deadlineLabel, dueLabel, eventTimes, fitsItemForm, fullDate, isUrgent, peopleOf,
   planToday, readItemForm, rolesOf, spanLabel, startOfNextDay, timeInput, urgencyLabel,
 } from "../src/services/planning/today.js";
 
@@ -180,6 +180,14 @@ test("peopleOf splits an item's people into responsible and attending, by name",
     attending: [{ id: "e", name: "Ella" }, { id: "t", name: "Theo" }],
   });
   assert.deepEqual(peopleOf("none", assignments, members), { responsible: [], attending: [] });
+});
+
+test("busyMembersOf gives a placeholder's busy members by name, and nothing for other items", () => {
+  const members = [{ id: "t", name: "Theo" }, { id: "e", name: "Ella" }, { id: "j", name: "Jonas" }];
+  const placeholder = { ...task("p"), isPrivatePlaceholder: true, memberIds: ["t", "removed", "e"] };
+  assert.deepEqual(busyMembersOf(placeholder, members), [{ id: "e", name: "Ella" }, { id: "t", name: "Theo" }]);
+  assert.deepEqual(busyMembersOf({ ...task("p"), isPrivatePlaceholder: true }, members), []);
+  assert.deepEqual(busyMembersOf({ ...task("own"), visibility: "onlyMe", memberIds: ["t"] }, members), []);
 });
 
 test("dateInput and timeInput give a date as a date field's and a time field's value, in local time", () => {
