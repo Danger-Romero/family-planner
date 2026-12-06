@@ -53,7 +53,7 @@ Before you approve a pull request, you should be able to answer **yes** to every
 
 **1.6 Check every refactoring the same way.**
 ```sh
-npm test                          # 171 tests: the planning rules, services and privacy
+npm test                          # 183 tests: the planning rules, services, privacy, the item form's rules and the item dialog's markup
 npm run lint                      # rules-of-hooks, only-export-components
 grep -rl 'from "parse"' src       # must print only src/services/core/parse.js
 ```
@@ -64,7 +64,7 @@ For anything that awaits the server, also click through with DevTools → Networ
 ## 2. Project structure
 
 ### 2.1 Sort files by what they are
-*Source:* [Code Organization][org], [Custom Hooks][custom]. ⚠️ `pages/`, `components/` and `services/` exist, but there is no `hooks/`, and `services/` holds code that never talks to the backend.
+*Source:* [Code Organization][org], [Custom Hooks][custom]. ⚠️ `pages/`, `components/`, `services/`, `hooks/` and `utilities/` exist, but `hooks/` and `utilities/` hold one file each so far (`useItemForm.js`, `itemForm.js`), and `services/` still holds code that never talks to the backend (row 3 of §14).
 
 ```
 src/
@@ -90,11 +90,6 @@ src/
 "One component per file, with the same name, so that searching for a component and opening its file are the same thing" ([Code Organization][org], [Coding Practices][cp]).
 
 ❌ In our code:
-- `components/items/ItemDialog.jsx` defines 9 components:
-  - `TopBar`, `Heading`, `Hint`, `SwitchRow`
-  - `DateField`, `TimeField`
-  - `RoleSummary`, `PeoplePicker`
-  - `ItemDialog`
 - `components/today/TodaySections.jsx` defines `ItemCard`, `Section` and `TodaySections`.
 - `pages/FamilyPage.jsx` defines `PageHeading` and `SectionHeading`.
 - `components/assignments/People.jsx` defines `RoleLabel`.
@@ -121,16 +116,17 @@ src/
 ### 3.1 Small components, one job, one level of abstraction
 *Source:* [Cheat Sheet][cheat] Q1, [Coding Guidelines][cg] ("Keep components small"), [Component Extraction Guide][guide] (Single Level of Abstraction). A JSX block longer than 20–30 lines is a candidate for extraction ([Guide][guide]). If you need to scroll to see a whole component, it does more than one thing.
 
-❌ `ItemDialog.jsx` has 682 lines, 17 `useState` and 7 `useRef` calls, form validation, focus management and two separate views. Split it along the boxes you can see on screen ([Finding the Components][find]):
+✅ `ItemDialog.jsx` had 682 lines, 17 `useState` and 7 `useRef` calls, form validation, focus management and two separate views. It was split along the boxes you can see on screen ([Finding the Components][find]), and the shell is now 93 lines:
 
-| New file | What it draws or does |
-|---|---|
-| `items/ItemDialog.jsx` | The `Dialog` shell. It switches between the two views. |
-| `items/ItemForm.jsx` | The main view: kind, title, When, Important, Private, People row, Delete. |
-| `items/TaskWhenFields.jsx`, `items/EventWhenFields.jsx` | The *When* section, one per kind. They are different things, not one with `if (isTask)`. |
-| `assignments/PeoplePicker.jsx`, `assignments/RoleSummary.jsx` | "Who is involved?" |
-| `DialogTopBar.jsx`, `SwitchRow.jsx`, `DateField.jsx`, `TimeField.jsx`, `Hint.jsx` | Shared building blocks. |
-| `hooks/useItemForm.js` | The 17 pieces of state, the toggles and the validation in `handleSubmit`. It returns values and handlers, never JSX ([Custom Hooks][custom]). |
+| File | What it draws or does | Lines |
+|---|---|---|
+| `items/ItemDialog.jsx` | The `Dialog` shell. It switches between the two views. | 93 |
+| `items/ItemForm.jsx` | The main view: kind, title, When, Important, Private, People row, Delete. | 167 |
+| `items/TaskWhenFields.jsx`, `items/EventWhenFields.jsx` | The *When* section, one per kind. They are different things, not one with `if (isTask)`. | 71, 63 |
+| `assignments/PeoplePicker.jsx`, `assignments/RoleSummary.jsx` | "Who is involved?" | 113, 27 |
+| `DialogTopBar.jsx`, `DialogSectionHeading.jsx`, `SwitchRow.jsx`, `DateField.jsx`, `TimeField.jsx`, `Hint.jsx` | Shared building blocks. | 10–27 each |
+| `hooks/useItemForm.js` | The form's state, the toggles and saving. It returns values and handlers, never JSX ([Custom Hooks][custom]). | 121 |
+| `utilities/itemForm.js` | The form's rules as plain functions: the starting values, the end-time suggestion, the checks before saving. Tested without React (§7.7). | 84 |
 
 ⚠️ `TodayPage.jsx` (230 lines) and `FamilyDayCalendar.jsx` (225 lines) come next. Most of their length is loading code ([§5.1](#51-every-page-that-loads-data-uses-one-hook)) and `sx` blocks ([§10](#10-styling)).
 
@@ -148,8 +144,8 @@ Use the decision tree and the four tests (Name, Halves, Repeat, Level) in the [C
 | The `role="status"` loading line | the same five files | `LoadingMessage` |
 | Page and section headings | `FamilyPage` has its own pair; `TodayView`, `WallDisplayPage` and `CalendarPage` each do it differently | `PageHeading`, `SectionHeading`, used by every page |
 | A card with an action area under the content | `TaskCard.jsx` and `EventCard.jsx` repeat the same structure and the same comment | `TappableCard` |
-| `component="ul" role="list"` plus a list-style reset | `TodaySections`, `ItemDialog`, `CalendarMemberColumn`, `CalendarEventsPanel`, `CalendarTaskList` | `PlainList` |
-| A red error line in a form | `AddMemberForm`, `FamilyForm`, `ItemDialog`, `TodayView` | `FormError` |
+| `component="ul" role="list"` plus a list-style reset | `TodaySections`, `PeoplePicker`, `CalendarMemberColumn`, `CalendarEventsPanel`, `CalendarTaskList` | `PlainList` |
+| A red error line in a form | `AddMemberForm`, `FamilyForm`, `ItemForm`, `TodayView` | `FormError` |
 
 ### 3.4 Names
 *Source:* [Cheat Sheet][cheat] Q3, [Finding the Components][find], [Forms][forms], [Intro to React][intro].
@@ -202,7 +198,7 @@ Cut, list what it used, leave the state where it was, leave the `key` at the cal
 
 **4.2 Props go down, callbacks come up.** Never pass `setX` together with the data so that a child can work out the parent's new state ✅ ([Extracting Components and Where the State Goes][lift]).
 
-**4.3 Never store what you can compute.** "A value you can work out from state should not be state itself" ([Forms][forms], [useEffect][effect]). ✅ `WallDisplayPage` derives `loading` from `data` and `error`. ✅ `TodayPage` stores the section ids on purpose, so that a ticked task doesn't jump; the comment says why. ⚠️ `ItemDialog` keeps pairs that have to be kept in step by hand: `hasEnd`/`ends`, `hasTaskDate`/`taskDate` and `hasTaskTime`/`time`. Simplify them when this state moves into `useItemForm`.
+**4.3 Never store what you can compute.** "A value you can work out from state should not be state itself" ([Forms][forms], [useEffect][effect]). ✅ `WallDisplayPage` derives `loading` from `data` and `error`. ✅ `TodayPage` stores the section ids on purpose, so that a ticked task doesn't jump; the comment says why. ✅ `useItemForm` keeps one value per optional field: `taskDate`, `time` and `ends` are `null` when removed and `""` when shown but empty, so there is no `has…` flag to keep in step.
 
 **4.4 Never mutate state or props.** Make new arrays and objects with spread, `map` and `filter`, and copy before you `sort` ✅ ([Component State][state], [JavaScript TopUp][js]).
 
@@ -216,7 +212,7 @@ Cut, list what it used, leave the state where it was, leave the `key` at the cal
 
 **4.8 Disable the controls while a request is pending,** so a second click can't start a second request ✅ ([Render Loop][loop], Fix 2).
 
-**4.9 Every input is controlled, and its state starts at `""`** ✅ ([Forms][forms]). Use refs only for what the screen doesn't depend on: focus, measuring, timer ids ✅ ([Hooks][hooks], [useRef][ref]).
+**4.9 Every input is controlled, and its state starts at `""`** ✅ ([Forms][forms]). An optional field that isn't shown has the state `null` instead, and its input isn't drawn ([§4.3](#4-state)). Use refs only for what the screen doesn't depend on: focus, measuring, timer ids ✅ ([Hooks][hooks], [useRef][ref]).
 
 ---
 
@@ -435,7 +431,7 @@ export default function RequireFamily({ family }) {
 
 ❌ **The keyboard focus ring is written by hand in eight places, in two colours.**
 - `primary.main`: `CalendarMemberColumn`, `CalendarEventTile`, `CalendarEventsPanel`, `FamilyDayCalendar`, `WallDisplayPage`
-- `secondary`: `ItemDialog`, `AvatarPicker`, `NavigationBar`
+- `secondary`: `ItemForm`, `AvatarPicker`, `NavigationBar`
 
 Move it into the theme (`MuiButtonBase` / `.Mui-focusVisible`). That removes the repetition and the inconsistency.
 
@@ -451,7 +447,7 @@ Move it into the theme (`MuiButtonBase` / `.Mui-focusVisible`). That removes the
 - A longer block, or one that appears twice, becomes a **named styled component**, for example `const EventTile = styled(ButtonBase)(…)` at the top of the file. `NavigationBar.jsx` already does this ✅.
 - How an MUI component looks everywhere goes into a **theme override**.
 
-⚠️ Today about 147 lines use `sx`, 41 of them in `ItemDialog.jsx`. There is one plain `style={{…}}`, in `CalendarTaskList.jsx:18` ❌.
+⚠️ Today about 146 lines use `sx`, 40 of them in the item dialog's files. There is one plain `style={{…}}`, in `CalendarTaskList.jsx:18` ❌.
 
 **10.5 All text uses the M3 typography variants.**
 - ❌ `CalendarPage.jsx`, `CalendarTaskList.jsx`, `AuthPage.jsx`, `SetupPage.jsx` and `PlanWeekPage.jsx` use raw `<h1>`, `<h2>`, `<h3>` and `<p>` next to pages that use `Typography`, so the screens look like different apps.
@@ -475,10 +471,10 @@ Move it into the theme (`MuiButtonBase` / `.Mui-focusVisible`). That removes the
   - ⚠️ Mixed today: `URGENT_WITHIN_HOURS`, `UNDO_SECONDS` and `PIXELS_PER_MINUTE` are upper case, while `barHeight` (`NavigationBar.jsx:41`) and `minTouchTarget` (`m3.js:11`) are not.
 
 **11.2 Prefer named functions to arrow functions where you can** ([Coding Guidelines][cg]: "This increases the readability of the code"). *House rule:* components and top-level functions are `function` declarations. Arrow functions are fine inline: in JSX props and in `map`/`filter`/`sort`. ⚠️ Rewrite these:
-- the components `Heading` and `Hint` (`ItemDialog`), and `RoleLabel` (`People`);
-- `withRole` (`ItemDialog`) and `isAvatarIcon` (`avatars.js`);
+- the component `RoleLabel` (`People`);
+- `isAvatarIcon` (`avatars.js`);
 - `clockTime`, `dayLabel`, `fullDate`, `byTitle`, `byDue`, `pad`, `sameDay` and `timeInput` in `today.js`;
-- the handlers `openDialog` and `closeDialog` (`TodayView`), `closePanel` (`FamilyDayCalendar`) and `showPicker` (`ItemDialog`).
+- the handlers `openDialog` and `closeDialog` (`TodayView`), and `closePanel` (`FamilyDayCalendar`).
 
 **11.3 Define constants as close as possible to where they are used** ([More Clean Code][clean]).
 
@@ -504,7 +500,6 @@ Move it into the theme (`MuiButtonBase` / `.Mui-focusVisible`). That removes the
 
 **12.2 Comments say *why*, not *what*.** The course names "redundant comments — no human would waste time to belabor the obvious" as a sign of generated code ([Coding Guidelines][cg]).
 - ⚠️ Several components open with a page of prose that retells what the code does:
-  - `ItemDialog.jsx:234–256` (23 lines)
   - `TodayView.jsx:17–33`
   - `TodayPage.jsx:45–61`
 - If a component needs that much explaining, it does too much. Split it ([§3.1](#31-small-components-one-job-one-level-of-abstraction)), then cut the comment to one line.
@@ -548,7 +543,7 @@ The order goes from the leaves inwards: the safest and most mechanical changes c
 | 4 | Add `hooks/useLoadingFromDB.js`, then use it in `CalendarPage`, `FamilyPage`, `App` and `TodayPage` | pages | 5.1 | low (per page) |
 | 5 | Shared building blocks: `PageHeading`, `SectionHeading`, `LoadingMessage`, `LoadError`, `FormError`, `PlainList`, `TappableCard` | components | 3.3 | low |
 | 6 | Move the focus ring and the repeated `sx` blocks into the theme or named `styled()` components | theme, calendar, items | 10.2–10.4 | low |
-| 7 | Split `ItemDialog.jsx` into one component per file, plus `hooks/useItemForm.js` | items, assignments | 3.1, 2.2 | medium |
+| 7 | ✅ Done. Split `ItemDialog.jsx` into one component per file, plus `hooks/useItemForm.js` | items, assignments | 3.1, 2.2 | medium |
 | 8 | Today: a `useToday` hook (data, save, tick, `useUndoableDelete`). Draw the sections from `TodayPage` and remove `TodayView`'s pass-through props. Split `TodaySections.jsx` into `ItemSection`, `ItemCard` and `WallDisplaySections` | today | 3.5, 5.1, 5.5 | medium |
 | 9 | `RequireFamily` layout route, plus a layout route for the navigation bar | `App.jsx` | 9.1, 9.2 | low |
 | 10 | `utilities/dates.js`: one copy of the day boundaries, sort orders and formatters, in one locale | planning, calendar | 7.7 | medium |
