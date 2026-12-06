@@ -24,12 +24,12 @@ import { withRole } from "../../utilities/itemForm.js";
   const whenId = useId();
   const importantId = useId();
 
-        <Stack sx={{ gap: 2.5 }}>
-          {error && (
-            <Typography role="alert" variant="bodyMedium" sx={{ color: "error.main" }}>
-              {error}
-            </Typography>
-          )}
+    <Stack sx={{ gap: 2.5 }}>
+      {error && (
+        <Typography role="alert" variant="bodyMedium" sx={{ color: "error.main" }}>
+          {error}
+        </Typography>
+      )}
 
           {/* A task can't become an event, so only when adding. */}
           {!item && (
@@ -46,18 +46,18 @@ import { withRole } from "../../utilities/itemForm.js";
             </ToggleButtonGroup>
           )}
 
-          <TextField
-            label="Title"
-            placeholder="What needs to happen?"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            disabled={saving}
-            required
-            fullWidth
-            // Adding starts with typing the title. Editing, the keyboard would cover the form.
-            autoFocus={!item}
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
+      <TextField
+        label="Title"
+        placeholder="What needs to happen?"
+        value={title}
+        onChange={(event) => setTitle(event.target.value)}
+        disabled={saving}
+        required
+        fullWidth
+        // Adding starts with typing the title. Editing, the keyboard would cover the form.
+        autoFocus={!item}
+        slotProps={{ inputLabel: { shrink: true } }}
+      />
 
           <Stack component="section" aria-labelledby={whenId} sx={{ gap: 1.5 }}>
             <DialogSectionHeading id={whenId}>When</DialogSectionHeading>
@@ -73,25 +73,25 @@ import { withRole } from "../../utilities/itemForm.js";
             )}
           </Stack>
 
-          {isTask && (
-            <Card component="section" aria-labelledby={importantId} variant="outlined" sx={{ px: 2, py: 1 }}>
-              <SwitchRow
-                label={
-                  <Stack id={importantId} component="span" direction="row" sx={{ gap: 1, alignItems: "center" }}>
-                    <FlagOutlined aria-hidden="true" fontSize="small" />
-                    Mark as important
-                  </Stack>
-                }
-                checked={important}
-                onChange={setImportant}
-                disabled={saving}
-              />
-              <Hint sx={{ pb: 1 }}>
-                Important tasks are always under Urgent on Today. Others move there by themselves when
-                their deadline is less than {URGENT_WITHIN_HOURS} hours away.
-              </Hint>
-            </Card>
-          )}
+      {isTask && (
+        <Card component="section" aria-labelledby={importantId} variant="outlined" sx={{ px: 2, py: 1 }}>
+          <SwitchRow
+            label={
+              <Stack id={importantId} component="span" direction="row" sx={{ gap: 1, alignItems: "center" }}>
+                <FlagOutlined aria-hidden="true" fontSize="small" />
+                Mark as important
+              </Stack>
+            }
+            checked={important}
+            onChange={setImportant}
+            disabled={saving}
+          />
+          <Hint sx={{ pb: 1 }}>
+            Important tasks are always under Urgent on Today. Others move there by themselves when
+            their deadline is less than {URGENT_WITHIN_HOURS} hours away.
+          </Hint>
+        </Card>
+      )}
 
           <Stack sx={{ gap: 0.5 }}>
             <SwitchRow
@@ -107,31 +107,31 @@ import { withRole } from "../../utilities/itemForm.js";
             </Hint>
           </Stack>
 
-          <ButtonBase
-            ref={peopleRowRef}
-            onClick={() => showPicker({ ...roles })}
-            disabled={saving}
-            sx={{
-              gap: 1.5, minHeight: 64, py: 1, px: 1, mx: -1, justifyContent: "flex-start", textAlign: "left",
-              borderTop: 1, borderBottom: 1, borderColor: "divider",
-              "@media (hover: hover)": {
-                "&:hover": { bgcolor: withOpacity(scheme("on-surface"), stateLayer.hover) },
-              },
-              "&.Mui-focusVisible": { outline: `3px solid ${scheme("secondary")}`, outlineOffset: -3 },
-            }}
-          >
-            <PeopleOutlined aria-hidden="true" />
-            <Stack sx={{ flex: 1, minWidth: 0, gap: 0.5 }}>
-              <Typography variant="titleSmall" component="span">
-                People
-              </Typography>
-              <People
-                responsible={withRole(members, roles, "responsible")}
-                attending={withRole(members, roles, "attending")}
-              />
-            </Stack>
-            <ChevronRight aria-hidden="true" sx={{ color: "text.secondary" }} />
-          </ButtonBase>
+      <ButtonBase
+        ref={peopleRowRef}
+        onClick={() => showPicker({ ...roles })}
+        disabled={saving}
+        sx={{
+          gap: 1.5, minHeight: 64, py: 1, px: 1, mx: -1, justifyContent: "flex-start", textAlign: "left",
+          borderTop: 1, borderBottom: 1, borderColor: "divider",
+          "@media (hover: hover)": {
+            "&:hover": { bgcolor: withOpacity(scheme("on-surface"), stateLayer.hover) },
+          },
+          "&.Mui-focusVisible": { outline: `3px solid ${scheme("secondary")}`, outlineOffset: -3 },
+        }}
+      >
+        <PeopleOutlined aria-hidden="true" />
+        <Stack sx={{ flex: 1, minWidth: 0, gap: 0.5 }}>
+          <Typography variant="titleSmall" component="span">
+            People
+          </Typography>
+          <People
+            responsible={withRole(members, roles, "responsible")}
+            attending={withRole(members, roles, "attending")}
+          />
+        </Stack>
+        <ChevronRight aria-hidden="true" sx={{ color: "text.secondary" }} />
+      </ButtonBase>
 
           {item && onDelete && (
             <Button
