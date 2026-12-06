@@ -5,8 +5,8 @@ and shared data. Adults can manage family members, and linked accounts can
 add, edit and delete tasks and events, assign responsible and attending
 members, complete tasks, and see the family's day, with its tasks and events,
 on the Today page. Creators can make their tasks and events private: other
-family members see a generic task card or busy timeslot while the details
-remain accessible only to the creator's account.
+family members see a generic task card or busy timeslot, with who's busy,
+while the details remain accessible only to the creator's account.
 
 The group uses **one shared Back4App app**. Each member runs the frontend
 locally and connects to that same backend. The [database setup](#shared-database-setup-once-per-group)
