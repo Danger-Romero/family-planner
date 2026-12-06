@@ -10,9 +10,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Card from "@mui/material/Card";
 import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
-import FormControlLabel from "@mui/material/FormControlLabel";
 import Stack from "@mui/material/Stack";
-import Switch from "@mui/material/Switch";
 import TextField from "@mui/material/TextField";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
@@ -25,84 +23,6 @@ import {
 import { scheme, stateLayer, withOpacity } from "../../theme/m3";
 import MemberAvatar from "../family/MemberAvatar.jsx";
 import People from "../assignments/People.jsx";
-
-/** The bar at the top of each view: a button at the start, the view's title, a button at the end. */
-function TopBar({ titleId, titleRef, title, start, end }) {
-  return (
-    <Stack
-      direction="row"
-      sx={{ alignItems: "center", gap: 1, px: 1.5, minHeight: 64, borderBottom: 1, borderColor: "divider" }}
-    >
-      <Box sx={{ flex: "1 1 0", display: "flex" }}>{start}</Box>
-      {/* Focusable, so moving to this view can move the focus here. */}
-      <Typography
-        id={titleId}
-        ref={titleRef}
-        tabIndex={-1}
-        variant="titleLarge"
-        component="h2"
-        sx={{ textAlign: "center", outline: "none" }}
-      >
-        {title}
-      </Typography>
-      <Box sx={{ flex: "1 1 0", display: "flex", justifyContent: "flex-end" }}>{end}</Box>
-    </Stack>
-  );
-}
-
-/** A section's heading inside the dialog, like "When" or "Family". */
-const Heading = ({ id, children }) => (
-  <Typography id={id} variant="titleSmall" component="h3">
-    {children}
-  </Typography>
-);
-
-/** A small line of explanation under a field or a setting. */
-const Hint = ({ children, sx }) => (
-  <Typography variant="bodySmall" sx={{ color: "text.secondary", ...sx }}>
-    {children}
-  </Typography>
-);
-
-/** A setting with its label at the start and a switch at the end, like "All day". */
-function SwitchRow({ label, checked, onChange, disabled }) {
-  return (
-    <FormControlLabel
-      label={label}
-      labelPlacement="start"
-      control={<Switch checked={checked} onChange={(event) => onChange(event.target.checked)} />}
-      disabled={disabled}
-      sx={{ display: "flex", mx: 0, gap: 2, justifyContent: "space-between" }}
-    />
-  );
-}
-
-/** A controlled native date input, shared by tasks and events. */
-function DateField({ value, onValueChange, ...props }) {
-  return (
-    <TextField
-      type="date"
-      value={value}
-      onChange={(event) => onValueChange(event.target.value)}
-      slotProps={{ inputLabel: { shrink: true } }}
-      {...props}
-    />
-  );
-}
-
-/** A controlled native time input, shared by tasks and events. */
-function TimeField({ value, onValueChange, sx, ...props }) {
-  return (
-    <TextField
-      type="time"
-      value={value}
-      onChange={(event) => onValueChange(event.target.value)}
-      slotProps={{ inputLabel: { shrink: true } }}
-      sx={{ flex: "1 1 0", minWidth: 0, ...sx }}
-      {...props}
-    />
-  );
-}
 
 /** The members with `role`, in family order. */
 const withRole = (members, roles, role) => members.filter((member) => roles[member.id] === role);
