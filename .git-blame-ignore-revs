@@ -3,3 +3,7 @@
 
 # Indent the When fields for their own components (whitespace only)
 f65412a3c1f353fb7d71acb91d81abb8246af633
+
+# Indent the item's main view for its own component, in two parts so git matches each line (whitespace only)
+c1dfd1d7154b7c3864151e14a7796bd753b0da4a
+5521b22e1e9fd8c222ac062405c0f9c8321c1f1a
