@@ -20,12 +20,14 @@ import {
 } from "../../services/planning/today.js";
 import { scheme, stateLayer, withOpacity } from "../../theme/m3";
 import People from "../assignments/People.jsx";
+import PeoplePicker from "../assignments/PeoplePicker.jsx";
 import DateField from "../DateField.jsx";
 import DialogSectionHeading from "../DialogSectionHeading.jsx";
 import DialogTopBar from "../DialogTopBar.jsx";
 import Hint from "../Hint.jsx";
 import SwitchRow from "../SwitchRow.jsx";
 import TimeField from "../TimeField.jsx";
+import { withRole } from "../../utilities/itemForm.js";
 
 /**
  * Adding a task or an event, and changing a task or an event: the wireframe's "New task / event" screen, with

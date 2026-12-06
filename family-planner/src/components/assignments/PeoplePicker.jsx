@@ -4,16 +4,18 @@ import Stack from "@mui/material/Stack";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
-import { useEffect, useId, useRef, useState } from "react";
-import { scheme, stateLayer, withOpacity } from "../../theme/m3";
+import { useId } from "react";
+import { scheme } from "../../theme/m3";
 import MemberAvatar from "../family/MemberAvatar.jsx";
 import DialogSectionHeading from "../DialogSectionHeading.jsx";
+import { ROLE_AVATAR_VARIANT, withRole } from "../../utilities/itemForm.js";
+import RoleSummary from "./RoleSummary.jsx";
 
 /**
  * "Who is involved?": each family member is not involved, responsible or attending (one role
  * each). `roles` is as from rolesOf; `you` is the id of who is signed in.
  */
-function PeoplePicker({ members, roles, onChange, you }) {
+export default function PeoplePicker({ members, roles, onChange, you }) {
   const familyId = useId();
   const roleOf = (member) => roles[member.id] ?? "none";
   const setRole = (member, role) => {
@@ -74,7 +76,7 @@ function PeoplePicker({ members, roles, onChange, you }) {
                 {/* Hidden from screen readers: the name is next to it, and the role below. */}
                 <MemberAvatar
                   member={member}
-                  variant={avatarVariant[roleOf(member)]}
+                  variant={ROLE_AVATAR_VARIANT[roleOf(member)]}
                   aria-hidden="true"
                   sx={{ width: 40, height: 40, typography: "titleMedium", "& .MuiSvgIcon-root": { fontSize: 24 } }}
                 />

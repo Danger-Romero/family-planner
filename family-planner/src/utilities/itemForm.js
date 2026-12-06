@@ -1,4 +1,6 @@
 /** The members with `role`, in family order. */
-const withRole = (members, roles, role) => members.filter((member) => roles[member.id] === role);
+export function withRole(members, roles, role) {
+  return members.filter((member) => roles[member.id] === role);
+}
 
-const avatarVariant = { responsible: undefined, attending: "outlined", none: "dashed" };
+export const ROLE_AVATAR_VARIANT = { responsible: undefined, attending: "outlined", none: "dashed" };
