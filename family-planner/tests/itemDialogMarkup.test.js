@@ -7,7 +7,9 @@ import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { createServer } from "vite";
 
 // The item dialog's markup in its starting states, compared with tests/golden/item-dialog/.
-// A refactoring must leave it unchanged. UPDATE_GOLDEN=1 writes the files instead.
+// A refactoring must leave it unchanged. It covers the main view on a wide screen only: the
+// "Who is involved?" view, the phone layout, focus, refs and handlers need the click-through.
+// UPDATE_GOLDEN=1 writes the files instead: only on unchanged code, in a commit of its own.
 const goldenDir = new URL("./golden/item-dialog/", import.meta.url);
 const update = process.env.UPDATE_GOLDEN === "1";
 
@@ -27,7 +29,7 @@ before(async () => {
 });
 after(async () => { await vite?.close(); });
 
-const noop = () => {};
+function noop() {}
 const members = [
   { id: "m1", name: "Anna", memberType: "adult" },
   { id: "m2", name: "Theo", memberType: "child" },
@@ -99,7 +101,7 @@ function normalize(html) {
 }
 
 for (const [name, props] of Object.entries(states)) {
-  test(`the item dialog's markup is unchanged: ${name}`, async () => {
+  test(`the item dialog's markup is unchanged: ${name}`, async (t) => {
     const html = normalize(renderToStaticMarkup(
       React.createElement(ThemeProvider, { theme },
         React.createElement(ItemDialog, {
@@ -110,8 +112,10 @@ for (const [name, props] of Object.entries(states)) {
     if (update) {
       await mkdir(goldenDir, { recursive: true });
       await writeFile(file, `${html}\n`);
+      t.skip("wrote the golden file");
       return;
     }
-    assert.equal(html, (await readFile(file, "utf8")).trimEnd());
+    // Windows checkouts may turn the golden's line endings into \r\n.
+    assert.equal(html, (await readFile(file, "utf8")).replaceAll("\r\n", "\n").trimEnd());
   });
 }
