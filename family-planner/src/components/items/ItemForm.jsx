@@ -10,7 +10,7 @@ import TextField from "@mui/material/TextField";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId } from "react";
 import { URGENT_WITHIN_HOURS, spanLabel } from "../../services/planning/today.js";
 import { scheme, stateLayer, withOpacity } from "../../theme/m3";
 import People from "../assignments/People.jsx";
@@ -21,9 +21,36 @@ import EventWhenFields from "./EventWhenFields.jsx";
 import TaskWhenFields from "./TaskWhenFields.jsx";
 import { withRole } from "../../utilities/itemForm.js";
 
+/**
+ * The item dialog's main view: Task or Event (only when adding), the title, When, "Mark as important"
+ * (tasks), Private, the People row, and Delete (when changing an item and given `onDelete`). `form`
+ * is from useItemForm. The People row calls `onOpenPeople()`, and `peopleRowRef` lets the dialog
+ * move the focus back to it.
+ */
+export default function ItemForm({ form, item, members, onDelete, onOpenPeople, peopleRowRef }) {
   const whenId = useId();
   const importantId = useId();
+  const {
+    kind, changeKind, title, setTitle, isTask, keptTimes, important, setImportant, visibility, setVisibility,
+    canChangePrivacy, roles, saving, error,
+  } = form;
 
+  // An event that runs over more than one day only shows its times, and keeps them (see fitsItemForm).
+  let whenFields;
+  if (keptTimes) {
+    whenFields = (
+      <Stack sx={{ gap: 0.5 }}>
+        <Typography variant="bodyLarge">{spanLabel(keptTimes)}</Typography>
+        <Hint>These times run over more than one day, so they can't be changed here.</Hint>
+      </Stack>
+    );
+  } else if (isTask) {
+    whenFields = <TaskWhenFields fields={form.task} disabled={saving} />;
+  } else {
+    whenFields = <EventWhenFields fields={form.event} disabled={saving} />;
+  }
+
+  return (
     <Stack sx={{ gap: 2.5 }}>
       {error && (
         <Typography role="alert" variant="bodyMedium" sx={{ color: "error.main" }}>
@@ -61,16 +88,7 @@ import { withRole } from "../../utilities/itemForm.js";
 
       <Stack component="section" aria-labelledby={whenId} sx={{ gap: 1.5 }}>
         <DialogSectionHeading id={whenId}>When</DialogSectionHeading>
-        {keptTimes ? (
-          <Stack sx={{ gap: 0.5 }}>
-            <Typography variant="bodyLarge">{spanLabel(keptTimes)}</Typography>
-            <Hint>These times run over more than one day, so they can't be changed here.</Hint>
-          </Stack>
-        ) : isTask ? (
-          <TaskWhenFields fields={form.task} disabled={saving} />
-        ) : (
-          <EventWhenFields fields={form.event} disabled={saving} />
-        )}
+        {whenFields}
       </Stack>
 
       {isTask && (
@@ -109,7 +127,7 @@ import { withRole } from "../../utilities/itemForm.js";
 
       <ButtonBase
         ref={peopleRowRef}
-        onClick={() => showPicker({ ...roles })}
+        onClick={onOpenPeople}
         disabled={saving}
         sx={{
           gap: 1.5, minHeight: 64, py: 1, px: 1, mx: -1, justifyContent: "flex-start", textAlign: "left",
@@ -145,3 +163,5 @@ import { withRole } from "../../utilities/itemForm.js";
         </Button>
       )}
     </Stack>
+  );
+}
