@@ -16,7 +16,7 @@ import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useEffect, useId, useRef, useState } from "react";
 import {
-  URGENT_WITHIN_HOURS, dateInput, fitsItemForm, readItemForm, rolesOf, spanLabel, timeInput,
+  URGENT_WITHIN_HOURS, dateInput, fitsItemForm, readItemForm, rolesOf, spanLabel,
 } from "../../services/planning/today.js";
 import { scheme, stateLayer, withOpacity } from "../../theme/m3";
 import People from "../assignments/People.jsx";
@@ -27,7 +27,9 @@ import DialogTopBar from "../DialogTopBar.jsx";
 import Hint from "../Hint.jsx";
 import SwitchRow from "../SwitchRow.jsx";
 import TimeField from "../TimeField.jsx";
-import { withRole } from "../../utilities/itemForm.js";
+import {
+  canAddEndTime, checkItemForm, endTimeAfter, initialItemFields, itemFormInput, withRole,
+} from "../../utilities/itemForm.js";
 
 /**
  * Adding a task or an event, and changing a task or an event: the wireframe's "New task / event" screen, with
@@ -60,23 +62,18 @@ export default function ItemDialog({
   const importantId = useId();
   const fullScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"), { noSsr: true });
 
-  const [kind, setKind] = useState(item?.kind ?? "task");
-  const [title, setTitle] = useState(item?.title ?? "");
-  const [date, setDate] = useState(dateInput(item?.startsAt));
-  // Keep the task's optional deadline separate from the event's default date.
-  const isDatedTask = item?.kind === "task" && Boolean(item.dueAt);
-  const [taskDate, setTaskDate] = useState(isDatedTask ? dateInput(item.dueAt) : "");
-  const [time, setTime] = useState(isDatedTask ? timeInput(item.dueAt) : "");
-  const [hasTaskDate, setHasTaskDate] = useState(isDatedTask);
-  const [hasTaskTime, setHasTaskTime] = useState(isDatedTask);
-  const isTimedEvent = item?.kind === "event" && !item.allDay;
-  // Real values let native time inputs keep the minutes when only the hour is changed.
-  const [starts, setStarts] = useState(isTimedEvent ? timeInput(item.startsAt) : "12:30");
-  const [ends, setEnds] = useState(isTimedEvent ? timeInput(item.endsAt) : "13:30");
-  const [hasEnd, setHasEnd] = useState(isTimedEvent ? Boolean(item.endsAt) : true);
-  const [allDay, setAllDay] = useState(item?.allDay ?? false);
-  const [important, setImportant] = useState(item?.manuallyUrgent ?? false);
-  const [visibility, setVisibility] = useState(item?.visibility ?? "everyone");
+  const [initial] = useState(() => initialItemFields(item));
+  const [kind, setKind] = useState(initial.kind);
+  const [title, setTitle] = useState(initial.title);
+  const [date, setDate] = useState(initial.date);
+  // taskDate, time and ends are null when removed, and "" when shown but empty.
+  const [taskDate, setTaskDate] = useState(initial.taskDate);
+  const [time, setTime] = useState(initial.time);
+  const [starts, setStarts] = useState(initial.starts);
+  const [ends, setEnds] = useState(initial.ends);
+  const [allDay, setAllDay] = useState(initial.allDay);
+  const [important, setImportant] = useState(initial.important);
+  const [visibility, setVisibility] = useState(initial.visibility);
   const canChangePrivacy = !item || item.createdBy === memberId;
   const [roles, setRoles] = useState(() => rolesOf(assignments));
   const [saving, setSaving] = useState(false);
@@ -108,76 +105,51 @@ export default function ItemDialog({
   // The fields can't hold an event that runs over more than one day, so it keeps its times.
   const keptTimes = fitsItemForm(item) ? null : item;
 
-  const canAddEnd = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(starts) && starts !== "23:59";
+  const canAddEnd = canAddEndTime(starts);
 
   function toggleEndTime() {
-    if (hasEnd) {
-      setHasEnd(false);
-      setEnds("");
+    if (ends !== null) {
+      setEnds(null);
       return;
     }
     if (!canAddEnd) return;
-
-    const [hours, minutes] = starts.split(":").map(Number);
-    // Suggest one hour later, staying within the single date this form supports.
-    const endMinutes = Math.min(hours * 60 + minutes + 60, 1439);
-    const endHours = String(Math.floor(endMinutes / 60)).padStart(2, "0");
-    const endMins = String(endMinutes % 60).padStart(2, "0");
-    setEnds(`${endHours}:${endMins}`);
-    setHasEnd(true);
+    setEnds(endTimeAfter(starts));
   }
 
   function toggleTaskDate() {
-    if (hasTaskDate) {
-      setTaskDate("");
-      setTime("");
-      setHasTaskTime(false);
-      setHasTaskDate(false);
+    if (taskDate !== null) {
+      setTaskDate(null);
+      setTime(null);
       return;
     }
     setTaskDate(dateInput(new Date()));
-    setHasTaskDate(true);
   }
 
   function toggleTaskTime() {
-    if (hasTaskTime) {
-      setTime("");
-      setHasTaskTime(false);
+    if (time !== null) {
+      setTime(null);
       return;
     }
-    if (!hasTaskDate || !taskDate) return;
+    if (!taskDate) return;
     setTime("12:30");
-    setHasTaskTime(true);
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
     if (saving) return;
-    if (isTask && hasTaskDate && (!taskDate || dateRef.current?.validity.badInput)) {
-      setError("Enter a date, or choose Remove date.");
-      return;
-    }
-    if (isTask && hasTaskDate && hasTaskTime && (!time || timeRef.current?.validity.badInput)) {
-      setError("Enter a deadline time, or choose Remove time.");
-      return;
-    }
-    if (!isTask && !allDay && !keptTimes && hasEnd && !ends) {
-      setError("Enter an end time, or choose Remove end time.");
-      return;
-    }
-    const activeRefs = isTask
-      ? [hasTaskDate ? dateRef : null, hasTaskDate && hasTaskTime ? timeRef : null]
-      : [dateRef, startsRef, endsRef];
-    if (activeRefs.some((ref) => ref?.current?.validity.badInput)) {
-      setError("Enter a valid date and time.");
-      return;
-    }
-    const form = readItemForm({
-      kind, title,
-      date: isTask ? (hasTaskDate ? taskDate : "") : date,
-      time: isTask && hasTaskDate && hasTaskTime ? time : "",
-      starts, ends, allDay, important, roles, keptTimes, visibility,
+    const problem = checkItemForm({ kind, taskDate, time, ends, allDay, keptTimes }, {
+      date: dateRef.current?.validity.badInput === true,
+      time: timeRef.current?.validity.badInput === true,
+      starts: startsRef.current?.validity.badInput === true,
+      ends: endsRef.current?.validity.badInput === true,
     });
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    const form = readItemForm(itemFormInput({
+      kind, title, date, taskDate, time, starts, ends, allDay, important, roles, keptTimes, visibility,
+    }));
     if (form.error) {
       setError(form.error);
       return;
@@ -253,7 +225,7 @@ export default function ItemDialog({
               </Stack>
             ) : isTask ? (
               <>
-                {hasTaskDate && (
+                {taskDate !== null && (
                   // Side by side when each gets 160px; otherwise one under the other.
                   <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap" }}>
                     <DateField
@@ -265,7 +237,7 @@ export default function ItemDialog({
                       required
                       sx={{ flex: "1 1 160px", minWidth: 0 }}
                     />
-                    {hasTaskTime && (
+                    {time !== null && (
                       <TimeField
                         label="Deadline"
                         value={time}
@@ -280,9 +252,9 @@ export default function ItemDialog({
                 )}
                 <Stack sx={{ gap: 1 }}>
                   <Hint>
-                    {!hasTaskDate
+                    {taskDate === null
                       ? "No due date. This task goes under Anytime."
-                      : hasTaskTime
+                      : time !== null
                         ? "Due at the selected time."
                         : "Without a time, it's due at the end of the day."}
                   </Hint>
@@ -293,16 +265,16 @@ export default function ItemDialog({
                       onClick={toggleTaskDate}
                       disabled={saving}
                     >
-                      {hasTaskDate ? "Remove date" : "Add date"}
+                      {taskDate !== null ? "Remove date" : "Add date"}
                     </Button>
-                    {hasTaskDate && (
+                    {taskDate !== null && (
                       <Button
                         type="button"
                         variant="text"
                         onClick={toggleTaskTime}
-                        disabled={saving || (!hasTaskTime && !taskDate)}
+                        disabled={saving || (time === null && !taskDate)}
                       >
-                        {hasTaskTime ? "Remove time" : "Add time"}
+                        {time !== null ? "Remove time" : "Add time"}
                       </Button>
                     )}
                   </Stack>
@@ -330,7 +302,7 @@ export default function ItemDialog({
                         disabled={saving}
                         required
                       />
-                      {hasEnd && (
+                      {ends !== null && (
                         <TimeField
                           label="Ends"
                           value={ends}
@@ -345,10 +317,10 @@ export default function ItemDialog({
                       type="button"
                       variant="text"
                       onClick={toggleEndTime}
-                      disabled={saving || (!hasEnd && !canAddEnd)}
+                      disabled={saving || (ends === null && !canAddEnd)}
                       sx={{ alignSelf: "flex-start" }}
                     >
-                      {hasEnd ? "Remove end time" : "Add end time"}
+                      {ends !== null ? "Remove end time" : "Add end time"}
                     </Button>
                   </>
                 )}
