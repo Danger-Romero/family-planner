@@ -4,6 +4,13 @@ import DateField from "../DateField.jsx";
 import Hint from "../Hint.jsx";
 import TimeField from "../TimeField.jsx";
 
+/**
+ * A task's When fields: an optional date and an optional deadline, with the buttons that add and
+ * remove them. `fields` is `form.task` from useItemForm.
+ */
+export default function TaskWhenFields({ fields, disabled }) {
+  const { taskDate, setTaskDate, time, setTime, toggleTaskDate, toggleTaskTime, dateRef, timeRef } = fields;
+  return (
     <>
       {taskDate !== null && (
         // Side by side when each gets 160px; otherwise one under the other.
@@ -13,7 +20,7 @@ import TimeField from "../TimeField.jsx";
             value={taskDate}
             onValueChange={setTaskDate}
             inputRef={dateRef}
-            disabled={saving}
+            disabled={disabled}
             required
             sx={{ flex: "1 1 160px", minWidth: 0 }}
           />
@@ -23,7 +30,7 @@ import TimeField from "../TimeField.jsx";
               value={time}
               onValueChange={setTime}
               inputRef={timeRef}
-              disabled={saving}
+              disabled={disabled}
               required
               sx={{ flex: "1 1 160px", minWidth: 0 }}
             />
@@ -43,7 +50,7 @@ import TimeField from "../TimeField.jsx";
             type="button"
             variant="text"
             onClick={toggleTaskDate}
-            disabled={saving}
+            disabled={disabled}
           >
             {taskDate !== null ? "Remove date" : "Add date"}
           </Button>
@@ -52,7 +59,7 @@ import TimeField from "../TimeField.jsx";
               type="button"
               variant="text"
               onClick={toggleTaskTime}
-              disabled={saving || (time === null && !taskDate)}
+              disabled={disabled || (time === null && !taskDate)}
             >
               {time !== null ? "Remove time" : "Add time"}
             </Button>
@@ -60,3 +67,5 @@ import TimeField from "../TimeField.jsx";
         </Stack>
       </Stack>
     </>
+  );
+}

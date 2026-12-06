@@ -4,13 +4,23 @@ import DateField from "../DateField.jsx";
 import SwitchRow from "../SwitchRow.jsx";
 import TimeField from "../TimeField.jsx";
 
+/**
+ * An event's When fields: the date, the start and an optional end time, and All day. `fields` is
+ * `form.event` from useItemForm.
+ */
+export default function EventWhenFields({ fields, disabled }) {
+  const {
+    date, setDate, starts, setStarts, ends, setEnds, allDay, setAllDay, canAddEnd, toggleEndTime,
+    dateRef, startsRef, endsRef,
+  } = fields;
+  return (
     <>
       <DateField
         label="Date"
         value={date}
         onValueChange={setDate}
         inputRef={dateRef}
-        disabled={saving}
+        disabled={disabled}
         required
         fullWidth
       />
@@ -22,7 +32,7 @@ import TimeField from "../TimeField.jsx";
               value={starts}
               onValueChange={setStarts}
               inputRef={startsRef}
-              disabled={saving}
+              disabled={disabled}
               required
             />
             {ends !== null && (
@@ -31,7 +41,7 @@ import TimeField from "../TimeField.jsx";
                 value={ends}
                 onValueChange={setEnds}
                 inputRef={endsRef}
-                disabled={saving}
+                disabled={disabled}
                 required
               />
             )}
@@ -40,12 +50,14 @@ import TimeField from "../TimeField.jsx";
             type="button"
             variant="text"
             onClick={toggleEndTime}
-            disabled={saving || (ends === null && !canAddEnd)}
+            disabled={disabled || (ends === null && !canAddEnd)}
             sx={{ alignSelf: "flex-start" }}
           >
             {ends !== null ? "Remove end time" : "Add end time"}
           </Button>
         </>
       )}
-      <SwitchRow label="All day" checked={allDay} onChange={setAllDay} disabled={saving} />
+      <SwitchRow label="All day" checked={allDay} onChange={setAllDay} disabled={disabled} />
     </>
+  );
+}

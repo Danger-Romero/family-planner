@@ -20,12 +20,12 @@ import { URGENT_WITHIN_HOURS, spanLabel } from "../../services/planning/today.js
 import { scheme, stateLayer, withOpacity } from "../../theme/m3";
 import People from "../assignments/People.jsx";
 import PeoplePicker from "../assignments/PeoplePicker.jsx";
-import DateField from "../DateField.jsx";
 import DialogSectionHeading from "../DialogSectionHeading.jsx";
 import DialogTopBar from "../DialogTopBar.jsx";
 import Hint from "../Hint.jsx";
 import SwitchRow from "../SwitchRow.jsx";
-import TimeField from "../TimeField.jsx";
+import EventWhenFields from "./EventWhenFields.jsx";
+import TaskWhenFields from "./TaskWhenFields.jsx";
 import { withRole } from "../../utilities/itemForm.js";
 
 /**
@@ -64,10 +64,6 @@ export default function ItemDialog({
     kind, changeKind, title, setTitle, heading, isTask, keptTimes, important, setImportant, visibility,
     setVisibility, canChangePrivacy, roles, setRoles, saving, error, handleSubmit,
   } = form;
-  const { taskDate, setTaskDate, time, setTime, toggleTaskDate, toggleTaskTime, dateRef, timeRef } = form.task;
-  const {
-    date, setDate, starts, setStarts, ends, setEnds, allDay, setAllDay, canAddEnd, toggleEndTime, startsRef, endsRef,
-  } = form.event;
 
   // "Who is involved?" edits a copy of `roles`, kept with Done.
   const [picking, setPicking] = useState(null);
@@ -137,7 +133,9 @@ export default function ItemDialog({
                 <Hint>These times run over more than one day, so they can't be changed here.</Hint>
               </Stack>
             ) : isTask ? (
+              <TaskWhenFields fields={form.task} disabled={saving} />
             ) : (
+              <EventWhenFields fields={form.event} disabled={saving} />
             )}
           </Stack>
 

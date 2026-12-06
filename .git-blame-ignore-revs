@@ -1,0 +1,5 @@
+# Commits that only move whitespace. git blame skips them, so each line keeps its author.
+# GitHub reads this file by itself. Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Indent the When fields for their own components (whitespace only)
+f65412a3c1f353fb7d71acb91d81abb8246af633
