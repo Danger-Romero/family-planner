@@ -15,9 +15,8 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useEffect, useId, useRef, useState } from "react";
-import {
-  URGENT_WITHIN_HOURS, dateInput, fitsItemForm, readItemForm, rolesOf, spanLabel,
-} from "../../services/planning/today.js";
+import useItemForm from "../../hooks/useItemForm.js";
+import { URGENT_WITHIN_HOURS, spanLabel } from "../../services/planning/today.js";
 import { scheme, stateLayer, withOpacity } from "../../theme/m3";
 import People from "../assignments/People.jsx";
 import PeoplePicker from "../assignments/PeoplePicker.jsx";
@@ -27,9 +26,7 @@ import DialogTopBar from "../DialogTopBar.jsx";
 import Hint from "../Hint.jsx";
 import SwitchRow from "../SwitchRow.jsx";
 import TimeField from "../TimeField.jsx";
-import {
-  canAddEndTime, checkItemForm, endTimeAfter, initialItemFields, itemFormInput, withRole,
-} from "../../utilities/itemForm.js";
+import { withRole } from "../../utilities/itemForm.js";
 
 /**
  * Adding a task or an event, and changing a task or an event: the wireframe's "New task / event" screen, with
@@ -62,6 +59,16 @@ export default function ItemDialog({
   const importantId = useId();
   const fullScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"), { noSsr: true });
 
+  const form = useItemForm({ item, assignments, memberId, onSave });
+  const {
+    kind, changeKind, title, setTitle, heading, isTask, keptTimes, important, setImportant, visibility,
+    setVisibility, canChangePrivacy, roles, setRoles, saving, error, handleSubmit,
+  } = form;
+  const { taskDate, setTaskDate, time, setTime, toggleTaskDate, toggleTaskTime, dateRef, timeRef } = form.task;
+  const {
+    date, setDate, starts, setStarts, ends, setEnds, allDay, setAllDay, canAddEnd, toggleEndTime, startsRef, endsRef,
+  } = form.event;
+
   // "Who is involved?" edits a copy of `roles`, kept with Done.
   const [picking, setPicking] = useState(null);
   const peopleTitleRef = useRef(null);
@@ -77,7 +84,7 @@ export default function ItemDialog({
     setPicking(next);
   };
 
-  const form = (
+  const mainView = (
     <>
       <DialogTopBar
         titleId={titleId}
@@ -101,13 +108,7 @@ export default function ItemDialog({
               fullWidth
               aria-label="Task or event"
               value={kind}
-              onChange={(_, value) => {
-                if (!value) return;
-                setKind(value);
-                if (value === "event" && !date) {
-                  setDate(dateInput(new Date()));
-                }
-              }}
+              onChange={(_, value) => changeKind(value)}
               disabled={saving}
             >
               <ToggleButton value="task">Task</ToggleButton>
@@ -358,7 +359,7 @@ export default function ItemDialog({
       aria-labelledby={titleId}
       slotProps={{ paper: { component: "form", onSubmit: handleSubmit, noValidate: true }, transition: { onExited } }}
     >
-      {picking ? peopleView : form}
+      {picking ? peopleView : mainView}
     </Dialog>
   );
 }

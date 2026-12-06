@@ -1,11 +1,17 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { dateInput, fitsItemForm, readItemForm, rolesOf } from "../services/planning/today.js";
 import {
-  URGENT_WITHIN_HOURS, dateInput, fitsItemForm, readItemForm, rolesOf, spanLabel,
-} from "../../services/planning/today.js";
-import {
-  canAddEndTime, checkItemForm, endTimeAfter, initialItemFields, itemFormInput, withRole,
-} from "../../utilities/itemForm.js";
+  canAddEndTime, checkItemForm, endTimeAfter, initialItemFields, itemFormInput,
+} from "../utilities/itemForm.js";
 
+/**
+ * The item dialog's form: its fields, the buttons that add and remove the optional ones, and saving.
+ * The fields start from `item` (null when adding) and `assignments` when the dialog is mounted.
+ * `handleSubmit` checks the fields, then calls `onSave(values)` with the values from readItemForm
+ * and waits for it; if it throws, `error` says why. A task's fields are in `task`, an event's in
+ * `event`, and both share one `dateRef`.
+ */
+export default function useItemForm({ item, assignments, memberId, onSave }) {
   const [initial] = useState(() => initialItemFields(item));
   const [kind, setKind] = useState(initial.kind);
   const [title, setTitle] = useState(initial.title);
@@ -63,6 +69,14 @@ import {
     setTime("12:30");
   }
 
+  function changeKind(value) {
+    if (!value) return;
+    setKind(value);
+    if (value === "event" && !date) {
+      setDate(dateInput(new Date()));
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     if (saving) return;
@@ -93,3 +107,15 @@ import {
       setSaving(false);
     }
   }
+
+  return {
+    kind, changeKind, title, setTitle, heading, isTask, keptTimes,
+    important, setImportant, visibility, setVisibility, canChangePrivacy,
+    roles, setRoles, saving, error, handleSubmit,
+    task: { taskDate, setTaskDate, time, setTime, toggleTaskDate, toggleTaskTime, dateRef, timeRef },
+    event: {
+      date, setDate, starts, setStarts, ends, setEnds, allDay, setAllDay, canAddEnd, toggleEndTime,
+      dateRef, startsRef, endsRef,
+    },
+  };
+}
