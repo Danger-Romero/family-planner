@@ -120,7 +120,7 @@ export default function ItemForm({ form, item, members, onDelete, onOpenPeople, 
         />
         <Hint>
           {canChangePrivacy
-            ? "Your family will see only a private task card or a busy timeslot."
+            ? "Your family will see who's busy, but not what it is."
             : "Only the creator can change privacy."}
         </Hint>
       </Stack>
