@@ -15,9 +15,8 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useEffect, useId, useRef, useState } from "react";
-import {
-  URGENT_WITHIN_HOURS, dateInput, fitsItemForm, readItemForm, rolesOf, spanLabel,
-} from "../../services/planning/today.js";
+import useItemForm from "../../hooks/useItemForm.js";
+import { URGENT_WITHIN_HOURS, spanLabel } from "../../services/planning/today.js";
 import { scheme, stateLayer, withOpacity } from "../../theme/m3";
 import People from "../assignments/People.jsx";
 import PeoplePicker from "../assignments/PeoplePicker.jsx";
@@ -27,9 +26,7 @@ import DialogTopBar from "../DialogTopBar.jsx";
 import Hint from "../Hint.jsx";
 import SwitchRow from "../SwitchRow.jsx";
 import TimeField from "../TimeField.jsx";
-import {
-  canAddEndTime, checkItemForm, endTimeAfter, initialItemFields, itemFormInput, withRole,
-} from "../../utilities/itemForm.js";
+import { withRole } from "../../utilities/itemForm.js";
 
 /**
  * Adding a task or an event, and changing a task or an event: the wireframe's "New task / event" screen, with
@@ -62,22 +59,15 @@ export default function ItemDialog({
   const importantId = useId();
   const fullScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"), { noSsr: true });
 
-  const [initial] = useState(() => initialItemFields(item));
-  const [kind, setKind] = useState(initial.kind);
-  const [title, setTitle] = useState(initial.title);
-  const [date, setDate] = useState(initial.date);
-  // taskDate, time and ends are null when removed, and "" when shown but empty.
-  const [taskDate, setTaskDate] = useState(initial.taskDate);
-  const [time, setTime] = useState(initial.time);
-  const [starts, setStarts] = useState(initial.starts);
-  const [ends, setEnds] = useState(initial.ends);
-  const [allDay, setAllDay] = useState(initial.allDay);
-  const [important, setImportant] = useState(initial.important);
-  const [visibility, setVisibility] = useState(initial.visibility);
-  const canChangePrivacy = !item || item.createdBy === memberId;
-  const [roles, setRoles] = useState(() => rolesOf(assignments));
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const form = useItemForm({ item, assignments, memberId, onSave });
+  const {
+    kind, changeKind, title, setTitle, heading, isTask, keptTimes, important, setImportant, visibility,
+    setVisibility, canChangePrivacy, roles, setRoles, saving, error, handleSubmit,
+  } = form;
+  const { taskDate, setTaskDate, time, setTime, toggleTaskDate, toggleTaskTime, dateRef, timeRef } = form.task;
+  const {
+    date, setDate, starts, setStarts, ends, setEnds, allDay, setAllDay, canAddEnd, toggleEndTime, startsRef, endsRef,
+  } = form.event;
 
   // "Who is involved?" edits a copy of `roles`, kept with Done.
   const [picking, setPicking] = useState(null);
@@ -94,78 +84,7 @@ export default function ItemDialog({
     setPicking(next);
   };
 
-  // A half-typed date or time reads as "", so ask the fields themselves.
-  const dateRef = useRef(null);
-  const timeRef = useRef(null);
-  const startsRef = useRef(null);
-  const endsRef = useRef(null);
-
-  const heading = `${item ? "Edit" : "New"} ${kind}`;
-  const isTask = kind === "task";
-  // The fields can't hold an event that runs over more than one day, so it keeps its times.
-  const keptTimes = fitsItemForm(item) ? null : item;
-
-  const canAddEnd = canAddEndTime(starts);
-
-  function toggleEndTime() {
-    if (ends !== null) {
-      setEnds(null);
-      return;
-    }
-    if (!canAddEnd) return;
-    setEnds(endTimeAfter(starts));
-  }
-
-  function toggleTaskDate() {
-    if (taskDate !== null) {
-      setTaskDate(null);
-      setTime(null);
-      return;
-    }
-    setTaskDate(dateInput(new Date()));
-  }
-
-  function toggleTaskTime() {
-    if (time !== null) {
-      setTime(null);
-      return;
-    }
-    if (!taskDate) return;
-    setTime("12:30");
-  }
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    if (saving) return;
-    const problem = checkItemForm({ kind, taskDate, time, ends, allDay, keptTimes }, {
-      date: dateRef.current?.validity.badInput === true,
-      time: timeRef.current?.validity.badInput === true,
-      starts: startsRef.current?.validity.badInput === true,
-      ends: endsRef.current?.validity.badInput === true,
-    });
-    if (problem) {
-      setError(problem);
-      return;
-    }
-    const form = readItemForm(itemFormInput({
-      kind, title, date, taskDate, time, starts, ends, allDay, important, roles, keptTimes, visibility,
-    }));
-    if (form.error) {
-      setError(form.error);
-      return;
-    }
-    setError("");
-    setSaving(true);
-    try {
-      await onSave(form.values);
-      // Stays "saving" while the parent closes the dialog.
-    } catch (failure) {
-      setError(failure.message || `Couldn't save the ${kind}. Try again.`);
-      setSaving(false);
-    }
-  }
-
-  const form = (
+  const mainView = (
     <>
       <DialogTopBar
         titleId={titleId}
@@ -189,13 +108,7 @@ export default function ItemDialog({
               fullWidth
               aria-label="Task or event"
               value={kind}
-              onChange={(_, value) => {
-                if (!value) return;
-                setKind(value);
-                if (value === "event" && !date) {
-                  setDate(dateInput(new Date()));
-                }
-              }}
+              onChange={(_, value) => changeKind(value)}
               disabled={saving}
             >
               <ToggleButton value="task">Task</ToggleButton>
@@ -446,7 +359,7 @@ export default function ItemDialog({
       aria-labelledby={titleId}
       slotProps={{ paper: { component: "form", onSubmit: handleSubmit, noValidate: true }, transition: { onExited } }}
     >
-      {picking ? peopleView : form}
+      {picking ? peopleView : mainView}
     </Dialog>
   );
 }
