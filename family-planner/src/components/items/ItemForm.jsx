@@ -22,9 +22,8 @@ import TaskWhenFields from "./TaskWhenFields.jsx";
 import { withRole } from "../../utilities/itemForm.js";
 
 /**
- * The item dialog's main view: Task or Event (only when adding), the title, When, "Mark as important"
- * (tasks), Private, the People row, and Delete (when changing an item and given `onDelete`). `form`
- * is from useItemForm. The People row calls `onOpenPeople()`, and `peopleRowRef` lets the dialog
+ * The item dialog's main view. `form` is from useItemForm; Delete shows only when changing an item
+ * and given `onDelete`. The People row calls `onOpenPeople()`, and `peopleRowRef` lets the dialog
  * move the focus back to it.
  */
 export default function ItemForm({ form, item, members, onDelete, onOpenPeople, peopleRowRef }) {
@@ -82,6 +81,8 @@ export default function ItemForm({ form, item, members, onDelete, onOpenPeople, 
         required
         fullWidth
         // Adding starts with typing the title. Editing, the keyboard would cover the form.
+        // In development only, a tap on + ends on the dialog instead: StrictMode re-runs MUI's focus
+        // trap, which sends the focus back to + and then to the dialog. The built app keeps it here.
         autoFocus={!item}
         slotProps={{ inputLabel: { shrink: true } }}
       />

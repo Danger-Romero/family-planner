@@ -9,7 +9,11 @@ import PeoplePicker from "../assignments/PeoplePicker.jsx";
 import DialogTopBar from "../DialogTopBar.jsx";
 import ItemForm from "./ItemForm.jsx";
 
-/** The dialog for adding or changing a task or an event, and choosing who is involved. */
+/**
+ * The dialog for adding or changing a task or an event, and choosing who is involved. It reads `item`
+ * and `assignments` only when it mounts, so give it a new `key` each time it opens. Closing it after
+ * a save or a delete is up to the parent.
+ */
 export default function ItemDialog({
   open, item = null, members = [], assignments = [], memberId, onSave, onClose, onDelete, onExited,
 }) {
