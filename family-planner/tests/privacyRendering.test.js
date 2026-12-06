@@ -71,16 +71,16 @@ test("Today renders the dedicated private task section with no hidden details", 
   assert.doesNotMatch(html, /Secret title|Done: Secret/);
 });
 
-test("private task cards show the busy members' avatars, without assignment people or roles", () => {
+test("private task cards show the busy members' avatars, named as busy, without assignment people or roles", () => {
   const html = render(TaskCard, { task, people, busyMembers: busy, now, onToggle: noop, onEdit: noop });
-  assert.match(html, /aria-label="Anna"/);
-  assert.match(html, /aria-label="Mo"/);
+  assert.match(html, /aria-label="Anna, busy"/);
+  assert.match(html, /aria-label="Mo, busy"/);
   assert.doesNotMatch(html, /Secret|Responsible|Attending|No one responsible|<button/);
 });
 
-test("private event cards show the busy members' avatars, without assignment people or roles", () => {
+test("private event cards show the busy members' avatars, named as busy, without assignment people or roles", () => {
   const html = render(EventCard, { event: { ...task, kind: "event", startsAt: now, endsAt: null }, people, busyMembers: busy, day: now, onEdit: noop });
-  assert.match(html, /aria-label="Anna"/);
+  assert.match(html, /aria-label="Anna, busy"/);
   assert.doesNotMatch(html, /Secret|Responsible|Attending|No one responsible|<button/);
 });
 
@@ -91,9 +91,9 @@ test("Today and the wall display look up busy members from the placeholder, by n
     eventsToday: [placeholder], eventsTomorrow: [], members: busy, assignments: [], memberId: "m1",
     onToggle: noop, onSaveItem: noop,
   });
-  assert.ok(today.indexOf('aria-label="Anna"') > -1);
-  assert.ok(today.indexOf('aria-label="Anna"') < today.indexOf('aria-label="Mo"'));
+  assert.ok(today.indexOf('aria-label="Anna, busy"') > -1);
+  assert.ok(today.indexOf('aria-label="Anna, busy"') < today.indexOf('aria-label="Mo, busy"'));
   const wall = render(TodaySections, { now, urgent: [], schedule: [placeholder], members: busy, assignments: [], readOnly: true });
-  assert.match(wall, /aria-label="Anna"/);
-  assert.match(wall, /aria-label="Mo"/);
+  assert.match(wall, /aria-label="Anna, busy"/);
+  assert.match(wall, /aria-label="Mo, busy"/);
 });

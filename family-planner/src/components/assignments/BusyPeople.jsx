@@ -9,7 +9,8 @@ export default function BusyPeople({ members }) {
   if (members.length === 0) return null;
   return (
     <Stack direction="row" sx={{ alignItems: "center", gap: 0.75, flexWrap: "wrap" }}>
-      {members.map((member) => <MemberAvatar key={member.id} member={member} />)}
+      {/* "Anna, busy": a private task card doesn't say "Busy" anywhere else. */}
+      {members.map((member) => <MemberAvatar key={member.id} member={member} label={`${member.name}, busy`} />)}
     </Stack>
   );
 }
