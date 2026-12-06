@@ -20,12 +20,12 @@ import { URGENT_WITHIN_HOURS, spanLabel } from "../../services/planning/today.js
 import { scheme, stateLayer, withOpacity } from "../../theme/m3";
 import People from "../assignments/People.jsx";
 import PeoplePicker from "../assignments/PeoplePicker.jsx";
-import DateField from "../DateField.jsx";
 import DialogSectionHeading from "../DialogSectionHeading.jsx";
 import DialogTopBar from "../DialogTopBar.jsx";
 import Hint from "../Hint.jsx";
 import SwitchRow from "../SwitchRow.jsx";
-import TimeField from "../TimeField.jsx";
+import EventWhenFields from "./EventWhenFields.jsx";
+import TaskWhenFields from "./TaskWhenFields.jsx";
 import { withRole } from "../../utilities/itemForm.js";
 
 /**
@@ -64,10 +64,6 @@ export default function ItemDialog({
     kind, changeKind, title, setTitle, heading, isTask, keptTimes, important, setImportant, visibility,
     setVisibility, canChangePrivacy, roles, setRoles, saving, error, handleSubmit,
   } = form;
-  const { taskDate, setTaskDate, time, setTime, toggleTaskDate, toggleTaskTime, dateRef, timeRef } = form.task;
-  const {
-    date, setDate, starts, setStarts, ends, setEnds, allDay, setAllDay, canAddEnd, toggleEndTime, startsRef, endsRef,
-  } = form.event;
 
   // "Who is involved?" edits a copy of `roles`, kept with Done.
   const [picking, setPicking] = useState(null);
@@ -137,108 +133,9 @@ export default function ItemDialog({
                 <Hint>These times run over more than one day, so they can't be changed here.</Hint>
               </Stack>
             ) : isTask ? (
-              <>
-                {taskDate !== null && (
-                  // Side by side when each gets 160px; otherwise one under the other.
-                  <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap" }}>
-                    <DateField
-                      label="Date"
-                      value={taskDate}
-                      onValueChange={setTaskDate}
-                      inputRef={dateRef}
-                      disabled={saving}
-                      required
-                      sx={{ flex: "1 1 160px", minWidth: 0 }}
-                    />
-                    {time !== null && (
-                      <TimeField
-                        label="Deadline"
-                        value={time}
-                        onValueChange={setTime}
-                        inputRef={timeRef}
-                        disabled={saving}
-                        required
-                        sx={{ flex: "1 1 160px", minWidth: 0 }}
-                      />
-                    )}
-                  </Stack>
-                )}
-                <Stack sx={{ gap: 1 }}>
-                  <Hint>
-                    {taskDate === null
-                      ? "No due date. This task goes under Anytime."
-                      : time !== null
-                        ? "Due at the selected time."
-                        : "Without a time, it's due at the end of the day."}
-                  </Hint>
-                  <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap" }}>
-                    <Button
-                      type="button"
-                      variant="text"
-                      onClick={toggleTaskDate}
-                      disabled={saving}
-                    >
-                      {taskDate !== null ? "Remove date" : "Add date"}
-                    </Button>
-                    {taskDate !== null && (
-                      <Button
-                        type="button"
-                        variant="text"
-                        onClick={toggleTaskTime}
-                        disabled={saving || (time === null && !taskDate)}
-                      >
-                        {time !== null ? "Remove time" : "Add time"}
-                      </Button>
-                    )}
-                  </Stack>
-                </Stack>
-              </>
+              <TaskWhenFields fields={form.task} disabled={saving} />
             ) : (
-              <>
-                <DateField
-                  label="Date"
-                  value={date}
-                  onValueChange={setDate}
-                  inputRef={dateRef}
-                  disabled={saving}
-                  required
-                  fullWidth
-                />
-                {!allDay && (
-                  <>
-                    <Stack direction="row" sx={{ gap: 1 }}>
-                      <TimeField
-                        label="Starts"
-                        value={starts}
-                        onValueChange={setStarts}
-                        inputRef={startsRef}
-                        disabled={saving}
-                        required
-                      />
-                      {ends !== null && (
-                        <TimeField
-                          label="Ends"
-                          value={ends}
-                          onValueChange={setEnds}
-                          inputRef={endsRef}
-                          disabled={saving}
-                          required
-                        />
-                      )}
-                    </Stack>
-                    <Button
-                      type="button"
-                      variant="text"
-                      onClick={toggleEndTime}
-                      disabled={saving || (ends === null && !canAddEnd)}
-                      sx={{ alignSelf: "flex-start" }}
-                    >
-                      {ends !== null ? "Remove end time" : "Add end time"}
-                    </Button>
-                  </>
-                )}
-                <SwitchRow label="All day" checked={allDay} onChange={setAllDay} disabled={saving} />
-              </>
+              <EventWhenFields fields={form.event} disabled={saving} />
             )}
           </Stack>
 
