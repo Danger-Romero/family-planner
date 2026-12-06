@@ -31,20 +31,20 @@ import { withRole } from "../../utilities/itemForm.js";
         </Typography>
       )}
 
-          {/* A task can't become an event, so only when adding. */}
-          {!item && (
-            <ToggleButtonGroup
-              exclusive
-              fullWidth
-              aria-label="Task or event"
-              value={kind}
-              onChange={(_, value) => changeKind(value)}
-              disabled={saving}
-            >
-              <ToggleButton value="task">Task</ToggleButton>
-              <ToggleButton value="event">Event</ToggleButton>
-            </ToggleButtonGroup>
-          )}
+      {/* A task can't become an event, so only when adding. */}
+      {!item && (
+        <ToggleButtonGroup
+          exclusive
+          fullWidth
+          aria-label="Task or event"
+          value={kind}
+          onChange={(_, value) => changeKind(value)}
+          disabled={saving}
+        >
+          <ToggleButton value="task">Task</ToggleButton>
+          <ToggleButton value="event">Event</ToggleButton>
+        </ToggleButtonGroup>
+      )}
 
       <TextField
         label="Title"
@@ -59,19 +59,19 @@ import { withRole } from "../../utilities/itemForm.js";
         slotProps={{ inputLabel: { shrink: true } }}
       />
 
-          <Stack component="section" aria-labelledby={whenId} sx={{ gap: 1.5 }}>
-            <DialogSectionHeading id={whenId}>When</DialogSectionHeading>
-            {keptTimes ? (
-              <Stack sx={{ gap: 0.5 }}>
-                <Typography variant="bodyLarge">{spanLabel(keptTimes)}</Typography>
-                <Hint>These times run over more than one day, so they can't be changed here.</Hint>
-              </Stack>
-            ) : isTask ? (
-              <TaskWhenFields fields={form.task} disabled={saving} />
-            ) : (
-              <EventWhenFields fields={form.event} disabled={saving} />
-            )}
+      <Stack component="section" aria-labelledby={whenId} sx={{ gap: 1.5 }}>
+        <DialogSectionHeading id={whenId}>When</DialogSectionHeading>
+        {keptTimes ? (
+          <Stack sx={{ gap: 0.5 }}>
+            <Typography variant="bodyLarge">{spanLabel(keptTimes)}</Typography>
+            <Hint>These times run over more than one day, so they can't be changed here.</Hint>
           </Stack>
+        ) : isTask ? (
+          <TaskWhenFields fields={form.task} disabled={saving} />
+        ) : (
+          <EventWhenFields fields={form.event} disabled={saving} />
+        )}
+      </Stack>
 
       {isTask && (
         <Card component="section" aria-labelledby={importantId} variant="outlined" sx={{ px: 2, py: 1 }}>
@@ -93,19 +93,19 @@ import { withRole } from "../../utilities/itemForm.js";
         </Card>
       )}
 
-          <Stack sx={{ gap: 0.5 }}>
-            <SwitchRow
-              label="Private — only you can see the details"
-              checked={visibility === "onlyMe"}
-              onChange={(checked) => setVisibility(checked ? "onlyMe" : "everyone")}
-              disabled={saving || !canChangePrivacy}
-            />
-            <Hint>
-              {canChangePrivacy
-                ? "Your family will see only a private task card or a busy timeslot."
-                : "Only the creator can change privacy."}
-            </Hint>
-          </Stack>
+      <Stack sx={{ gap: 0.5 }}>
+        <SwitchRow
+          label="Private — only you can see the details"
+          checked={visibility === "onlyMe"}
+          onChange={(checked) => setVisibility(checked ? "onlyMe" : "everyone")}
+          disabled={saving || !canChangePrivacy}
+        />
+        <Hint>
+          {canChangePrivacy
+            ? "Your family will see only a private task card or a busy timeslot."
+            : "Only the creator can change privacy."}
+        </Hint>
+      </Stack>
 
       <ButtonBase
         ref={peopleRowRef}
@@ -133,15 +133,15 @@ import { withRole } from "../../utilities/itemForm.js";
         <ChevronRight aria-hidden="true" sx={{ color: "text.secondary" }} />
       </ButtonBase>
 
-          {item && onDelete && (
-            <Button
-              color="error"
-              startIcon={<DeleteOutlined />}
-              onClick={onDelete}
-              disabled={saving}
-              sx={{ alignSelf: "flex-start" }}
-            >
-              Delete {kind}
-            </Button>
-          )}
-        </Stack>
+      {item && onDelete && (
+        <Button
+          color="error"
+          startIcon={<DeleteOutlined />}
+          onClick={onDelete}
+          disabled={saving}
+          sx={{ alignSelf: "flex-start" }}
+        >
+          Delete {kind}
+        </Button>
+      )}
+    </Stack>
