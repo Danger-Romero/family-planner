@@ -1,7 +1,7 @@
 import TextField from "@mui/material/TextField";
 
 /** A controlled native date input, shared by tasks and events. */
-function DateField({ value, onValueChange, ...props }) {
+export default function DateField({ value, onValueChange, ...props }) {
   return (
     <TextField
       type="date"

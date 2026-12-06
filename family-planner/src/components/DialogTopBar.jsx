@@ -3,7 +3,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 /** The bar at the top of each view: a button at the start, the view's title, a button at the end. */
-function TopBar({ titleId, titleRef, title, start, end }) {
+export default function DialogTopBar({ titleId, titleRef, title, start, end }) {
   return (
     <Stack
       direction="row"

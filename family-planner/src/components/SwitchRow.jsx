@@ -2,7 +2,7 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
 
 /** A setting with its label at the start and a switch at the end, like "All day". */
-function SwitchRow({ label, checked, onChange, disabled }) {
+export default function SwitchRow({ label, checked, onChange, disabled }) {
   return (
     <FormControlLabel
       label={label}

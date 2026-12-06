@@ -23,6 +23,12 @@ import {
 import { scheme, stateLayer, withOpacity } from "../../theme/m3";
 import MemberAvatar from "../family/MemberAvatar.jsx";
 import People from "../assignments/People.jsx";
+import DateField from "../DateField.jsx";
+import DialogSectionHeading from "../DialogSectionHeading.jsx";
+import DialogTopBar from "../DialogTopBar.jsx";
+import Hint from "../Hint.jsx";
+import SwitchRow from "../SwitchRow.jsx";
+import TimeField from "../TimeField.jsx";
 
 /** The members with `role`, in family order. */
 const withRole = (members, roles, role) => members.filter((member) => roles[member.id] === role);
@@ -102,7 +108,7 @@ function PeoplePicker({ members, roles, onChange, you }) {
       )}
 
       <Box component="section" aria-labelledby={familyId}>
-        <Heading id={familyId}>Family</Heading>
+        <DialogSectionHeading id={familyId}>Family</DialogSectionHeading>
         {/* role="list": Safari drops the list semantics of a list without bullets. */}
         <Stack component="ul" role="list" sx={{ listStyle: "none", m: 0, p: 0 }}>
           {members.map((member) => (
@@ -317,7 +323,7 @@ export default function ItemDialog({
 
   const form = (
     <>
-      <TopBar
+      <DialogTopBar
         titleId={titleId}
         title={heading}
         start={<Button variant="text" onClick={onClose} disabled={saving}>Cancel</Button>}
@@ -367,7 +373,7 @@ export default function ItemDialog({
           />
 
           <Stack component="section" aria-labelledby={whenId} sx={{ gap: 1.5 }}>
-            <Heading id={whenId}>When</Heading>
+            <DialogSectionHeading id={whenId}>When</DialogSectionHeading>
             {keptTimes ? (
               <Stack sx={{ gap: 0.5 }}>
                 <Typography variant="bodyLarge">{spanLabel(keptTimes)}</Typography>
@@ -557,7 +563,7 @@ export default function ItemDialog({
 
   const peopleView = picking && (
     <>
-      <TopBar
+      <DialogTopBar
         titleId={titleId}
         titleRef={peopleTitleRef}
         title="Who is involved?"

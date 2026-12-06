@@ -1,7 +1,7 @@
 import TextField from "@mui/material/TextField";
 
 /** A controlled native time input, shared by tasks and events. */
-function TimeField({ value, onValueChange, sx, ...props }) {
+export default function TimeField({ value, onValueChange, sx, ...props }) {
   return (
     <TextField
       type="time"
