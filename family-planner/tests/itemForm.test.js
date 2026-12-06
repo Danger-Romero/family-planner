@@ -83,6 +83,9 @@ test("checkItemForm gives today's messages, in today's order", () => {
   for (const field of ["date", "starts", "ends"]) {
     assert.equal(checkItemForm(event, { ...none, [field]: true }), "Enter a valid date and time.", field);
   }
+  // The hook reports all four fields whatever the kind, so each kind must ignore the other's.
+  assert.equal(checkItemForm(task, { ...none, starts: true, ends: true }), "");
+  assert.equal(checkItemForm(event, { ...none, time: true }), "");
 });
 
 test("itemFormInput passes readItemForm the same input as today", () => {
@@ -100,4 +103,7 @@ test("itemFormInput passes readItemForm the same input as today", () => {
   assert.equal(input({ kind: "event", taskDate: null, time: null, ends: "10:30" }).ends, "10:30");
   const values = readItemForm(input({ kind: "event", taskDate: null, time: null, ends: null })).values;
   assert.equal(values.endsAt, null);
+  const trip = { startsAt: new Date(2026, 11, 7, 22, 0), endsAt: new Date(2026, 11, 9, 10, 0), allDay: false };
+  const kept = readItemForm(input({ kind: "event", taskDate: null, time: null, ends: null, keptTimes: trip })).values;
+  assertFields(kept, trip);
 });
