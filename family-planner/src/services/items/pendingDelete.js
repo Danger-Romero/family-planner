@@ -1,4 +1,4 @@
-// Delete with Undo on the Today page: a deleted item stays on screen for UNDO_SECONDS, and only
+// Delete with Undo on the My Day page: a deleted item stays on screen for UNDO_SECONDS, and only
 // then is it really deleted. Plain functions and a timer, with no React or Parse, so they can be
 // tested on their own (tests/pendingDelete.test.js).
 

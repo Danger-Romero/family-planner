@@ -9,12 +9,12 @@ import CardActionArea from "@mui/material/CardActionArea";
 import Checkbox from "@mui/material/Checkbox";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { deadlineLabel, dueLabel, urgencyLabel } from "../../services/planning/today.js";
+import { deadlineLabel, dueLabel, urgencyLabel } from "../../services/planning/myDay.js";
 import BusyPeople from "../assignments/BusyPeople.jsx";
 import People from "../assignments/People.jsx";
 
 /**
- * One task on the Today page: a checkbox to mark it done, its title, when it's due and its people.
+ * One task on the My Day page: a checkbox to mark it done, its title, when it's due and its people.
  * An urgent task gets the error outline (`color="error"` on the Card) and says why it's urgent.
  * Ticking calls `onToggle(task, done)`; the page saves it. While `saving`, the checkbox waits.
  *

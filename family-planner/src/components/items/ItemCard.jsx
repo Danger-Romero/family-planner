@@ -1,4 +1,4 @@
-import { busyMembersOf, peopleOf } from "../../services/planning/today.js";
+import { busyMembersOf, peopleOf } from "../../services/planning/myDay.js";
 import EventCard from "./EventCard.jsx";
 import TaskCard from "./TaskCard.jsx";
 

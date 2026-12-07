@@ -1,8 +1,8 @@
-import { isUrgent } from "./today.js";
+import { isUrgent } from "./myDay.js";
 
 const MINUTE = 60_000;
 
-/** Family-wide Urgent, Schedule and Anytime, independent of the personal Today planner. */
+/** Family-wide Urgent, Schedule and Anytime, independent of the personal My Day planner. */
 export function planWallDisplay(items, now) {
   const dayStart = new Date(now);
   dayStart.setHours(0, 0, 0, 0);

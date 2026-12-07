@@ -13,7 +13,7 @@ import useTaskCompletion from "../hooks/useTaskCompletion.js";
 import useUndoableDelete from "../hooks/useUndoableDelete.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
 import { saveItemToDatabase } from "../services/items/saveItemToDatabase.js";
-import { byDue } from "../services/planning/today.js";
+import { byDue } from "../services/planning/myDay.js";
 
 const memberFilterButtonSx = (selected) => ({
   flexDirection: "column", gap: 0.75, p: 1, borderRadius: 2,

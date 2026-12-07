@@ -12,7 +12,7 @@ const RoleLabel = ({ children }) => (
 /**
  * Who an item belongs to: "Responsible" with filled avatars, then "Attending" with outlined ones.
  * Without anyone responsible it says so, in the error colour, so nobody forgets it.
- * `responsible` and `attending` are lists of members (see peopleOf in services/planning/today.js).
+ * `responsible` and `attending` are lists of members (see peopleOf in services/planning/myDay.js).
  */
 export default function People({ responsible, attending }) {
   return (

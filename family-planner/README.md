@@ -4,7 +4,7 @@ A React and JavaScript app built with Vite, using Parse/Back4App for accounts
 and shared data. Adults can manage family members, and linked accounts can
 add, edit and delete tasks and events, assign responsible and attending
 members, complete tasks, and see the family's day, with its tasks and events,
-on the Today page. Creators can make their tasks and events private: other
+on the My Day page. Creators can make their tasks and events private: other
 family members see a generic task card or busy timeslot, with who's busy,
 while the details remain accessible only to the creator's account.
 
@@ -66,7 +66,7 @@ server URL before starting.
    member type, and exact signup username. Choose **adult** for group members
    who need to manage members. Add accounts one at a time.
 4. Each added person refreshes the page to load the shared family.
-5. On **Today**, tap **+** to add a task or an event. A task has a title, an
+5. On **My Day**, tap **+** to add a task or an event. A task has a title, an
    optional date and deadline (without a time, it's due at the end of the day)
    and **Mark as important**. An event has a title, a date, and a start and end
    time, or **All day**. Under **People**, choose for each member whether they
@@ -74,7 +74,7 @@ server URL before starting.
    change it, and tick a task's box to mark it done. To delete one, open it
    and tap **Delete task** or **Delete event**; you can **Undo** for 8
    seconds.
-6. **Today** is your own overview: the family's urgent tasks, your tasks
+6. **My Day** is your own overview: the family's urgent tasks, your tasks
    (where you're responsible or attending, whatever the date), tasks nobody
    is assigned to yet, and the family's events today and tomorrow, with the
    names assigned to each role. Adults also see, under their tasks, the tasks
@@ -107,14 +107,14 @@ responsible or attending; they do not change account permissions.
 
 ### Private tasks and events
 
-In the Today editing dialog, turn on **Private — only you can see the details**.
+In the My Day editing dialog, turn on **Private — only you can see the details**.
 Only the original creator can change an item's privacy through the app.
 
 - The creator sees the full item and can edit, complete, or delete it.
 - Other linked family accounts see **Private task** or **Busy**, with the
   relevant date or time. Placeholders cannot be opened, edited, or completed.
   They do not show the title, note, assignment roles, or importance.
-- On Today, task placeholders appear under **Private tasks**. Event
+- On My Day, task placeholders appear under **Private tasks**. Event
   placeholders appear in the schedule and calendar, including the relevant
   members' calendar columns.
 - Being responsible or attending does not reveal a private item's details,
@@ -160,7 +160,7 @@ record ACLs; simply hiding text in React would leave the details readable.
 A task or event is saved before its assignments and the final Busy Block
 updates. If saving people or shared availability fails, the dialog says so
 and stays open with your selections. The saved item can already appear on
-Today, while placeholders may be missing or out of date. Tap **Save** again
+My Day, while placeholders may be missing or out of date. Tap **Save** again
 to finish: it updates that item rather than adding another one.
 
 Saving assignments saves new pairs before deleting deselected pairs and keeps
@@ -347,9 +347,9 @@ and require a retry, as described above.
 
 Run these checks with your group's accounts after configuring the database:
 
-1. Add a task on **Today**. Under **People**, make several members responsible
+1. Add a task on **My Day**. Under **People**, make several members responsible
    and several attending, including a member without an account. Refresh and
-   confirm that **Today** shows the names under the correct labels.
+   confirm that **My Day** shows the names under the correct labels.
 2. Inspect `Assignment` in the dashboard. Each selected item/member/role triple
    should have one record. Confirm the unique index exists; repeated saves
    should keep the same IDs for unchanged pairs.
@@ -364,7 +364,7 @@ Run these checks with your group's accounts after configuring the database:
    Family, Item, Assignment, and Busy_Block IDs through the SDK/API. Reads must
    return no accessible record and writes must fail. Dashboard administrator
    access does not test the permissions of an ordinary account.
-6. On **Today**, tap a task and change its title, remove its date, mark it as
+6. On **My Day**, tap a task and change its title, remove its date, mark it as
    important and swap who is responsible. Refresh: the task should be under
    **Urgent** with the new title and people, and in the dashboard its `dueAt`
    should be empty and `manuallyUrgent` true. Then add a task with **+** and
@@ -433,22 +433,24 @@ browser behavior. Run the live checks above separately.
 ```text
 src/
   App.jsx       # Login session, current member/family, and routes
-  pages/        # Today, Auth, Family, and Setup pages. Items (no route) and
-                #   Overview (not in the navigation) are to be merged into Today
+  pages/        # My Day, Auth, Family, and Setup pages. Items (no route) and
+                #   Overview (not in the navigation) are to be merged into My Day
   components/
     layout/       # Navigation and application layout
     family/       # Family/member forms and avatars
     calendar/     # Calendar layout, date selection, event tiles, and task list
     items/        # Shared task/event cards, forms, and editing dialog
     assignments/  # Selecting and displaying responsible and attending members
-    today/        # Today overview and section composition
+    myDay/        # Personal My Day overview and section composition
+    wallDisplay/  # Wall display section composition
+    shared/       # Reusable form and dialog components
   services/
     core/         # Shared Parse client setup
     auth/         # Accounts, login, logout, and sessions
     family/       # Families, members, avatars, access, and combined family data
     items/        # Task/event persistence, Busy Blocks, and deletion with Undo
     assignments/  # Responsible and attending assignments
-    planning/     # Calendar, Today, and wall-display logic
+    planning/     # Calendar, My Day, and wall-display logic
 tests/          # Service, planning, and rendering tests; Parse persistence mock
 docs/           # ER diagram with implemented classes and planned extensions
 ```
@@ -498,7 +500,7 @@ and the generated file should not be edited by hand.
 | A username cannot be found | The person must sign up first. Check the exact username, `_User` Find/Get permissions, and the account's read ACL. |
 | An added account cannot see the family | Refresh its page. If sharing failed, an adult can add the same username again to repair access without creating another member. |
 | Assignments fail to load or save | Check the case-sensitive `Assignment` class and its pointer types, authenticated CLPs, record ACLs, and unique compound index. |
-| A task or event was saved but its assignments failed | Tap **Save** again in the open dialog: it updates the saved item. If you closed it, tap it on **Today** and set the people again. Do not add the item again. |
+| A task or event was saved but its assignments failed | Tap **Save** again in the open dialog: it updates the saved item. If you closed it, tap it on **My Day** and set the people again. Do not add the item again. |
 | A private item was saved but shared availability failed | Check `Busy_Block` fields, CLPs, ACLs, and its unique item/member index, then save the existing item again to repair its blocks. |
 | Another account sees private details | Check the Item and Assignment ACLs: `onlyMe` is a String value, while the creator-only ACLs enforce access. Confirm you are using an ordinary account session rather than dashboard access. |
 | A newly linked account cannot see old placeholders | An adult can add the same username again to repair Busy Block sharing, then refresh the other account's page. |

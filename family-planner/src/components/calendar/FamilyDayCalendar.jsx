@@ -4,7 +4,7 @@ import Typography from "@mui/material/Typography";
 import CalendarMemberColumn from "./CalendarMemberColumn.jsx";
 import CalendarEventsPanel from "./CalendarEventsPanel.jsx";
 import { buildDayTimeline, layoutDayEvents } from "../../services/planning/calendar.js";
-import { clockTime } from "../../services/planning/today.js";
+import { clockTime } from "../../services/planning/myDay.js";
 
 const PIXELS_PER_MINUTE = 1;
 const TIME_COLUMN_WIDTH = 48;

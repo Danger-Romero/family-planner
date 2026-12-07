@@ -7,7 +7,7 @@ import AddMemberForm from "../components/family/AddMemberForm.jsx";
 import Member from "../components/family/Member.jsx";
 import { loadMembers, addMember } from "../services/family/memberService.js";
 
-// The M3 type scale, as on Today: headline for the page, title for its sections. Typography has no
+// The M3 type scale, as on My Day: headline for the page, title for its sections. Typography has no
 // margins, so these replace the browser's heading margins.
 function PageHeading({ children }) {
   return <Typography variant="headlineMedium" component="h1" sx={{ mt: 2, mb: 1 }}>{children}</Typography>;

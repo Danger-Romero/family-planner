@@ -11,7 +11,7 @@ import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import { useId } from "react";
-import { URGENT_WITHIN_HOURS, spanLabel } from "../../services/planning/today.js";
+import { URGENT_WITHIN_HOURS, spanLabel } from "../../services/planning/myDay.js";
 import { scheme, stateLayer, withOpacity } from "../../theme/m3";
 import People from "../assignments/People.jsx";
 import DialogSectionHeading from "../shared/DialogSectionHeading.jsx";
@@ -106,7 +106,7 @@ export default function ItemForm({ form, item, members, onDelete, onOpenPeople, 
             disabled={saving}
           />
           <Hint sx={{ pb: 1 }}>
-            Important tasks are always under Urgent on Today. Others move there by themselves when
+            Important tasks are always under Urgent on My Day. Others move there by themselves when
             their deadline is less than {URGENT_WITHIN_HOURS} hours away.
           </Hint>
         </Card>

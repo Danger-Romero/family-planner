@@ -1,6 +1,6 @@
 import TaskCard from "../items/TaskCard.jsx";
 import Typography from "@mui/material/Typography";
-import { peopleOf } from "../../services/planning/today.js";
+import { peopleOf } from "../../services/planning/myDay.js";
 
 /** Displays the supplied tasks with their assignments, or an empty message. */
 export default function CalendarTaskList({

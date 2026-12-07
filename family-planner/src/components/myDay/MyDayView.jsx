@@ -4,16 +4,16 @@ import Fab from "@mui/material/Fab";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useRef, useState } from "react";
-import { fullDate, startOfNextDay } from "../../services/planning/today.js";
+import { fullDate, startOfNextDay } from "../../services/planning/myDay.js";
 import { barHeight } from "../layout/NavigationBar.jsx";
 import ItemDialog from "../items/ItemDialog.jsx";
 import ItemDeleteSnackbar from "../items/ItemDeleteSnackbar.jsx";
 import { Section } from "../items/Section.jsx";
 
 /**
- * The Today page as it looks: the header, the Urgent, My tasks, Not assigned, Events today and
+ * The My Day page as it looks: the header, the Urgent, My tasks, Not assigned, Events today and
  * Events tomorrow sections, the "+" and the Undo snackbar.
- * It draws what it's given; TodayPage loads and saves the data and planToday (services/planning/today.js)
+ * It draws what it's given; MyDayPage loads and saves the data and planMyDay (services/planning/myDay.js)
  * decides what goes where. `savingIds` are tasks whose tick is being saved; `onToggle(task, done)`
  * is called when a task is ticked or unticked.
  *
@@ -27,7 +27,7 @@ import { Section } from "../items/Section.jsx";
  * null) is set, a snackbar says it was deleted: Undo calls `onUndoDelete()`, and Escape calls
  * `onDeleteNow()`. The page hides that item and decides when it's really deleted.
  */
-export default function TodayView({
+export default function MyDayView({
   familyName, now, urgent, mine, unassigned = [], privateTasks = [], eventsToday, eventsTomorrow = [], members, assignments, memberId,
   savingIds = [], error = "", onToggle, onSaveItem, pendingDelete = null, onDeleteItem, onUndoDelete, onDeleteNow,
 }) {
@@ -70,7 +70,7 @@ export default function TodayView({
         <Stack direction="row" sx={{ alignItems: "baseline", justifyContent: "space-between", gap: 1, flexWrap: "wrap" }}>
           {/* Focusable, so the focus can move here after Delete and Undo. */}
           <Typography ref={headingRef} tabIndex={-1} variant="headlineMedium" component="h1" sx={{ outline: "none" }}>
-            Today
+            My Day
           </Typography>
           <Typography variant="bodyMedium" sx={{ color: "text.secondary" }}>
             {fullDate(now)}

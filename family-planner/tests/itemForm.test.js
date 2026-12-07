@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readItemForm } from "../src/services/planning/today.js";
+import { readItemForm } from "../src/services/planning/myDay.js";
 import {
   canAddEndTime, checkItemForm, endTimeAfter, initialItemFields, itemFormInput, withRole,
 } from "../src/utilities/itemForm.js";

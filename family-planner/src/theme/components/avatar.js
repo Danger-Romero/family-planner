@@ -15,7 +15,7 @@
  * | `dashed`                  | dashed `outline` edge, no fill, `on-surface-variant`   |
  *
  * 28×28px (a list of people can make it larger with `sx`), always round (MUI's `rounded` and
- * `square` look like the default). M3 has no avatar component of its own; this follows the Today
+ * `square` look like the default). M3 has no avatar component of its own; this follows the My Day
  * wireframe. The strong `primary` fill (not `primary-container`) keeps filled and outlined easy to
  * tell apart.
  */

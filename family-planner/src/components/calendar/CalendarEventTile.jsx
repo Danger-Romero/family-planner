@@ -3,7 +3,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import LockOutlined from "@mui/icons-material/LockOutlined";
 import { calendarEventEnd, formatCalendarEventTime } from "../../services/planning/calendar.js";
-import { clockTime } from "../../services/planning/today.js";
+import { clockTime } from "../../services/planning/myDay.js";
 import { minTouchTarget } from "../../theme/m3.js";
 
 /** Small tiles stay visual; interactive tiles include a full date/time label. */

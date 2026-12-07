@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { dateInput, fitsItemForm, readItemForm, rolesOf } from "../services/planning/today.js";
+import { dateInput, fitsItemForm, readItemForm, rolesOf } from "../services/planning/myDay.js";
 import {
   canAddEndTime, checkItemForm, endTimeAfter, initialItemFields, itemFormInput,
 } from "../utilities/itemForm.js";
