@@ -1,8 +1,8 @@
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import DateField from "../DateField.jsx";
-import Hint from "../Hint.jsx";
-import TimeField from "../TimeField.jsx";
+import DateField from "../shared/DateField.jsx";
+import Hint from "../shared/Hint.jsx";
+import TimeField from "../shared/TimeField.jsx";
 
 /**
  * A task's When fields: an optional date and an optional deadline, with the buttons that add and

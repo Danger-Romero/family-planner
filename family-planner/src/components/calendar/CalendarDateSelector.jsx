@@ -2,7 +2,7 @@ import { useRef } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import { styled } from "@mui/material/styles";
-import { dateInput } from "../../services/planning/today.js";
+import { dateInput } from "../../services/planning/myDay.js";
 
 // Safari needs a rendered date input to open its picker.
 const DatePickerInput = styled("input")({

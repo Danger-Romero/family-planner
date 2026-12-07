@@ -1,6 +1,6 @@
-// The rules of the Today page: which items it shows, in which section and order, and how their
+// The rules of the My Day page: which items it shows, in which section and order, and how their
 // times read. Plain functions of the loaded items and the time `now`, so they can be tested
-// without a database or a browser (tests/today.test.js). The page's components only draw what
+// without a database or a browser (tests/myDay.test.js). The page's components only draw what
 // these return.
 
 /** A task due within this many hours (or overdue, or flagged) is urgent. */
@@ -124,7 +124,7 @@ function eventsOn(items, day) {
 }
 
 /**
- * The sections of the Today page, for the member `memberId` who is signed in:
+ * The sections of the My Day page, for the member `memberId` who is signed in:
  * - `urgent`: the whole family's urgent tasks (see isUrgent), overdue and soonest first, flagged
  *   ones without a date last;
  * - `mine`: the other tasks where `memberId` is responsible or attending, whatever the date. An
@@ -139,7 +139,7 @@ function eventsOn(items, day) {
  * other done tasks are left out. `assignments` are { item, member, role } as from loadAssignments;
  * `members` are the family's members, as from loadMembers.
  */
-export function planToday(items, assignments, members, memberId, now) {
+export function planMyDay(items, assignments, members, memberId, now) {
   const withLogin = new Set(members.filter((member) => member.user).map((member) => member.id));
   const isAdult = members.some((member) => member.id === memberId && member.memberType === "adult");
   const itemsOf = (list) => new Set(list.map((assignment) => assignment.item));

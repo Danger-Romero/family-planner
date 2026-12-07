@@ -1,8 +1,8 @@
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import DateField from "../DateField.jsx";
-import SwitchRow from "../SwitchRow.jsx";
-import TimeField from "../TimeField.jsx";
+import DateField from "../shared/DateField.jsx";
+import SwitchRow from "../shared/SwitchRow.jsx";
+import TimeField from "../shared/TimeField.jsx";
 
 /**
  * An event's When fields: the date, the start and an optional end time, and All day. `fields` is

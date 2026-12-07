@@ -7,7 +7,7 @@ import { createServer } from "vite";
 
 // Vite compiles the actual JSX; rendering runs locally without a browser or network listener.
 let vite;
-let TaskCard, EventCard, CalendarEventTile, CalendarTaskList, TodayView, TodaySections;
+let TaskCard, EventCard, CalendarEventTile, CalendarTaskList, MyDayView, WallDisplaySections;
 const theme = createTheme();
 const now = new Date("2026-12-03T14:00:00.000Z");
 const noop = () => {};
@@ -20,11 +20,11 @@ before(async () => {
     logLevel: "silent", appType: "custom", server: { middlewareMode: true, ws: false },
     optimizeDeps: { noDiscovery: true },
   });
-  [TaskCard, EventCard, CalendarEventTile, CalendarTaskList, TodayView, TodaySections] = await Promise.all([
+  [TaskCard, EventCard, CalendarEventTile, CalendarTaskList, MyDayView, WallDisplaySections] = await Promise.all([
     "/src/components/items/TaskCard.jsx", "/src/components/items/EventCard.jsx",
     "/src/components/calendar/CalendarEventTile.jsx", "/src/components/calendar/CalendarTaskList.jsx",
-    "/src/components/today/TodayView.jsx",
-    "/src/components/today/TodaySections.jsx",
+    "/src/components/myDay/MyDayView.jsx",
+    "/src/components/wallDisplay/WallDisplaySections.jsx",
   ].map(async (path) => (await vite.ssrLoadModule(path)).default));
 });
 after(async () => { await vite?.close(); });
@@ -102,8 +102,8 @@ test("private calendar tiles remain accessible and cannot open event details", (
   assert.doesNotMatch(html, /Secret|<button|aria-haspopup/);
 });
 
-test("Today renders the dedicated private task section with no hidden details", () => {
-  const html = render(TodayView, {
+test("My Day renders the dedicated private task section with no hidden details", () => {
+  const html = render(MyDayView, {
     familyName: "Family", now, urgent: [], mine: [], unassigned: [], privateTasks: [task],
     eventsToday: [], eventsTomorrow: [], members: [], assignments: [], memberId: "member1",
     onToggle: noop, onSaveItem: noop,
@@ -126,18 +126,18 @@ test("private event cards show the busy members' avatars, named as busy, without
   assert.doesNotMatch(html, /Secret|Responsible|Attending|No one responsible|<button/);
 });
 
-test("Today and the wall display look up busy members from the placeholder, by name", () => {
+test("My Day and the wall display look up busy members from the placeholder, by name", () => {
   const placeholder = { ...task, id: "busy", kind: "event", title: "Busy", startsAt: now, endsAt: null, memberIds: ["m2", "m1"] };
   // Mo comes first in the family and in the placeholder, so only sorting by name puts Anna first.
   const family = [busy[1], busy[0]];
-  const today = render(TodayView, {
+  const myDay = render(MyDayView, {
     familyName: "Family", now, urgent: [], mine: [], unassigned: [], privateTasks: [],
     eventsToday: [placeholder], eventsTomorrow: [], members: family, assignments: [], memberId: "m1",
     onToggle: noop, onSaveItem: noop,
   });
-  assert.ok(today.indexOf('aria-label="Anna, busy"') > -1);
-  assert.ok(today.indexOf('aria-label="Anna, busy"') < today.indexOf('aria-label="Mo, busy"'));
-  const wall = render(TodaySections, { now, urgent: [], schedule: [placeholder], members: family, assignments: [], readOnly: true });
+  assert.ok(myDay.indexOf('aria-label="Anna, busy"') > -1);
+  assert.ok(myDay.indexOf('aria-label="Anna, busy"') < myDay.indexOf('aria-label="Mo, busy"'));
+  const wall = render(WallDisplaySections, { now, urgent: [], schedule: [placeholder], members: family, assignments: [], readOnly: true });
   assert.ok(wall.indexOf('aria-label="Anna, busy"') > -1);
   assert.ok(wall.indexOf('aria-label="Anna, busy"') < wall.indexOf('aria-label="Mo, busy"'));
 });

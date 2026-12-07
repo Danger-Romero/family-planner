@@ -1,4 +1,4 @@
-import { dateInput, timeInput } from "../services/planning/today.js";
+import { dateInput, timeInput } from "../services/planning/myDay.js";
 
 /** The members with `role`, in family order. */
 export function withRole(members, roles, role) {
@@ -70,7 +70,7 @@ export function checkItemForm({ kind, taskDate, time, ends, allDay, keptTimes },
   return "";
 }
 
-/** The item dialog's fields as readItemForm (services/planning/today.js) takes them. */
+/** The item dialog's fields as readItemForm (services/planning/myDay.js) takes them. */
 export function itemFormInput({
   kind, title, date, taskDate, time, starts, ends, allDay, important, roles, keptTimes, visibility,
 }) {

@@ -1,5 +1,5 @@
 /**
- * MUI Fab styled as the Material 3 Expressive FAB (floating action button): the "+" on the Today
+ * MUI Fab styled as the Material 3 Expressive FAB (floating action button): the "+" on the My Day
  * page that starts a new task or event.
  *
  * `<Fab aria-label="New task or event"><AddIcon /></Fab>`, or with `href` / `component={Link}`

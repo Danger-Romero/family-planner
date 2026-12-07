@@ -4,13 +4,13 @@ import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import { Link } from "react-router-dom";
 import FamilyDayCalendar from "../components/calendar/FamilyDayCalendar.jsx";
-import TodaySections from "../components/today/TodaySections.jsx";
+import WallDisplaySections from "../components/wallDisplay/WallDisplaySections.jsx";
 import { buildMemberCalendars } from "../services/planning/calendar.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
-import { clockTime, fullDate } from "../services/planning/today.js";
+import { clockTime, fullDate } from "../services/planning/myDay.js";
 import { planWallDisplay, watchWallDisplay } from "../services/planning/wallDisplay.js";
 
-/** A viewport-sized wall display; Today and the calendar share one loaded dataset. */
+/** A viewport-sized wall display; My Day and the calendar share one loaded dataset. */
 export default function WallDisplayPage({ family }) {
   const [data, setData] = useState(null);
   const [now, setNow] = useState(() => new Date());
@@ -114,7 +114,7 @@ export default function WallDisplayPage({ family }) {
           {loading ? (
             <Typography role="status" variant="bodyMedium">Loading the wall display…</Typography>
           ) : data && (
-            <TodaySections
+            <WallDisplaySections
               {...plan}
               now={now}
               members={data.members}

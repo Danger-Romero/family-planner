@@ -6,10 +6,9 @@ import NavigationBar from "./components/layout/NavigationBar.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import CalendarPage from "./pages/CalendarPage.jsx";
 import FamilyPage from "./pages/FamilyPage.jsx";
-import OverviewPage from "./pages/OverviewPage.jsx";
 import AllTasksPage from "./pages/AllTasksPage.jsx";
 import SetupPage from "./pages/SetupPage.jsx";
-import TodayPage from "./pages/TodayPage.jsx";
+import MyDayPage from "./pages/MyDayPage.jsx";
 import WallDisplayPage from "./pages/WallDisplayPage.jsx";
 import { parseConfigured } from "./services/core/parse.js";
 import { currentUser, isInvalidSession, logOut } from "./services/auth/authService.js";
@@ -89,7 +88,7 @@ export default function App() {
       setUser(null);
       setMember(null);
       setFamily(null);
-      // Log out lives on the Family page; the next sign-in should start on Today.
+      // Log out lives on the Family page; the next sign-in should start on My Day.
       navigate("/", { replace: true });
     } catch (error) {
       setError(error.message);
@@ -120,14 +119,7 @@ export default function App() {
             <Route
               path="/"
               element={family
-                ? <TodayPage key={family.id} family={family} member={member} />
-                : <Navigate to="/family" replace />}
-            />
-            {/* The old Overview, no longer in the navigation; kept until it's merged into Today. */}
-            <Route
-              path="/overview"
-              element={family
-                ? <OverviewPage key={family.id} family={family} />
+                ? <MyDayPage key={family.id} family={family} member={member} />
                 : <Navigate to="/family" replace />}
             />
             <Route
@@ -158,7 +150,7 @@ export default function App() {
                 />
               }
             />
-            <Route path="*" element={<><h1>Page not found</h1><Link to="/">Back to Today</Link></>} />
+            <Route path="*" element={<><h1>Page not found</h1><Link to="/">Back to My Day</Link></>} />
           </Routes>
         )}
       </main>

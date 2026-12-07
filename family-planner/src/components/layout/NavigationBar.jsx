@@ -21,7 +21,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion, scheme, stateLayer, transition, typescale } from '../../theme/m3';
 
 const destinations = [
-  { value: 'today', label: 'Today', to: '/', icon: TodayOutlined, selectedIcon: Today },
+  { value: 'my-day', label: 'My Day', to: '/', icon: TodayOutlined, selectedIcon: Today },
   { value: 'calendar', label: 'Calendar', to: '/calendar', icon: CalendarMonthOutlined, selectedIcon: CalendarMonth },
   { value: 'all-tasks', label: 'All tasks', to: '/all-tasks', icon: TaskAltOutlinedIcon, selectedIcon: TaskAltIcon },
   { value: 'family', label: 'Family', to: '/family', icon: FamilyRestroomOutlined, selectedIcon: FamilyRestroom },
@@ -36,7 +36,7 @@ function destinationForPath(pathname) {
 
 /**
  * M3: the bar is 64px high, plus the phone's safe area (e.g. the iPhone home indicator). Exported
- * for things placed above the bar, like the Today page's "+".
+ * for things placed above the bar, like the My Day page's "+".
  */
 export const barHeight = 64;
 

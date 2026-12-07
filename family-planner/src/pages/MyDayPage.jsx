@@ -2,16 +2,16 @@ import { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
-import TodayView from "../components/today/TodayView.jsx";
+import MyDayView from "../components/myDay/MyDayView.jsx";
 import useTaskCompletion from "../hooks/useTaskCompletion.js";
 import useUndoableDelete from "../hooks/useUndoableDelete.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
 import { saveItemToDatabase } from "../services/items/saveItemToDatabase.js";
-import { planToday } from "../services/planning/today.js";
+import { planMyDay } from "../services/planning/myDay.js";
 
-/** The ids in each section (see planToday) for `memberId`, and the time they were worked out for. */
+/** The ids in each section (see planMyDay) for `memberId`, and the time they were worked out for. */
 function layOut(items, assignments, members, memberId, now) {
-  const plan = planToday(items, assignments, members, memberId, now);
+  const plan = planMyDay(items, assignments, members, memberId, now);
   const ids = (section) => section.map((item) => item.id);
   return {
     now,
@@ -25,11 +25,11 @@ function layOut(items, assignments, members, memberId, now) {
 }
 
 /**
- * The Today page: the signed-in member's overview. It loads the family's items, members and
- * assignments, lets planToday (services/planning/today.js) decide what's urgent, which tasks are the
+ * The My Day page: the signed-in member's overview. It loads the family's items, members and
+ * assignments, lets planMyDay (services/planning/myDay.js) decide what's urgent, which tasks are the
  * member's, which tasks nobody is assigned to, and which events are today and tomorrow, and saves
  * a ticked task and a task or event from the item dialog.
- * TodayView draws it.
+ * MyDayView draws it.
  *
  * Deleting from the dialog hides the item at once, and only deletes it from the database when its
  * Undo time is up (see useUndoableDelete), or straight away when another item is deleted or the
@@ -41,7 +41,7 @@ function layOut(items, assignments, members, memberId, now) {
  *
  * `member` is who is signed in: a new item is created by them.
  */
-export default function TodayPage({ family, member }) {
+export default function MyDayPage({ family, member }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -63,7 +63,7 @@ export default function TodayPage({ family, member }) {
         // Ids, so the items themselves can change (ticked) without moving.
         setData({ ...loaded, ...layOut(loaded.items, loaded.assignments, loaded.members, member?.id, new Date()) });
       } catch (error) {
-        if (active) setLoadError(error.message || "Could not load today. Please try again.");
+        if (active) setLoadError(error.message || "Could not load My Day. Please try again.");
       } finally {
         if (active) setLoading(false);
       }
@@ -111,7 +111,7 @@ export default function TodayPage({ family, member }) {
     return (
       <Box sx={{ maxWidth: 600, mx: "auto", p: 2 }}>
         {loading ? (
-          <Typography role="status" variant="bodyMedium">Loading today…</Typography>
+          <Typography role="status" variant="bodyMedium">Loading My Day…</Typography>
         ) : (
           <>
             <Typography role="alert" variant="bodyMedium" sx={{ mb: 2 }}>{loadError}</Typography>
@@ -128,7 +128,7 @@ export default function TodayPage({ family, member }) {
   const shown = (id) => byId.has(id) && id !== pendingItem?.id && !deletingIds.includes(id);
   const itemsOf = (ids) => ids.filter(shown).map((id) => byId.get(id));
   return (
-    <TodayView
+    <MyDayView
       familyName={family.name}
       now={data.now}
       urgent={itemsOf(data.urgent)}

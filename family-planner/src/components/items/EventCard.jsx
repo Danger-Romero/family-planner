@@ -3,12 +3,12 @@ import CardActionArea from "@mui/material/CardActionArea";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import LockOutlined from "@mui/icons-material/LockOutlined";
-import { eventTimes } from "../../services/planning/today.js";
+import { eventTimes } from "../../services/planning/myDay.js";
 import BusyPeople from "../assignments/BusyPeople.jsx";
 import People from "../assignments/People.jsx";
 
 /**
- * One event on the Today page: its times in a 48px column (as wide as a task's checkbox), its title and its people.
+ * One event on the My Day page: its times in a 48px column (as wide as a task's checkbox), its title and its people.
  * `day` is any time on the day the card is listed under; the times are as seen on that day.
  *
  * With `onEdit`, the whole card is a button that calls `onEdit(event)`: the CardActionArea lies

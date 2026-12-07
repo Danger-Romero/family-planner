@@ -52,7 +52,7 @@ export function isOnDate(item, date) {
   return false;
 }
 
-/** FamilyDayCalendar's member columns, built from the same items and people as Today. */
+/** FamilyDayCalendar's member columns, built from the same items and people as My Day. */
 export function buildMemberCalendars({ items, members, assignments }, selectedDate) {
   const events = items
     .filter((item) => item.kind === "event" && isOnDate(item, selectedDate))

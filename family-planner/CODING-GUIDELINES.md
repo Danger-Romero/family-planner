@@ -7,6 +7,8 @@ These guidelines turn the material from *Technical Interaction Design* (the lect
 
 Every rule names the note it comes from, so you can defend it at the exam. It also says where our code stands today. The audit was made on `development` at `9487ac1` (4 Dec 2026), when `npm test` passed all 171 tests and `npm run lint` reported nothing.
 
+**Naming update:** The personal Today page is now **My Day**: `TodayPage` → `MyDayPage`, `TodayView` → `MyDayView`, `components/today/` → `components/myDay/`, `services/planning/today.js` → `services/planning/myDay.js`, `planToday` → `planMyDay`, and `tests/today.test.js` → `tests/myDay.test.js`. The audit below keeps the names from the audited commit.
+
 | Mark | Meaning |
 |---|---|
 | ✅ | We already do this. Keep it that way while refactoring. |

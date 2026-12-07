@@ -2,7 +2,7 @@ import Card from "@mui/material/Card";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import MemberAvatar from "../family/MemberAvatar.jsx";
-import Hint from "../Hint.jsx";
+import Hint from "../shared/Hint.jsx";
 import { ROLE_AVATAR_VARIANT } from "../../utilities/itemForm.js";
 
 /** One role's box at the top of "Who is involved?": who has it, or `empty`. */

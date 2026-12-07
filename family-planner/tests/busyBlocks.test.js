@@ -6,7 +6,7 @@ import { loadFamilyData } from "../src/services/family/familyDataService.js";
 import { addItem, updateItem, setItemCompleted, deleteItem } from "../src/services/items/itemService.js";
 import { addMember } from "../src/services/family/memberService.js";
 import { buildMemberCalendars } from "../src/services/planning/calendar.js";
-import { planToday, readItemForm } from "../src/services/planning/today.js";
+import { planMyDay, readItemForm } from "../src/services/planning/myDay.js";
 
 const family = { id: "family1" };
 const members = [
@@ -238,14 +238,14 @@ for (const hidePrivateDetails of [false, true]) {
   });
 }
 
-test("private tasks have their own Today section and private events use block membership in the calendar", () => {
+test("private tasks have their own My Day section and private events use block membership in the calendar", () => {
   const placeholders = mergeBusyBlocks([], [
     { item: "undated", member: "member2", kind: "task" },
     { item: "dated", member: "member2", kind: "task", dueAt: start },
     { item: "event", member: "member2", kind: "event", startsAt: start, endsAt: end },
     { item: "event", member: "member3", kind: "event", startsAt: start, endsAt: end },
   ]);
-  const plan = planToday(placeholders, [], members, "member1", start);
+  const plan = planMyDay(placeholders, [], members, "member1", start);
   assert.deepEqual(plan.privateTasks.map((item) => item.id), ["dated", "undated"]);
   assert.deepEqual([plan.urgent, plan.mine, plan.unassigned], [[], [], []]);
   assert.equal(plan.eventsToday[0].title, "Busy");
@@ -269,7 +269,7 @@ test("the item form preserves explicit visibility for tasks, timed, all-day and 
 test("creators can find their private tasks assigned to others and their unassigned private calendar events", () => {
   const ownTask = { id: "task", kind: "task", title: "Own task", visibility: "onlyMe", createdBy: "member1", completed: false };
   const assignments = [{ item: "task", member: "member2", role: "responsible" }];
-  const plan = planToday([ownTask], assignments, members, "member1", start);
+  const plan = planMyDay([ownTask], assignments, members, "member1", start);
   assert.deepEqual(plan.mine, [ownTask]);
   const ownEvent = { id: "event", kind: "event", title: "Own event", visibility: "onlyMe", createdBy: "member1", startsAt: start, endsAt: end };
   const calendars = buildMemberCalendars({ items: [ownEvent], members, assignments: [] }, start);

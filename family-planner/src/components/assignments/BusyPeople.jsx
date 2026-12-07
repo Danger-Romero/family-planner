@@ -3,7 +3,7 @@ import MemberAvatar from "../family/MemberAvatar.jsx";
 
 /**
  * Who is busy with a private item: plain avatars, without role labels, as busy blocks don't
- * record roles. `members` come from busyMembersOf (services/planning/today.js). Nothing without any.
+ * record roles. `members` come from busyMembersOf (services/planning/myDay.js). Nothing without any.
  */
 export default function BusyPeople({ members }) {
   if (members.length === 0) return null;
