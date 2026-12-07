@@ -12,8 +12,8 @@ import FamilyRestroom from '@mui/icons-material/FamilyRestroom';
 import FamilyRestroomOutlined from '@mui/icons-material/FamilyRestroomOutlined';
 import Today from '@mui/icons-material/Today';
 import TodayOutlined from '@mui/icons-material/TodayOutlined';
-import ViewWeek from '@mui/icons-material/ViewWeek';
-import ViewWeekOutlined from '@mui/icons-material/ViewWeekOutlined';
+import TaskAltIcon from '@mui/icons-material/TaskAlt';
+import TaskAltOutlinedIcon from '@mui/icons-material/TaskAltOutlined';
 import BottomNavigation from '@mui/material/BottomNavigation';
 import BottomNavigationAction from '@mui/material/BottomNavigationAction';
 import { styled } from '@mui/material/styles';
@@ -23,7 +23,7 @@ import { motion, scheme, stateLayer, transition, typescale } from '../../theme/m
 const destinations = [
   { value: 'today', label: 'Today', to: '/', icon: TodayOutlined, selectedIcon: Today },
   { value: 'calendar', label: 'Calendar', to: '/calendar', icon: CalendarMonthOutlined, selectedIcon: CalendarMonth },
-  { value: 'all-tasks', label: 'All tasks', to: '/all-tasks', icon: ViewWeekOutlined, selectedIcon: ViewWeek },
+  { value: 'all-tasks', label: 'All tasks', to: '/all-tasks', icon: TaskAltOutlinedIcon, selectedIcon: TaskAltIcon },
   { value: 'family', label: 'Family', to: '/family', icon: FamilyRestroomOutlined, selectedIcon: FamilyRestroom },
 ];
 
