@@ -433,8 +433,8 @@ browser behavior. Run the live checks above separately.
 ```text
 src/
   App.jsx       # Login session, current member/family, and routes
-  pages/        # My Day, Auth, Family, and Setup pages. Items (no route) and
-                #   Overview (not in the navigation) are to be merged into My Day
+  pages/        # My Day, Calendar, All Tasks, Wall Display, Auth, Family, and Setup
+                #   pages, plus the legacy Items page (no route)
   components/
     layout/       # Navigation and application layout
     family/       # Family/member forms and avatars

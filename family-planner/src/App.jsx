@@ -6,7 +6,6 @@ import NavigationBar from "./components/layout/NavigationBar.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import CalendarPage from "./pages/CalendarPage.jsx";
 import FamilyPage from "./pages/FamilyPage.jsx";
-import OverviewPage from "./pages/OverviewPage.jsx";
 import AllTasksPage from "./pages/AllTasksPage.jsx";
 import SetupPage from "./pages/SetupPage.jsx";
 import MyDayPage from "./pages/MyDayPage.jsx";
@@ -121,13 +120,6 @@ export default function App() {
               path="/"
               element={family
                 ? <MyDayPage key={family.id} family={family} member={member} />
-                : <Navigate to="/family" replace />}
-            />
-            {/* The old Overview, no longer in the navigation; kept until it's merged into My Day. */}
-            <Route
-              path="/overview"
-              element={family
-                ? <OverviewPage key={family.id} family={family} />
                 : <Navigate to="/family" replace />}
             />
             <Route
