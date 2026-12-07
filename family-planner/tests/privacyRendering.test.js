@@ -46,14 +46,26 @@ test("ordinary task cards retain their title and completion/edit controls", () =
   assert.match(html, /Edit:/);
 });
 
-test("calendar tasks can be edited while completion stays a static icon", () => {
+test("calendar tasks have completion checkboxes and edit controls", () => {
   const html = render(CalendarTaskList, {
     tasks: [{ ...task, isPrivatePlaceholder: false }],
-    members: [], assignments: [], selectedDate: now, onEdit: noop,
+    members: [], assignments: [], selectedDate: now, onToggle: noop, onEdit: noop,
   });
   assert.match(html, /aria-label="Edit: Secret title"/);
-  assert.match(html, /aria-label="Incomplete: Secret title"/);
-  assert.doesNotMatch(html, /type="checkbox"/);
+  assert.match(html, /aria-label="Done: Secret title"/);
+  assert.match(html, /type="checkbox"/);
+});
+
+test("a calendar task's checkbox shows its saved status and is disabled while saving", () => {
+  const html = render(CalendarTaskList, {
+    tasks: [{ ...task, isPrivatePlaceholder: false, completed: true }],
+    members: [], assignments: [], selectedDate: now,
+    savingIds: [task.id], onToggle: noop, onEdit: noop,
+  });
+  const checkbox = html.match(/<input\b[^>]*type="checkbox"[^>]*>/)?.[0];
+  assert.ok(checkbox);
+  assert.match(checkbox, /checked/);
+  assert.match(checkbox, /disabled/);
 });
 
 test("read-only task cards stay noninteractive even when handlers are supplied", () => {
@@ -66,9 +78,9 @@ test("read-only task cards stay noninteractive even when handlers are supplied",
   assert.doesNotMatch(html, /type="checkbox"|<button|Edit:/);
 });
 
-test("private calendar tasks cannot be edited when the list receives an edit handler", () => {
+test("private calendar tasks cannot be completed or edited when the list receives handlers", () => {
   const html = render(CalendarTaskList, {
-    tasks: [task], members: [], assignments: [], selectedDate: now, onEdit: noop,
+    tasks: [task], members: [], assignments: [], selectedDate: now, onToggle: noop, onEdit: noop,
   });
   assert.match(html, /Private task/);
   assert.doesNotMatch(html, /Secret|type="checkbox"|<button|Edit:/);

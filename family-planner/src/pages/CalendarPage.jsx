@@ -8,6 +8,7 @@ import ItemDialog from "../components/items/ItemDialog.jsx";
 import useUndoableDelete from "../hooks/useUndoableDelete.js";
 import { buildMemberCalendars, isOnDate } from "../services/planning/calendar.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
+import { setItemCompleted } from "../services/items/itemService.js";
 import { saveItemToDatabase } from "../services/items/saveItemToDatabase.js";
 
 export default function CalendarPage({ family, member }) {
@@ -30,6 +31,7 @@ export default function CalendarPage({ family, member }) {
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
   const [saveError, setSaveError] = useState("");
+  const [savingIds, setSavingIds] = useState([]);
   const undoableDelete = useUndoableDelete(setCalendarData, setSaveError);
   const { pendingItem, deletingIds } = undoableDelete;
   const headingRef = useRef(null);
@@ -62,6 +64,29 @@ export default function CalendarPage({ family, member }) {
     };
   }, [family, reload]);
 
+  function setCompleted(id, completed) {
+    setCalendarData((current) => ({
+      ...current,
+      items: current.items.map((item) => item.id === id ? { ...item, completed } : item),
+    }));
+  }
+
+  async function handleToggle(task, completed) {
+    if (task.isPrivatePlaceholder) return;
+    setSaveError("");
+    setSavingIds((ids) => [...ids, task.id]);
+    // Show the tick immediately, and take it back if saving fails.
+    setCompleted(task.id, completed);
+    try {
+      await setItemCompleted(task.id, completed);
+    } catch (error) {
+      setCompleted(task.id, error.item?.completed ?? !completed);
+      setSaveError(error.item ? error.message : `Couldn't save "${task.title}". Try again.`);
+    } finally {
+      setSavingIds((ids) => ids.filter((id) => id !== task.id));
+    }
+  }
+
   function handleEdit(task) {
     if (task.isPrivatePlaceholder) return;
     // A new key resets the form's fields, even when reopening the same task.
@@ -76,7 +101,8 @@ export default function CalendarPage({ family, member }) {
   function showSaved(saved, assignments) {
     setCalendarData((current) => ({
       ...current,
-      items: current.items.map((item) => item.id === saved.id ? saved : item),
+      // Keep the displayed tick: its save may still be in progress when the editor saves.
+      items: current.items.map((item) => item.id === saved.id ? { ...saved, completed: item.completed } : item),
       assignments: assignments
         ? [...current.assignments.filter((assignment) => assignment.item !== saved.id), ...assignments]
         : current.assignments,
@@ -178,6 +204,8 @@ export default function CalendarPage({ family, member }) {
             members={calendarData.members}
             assignments={calendarData.assignments}
             selectedDate={selectedDate}
+            savingIds={savingIds}
+            onToggle={handleToggle}
             onEdit={handleEdit}
           />
         </>
