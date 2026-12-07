@@ -187,7 +187,7 @@ Cut, list what it used, leave the state where it was, leave the `key` at the cal
   - `? :` to choose between two things;
   - `&&` only for "something or nothing";
   - never a bare number on the left of `&&` ✅.
-  - ⚠️ Nested ternaries are hard to read: `App.jsx:107` (`loading ? … : error ? … : <Routes>`) and `FamilyPage.jsx:134–143`. Use early returns, or extract the branches into components.
+  - ⚠️ Nested ternaries are hard to read: `App.jsx:107` (`loading ? … : error ? … : <Routes>`), `FamilyPage.jsx:134–143` and `TaskWhenFields.jsx:42–46` (the hint's three texts). Use early returns, or extract the branches into components.
 - Give buttons that don't submit `type="button"` ✅ ([Forms][forms]).
 
 ---
@@ -474,7 +474,7 @@ Move it into the theme (`MuiButtonBase` / `.Mui-focusVisible`). That removes the
 - the component `RoleLabel` (`People`);
 - `isAvatarIcon` (`avatars.js`);
 - `clockTime`, `dayLabel`, `fullDate`, `byTitle`, `byDue`, `pad`, `sameDay` and `timeInput` in `today.js`;
-- the handlers `openDialog` and `closeDialog` (`TodayView`), and `closePanel` (`FamilyDayCalendar`).
+- the handlers `openDialog` and `closeDialog` (`TodayView`), `closePanel` (`FamilyDayCalendar`), and `roleOf` and `setRole` (`PeoplePicker`).
 
 **11.3 Define constants as close as possible to where they are used** ([More Clean Code][clean]).
 

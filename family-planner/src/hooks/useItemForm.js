@@ -90,17 +90,17 @@ export default function useItemForm({ item, assignments, memberId, onSave }) {
       setError(problem);
       return;
     }
-    const form = readItemForm(itemFormInput({
+    const result = readItemForm(itemFormInput({
       kind, title, date, taskDate, time, starts, ends, allDay, important, roles, keptTimes, visibility,
     }));
-    if (form.error) {
-      setError(form.error);
+    if (result.error) {
+      setError(result.error);
       return;
     }
     setError("");
     setSaving(true);
     try {
-      await onSave(form.values);
+      await onSave(result.values);
       // Stays "saving" while the parent closes the dialog.
     } catch (failure) {
       setError(failure.message || `Couldn't save the ${kind}. Try again.`);

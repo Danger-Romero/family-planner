@@ -71,29 +71,32 @@ test("Today renders the dedicated private task section with no hidden details", 
   assert.doesNotMatch(html, /Secret title|Done: Secret/);
 });
 
-test("private task cards show the busy members' avatars, without assignment people or roles", () => {
+test("private task cards show the busy members' avatars, named as busy, without assignment people or roles", () => {
   const html = render(TaskCard, { task, people, busyMembers: busy, now, onToggle: noop, onEdit: noop });
-  assert.match(html, /aria-label="Anna"/);
-  assert.match(html, /aria-label="Mo"/);
+  assert.match(html, /aria-label="Anna, busy"/);
+  assert.match(html, /aria-label="Mo, busy"/);
   assert.doesNotMatch(html, /Secret|Responsible|Attending|No one responsible|<button/);
 });
 
-test("private event cards show the busy members' avatars, without assignment people or roles", () => {
+test("private event cards show the busy members' avatars, named as busy, without assignment people or roles", () => {
   const html = render(EventCard, { event: { ...task, kind: "event", startsAt: now, endsAt: null }, people, busyMembers: busy, day: now, onEdit: noop });
-  assert.match(html, /aria-label="Anna"/);
+  assert.match(html, /aria-label="Anna, busy"/);
+  assert.match(html, /aria-label="Mo, busy"/);
   assert.doesNotMatch(html, /Secret|Responsible|Attending|No one responsible|<button/);
 });
 
 test("Today and the wall display look up busy members from the placeholder, by name", () => {
   const placeholder = { ...task, id: "busy", kind: "event", title: "Busy", startsAt: now, endsAt: null, memberIds: ["m2", "m1"] };
+  // Mo comes first in the family and in the placeholder, so only sorting by name puts Anna first.
+  const family = [busy[1], busy[0]];
   const today = render(TodayView, {
     familyName: "Family", now, urgent: [], mine: [], unassigned: [], privateTasks: [],
-    eventsToday: [placeholder], eventsTomorrow: [], members: busy, assignments: [], memberId: "m1",
+    eventsToday: [placeholder], eventsTomorrow: [], members: family, assignments: [], memberId: "m1",
     onToggle: noop, onSaveItem: noop,
   });
-  assert.ok(today.indexOf('aria-label="Anna"') > -1);
-  assert.ok(today.indexOf('aria-label="Anna"') < today.indexOf('aria-label="Mo"'));
-  const wall = render(TodaySections, { now, urgent: [], schedule: [placeholder], members: busy, assignments: [], readOnly: true });
-  assert.match(wall, /aria-label="Anna"/);
-  assert.match(wall, /aria-label="Mo"/);
+  assert.ok(today.indexOf('aria-label="Anna, busy"') > -1);
+  assert.ok(today.indexOf('aria-label="Anna, busy"') < today.indexOf('aria-label="Mo, busy"'));
+  const wall = render(TodaySections, { now, urgent: [], schedule: [placeholder], members: family, assignments: [], readOnly: true });
+  assert.ok(wall.indexOf('aria-label="Anna, busy"') > -1);
+  assert.ok(wall.indexOf('aria-label="Anna, busy"') < wall.indexOf('aria-label="Mo, busy"'));
 });
