@@ -113,7 +113,7 @@ function timeInDay(item, now) {
 const byTitle = (first, second) => first.title.localeCompare(second.title);
 
 /** Soonest due first, tasks without a date last; the same due time by title. */
-const byDue = (first, second) =>
+export const byDue = (first, second) =>
   (first.dueAt ?? Infinity) - (second.dueAt ?? Infinity) || byTitle(first, second);
 
 /** The family's events on the day of `day`: all-day events first, then in time order. */

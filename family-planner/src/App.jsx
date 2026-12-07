@@ -7,7 +7,7 @@ import AuthPage from "./pages/AuthPage.jsx";
 import CalendarPage from "./pages/CalendarPage.jsx";
 import FamilyPage from "./pages/FamilyPage.jsx";
 import OverviewPage from "./pages/OverviewPage.jsx";
-import PlanWeekPage from "./pages/PlanWeekPage.jsx";
+import AllTasksPage from "./pages/AllTasksPage.jsx";
 import SetupPage from "./pages/SetupPage.jsx";
 import TodayPage from "./pages/TodayPage.jsx";
 import WallDisplayPage from "./pages/WallDisplayPage.jsx";
@@ -135,8 +135,8 @@ export default function App() {
               element={family ? <CalendarPage key={family.id} family={family} member={member} /> : <Navigate to="/family" replace />}
             />
             <Route
-              path="/plan-week"
-              element={family ? <PlanWeekPage /> : <Navigate to="/family" replace />}
+              path="/all-tasks"
+              element={family ? <AllTasksPage key={family.id} family= {family} member={member}/> : <Navigate to="/family" replace />}
             />
             <Route
               path="/family/display"

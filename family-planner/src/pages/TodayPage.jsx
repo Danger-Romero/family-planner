@@ -3,9 +3,9 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import TodayView from "../components/today/TodayView.jsx";
+import useTaskCompletion from "../hooks/useTaskCompletion.js";
 import useUndoableDelete from "../hooks/useUndoableDelete.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
-import { setItemCompleted } from "../services/items/itemService.js";
 import { saveItemToDatabase } from "../services/items/saveItemToDatabase.js";
 import { planToday } from "../services/planning/today.js";
 
@@ -46,8 +46,8 @@ export default function TodayPage({ family, member }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [reload, setReload] = useState(0);
-  const [savingIds, setSavingIds] = useState([]);
   const [saveError, setSaveError] = useState("");
+  const { savingIds, handleToggle } = useTaskCompletion(setData, setSaveError);
   const undoableDelete = useUndoableDelete(setData, setSaveError);
   const { pendingItem, deletingIds } = undoableDelete;
 
@@ -74,29 +74,6 @@ export default function TodayPage({ family, member }) {
       active = false;
     };
   }, [family, member?.id, reload]);
-
-  function setCompleted(id, completed) {
-    setData((current) => ({
-      ...current,
-      items: current.items.map((item) => (item.id === id ? { ...item, completed } : item)),
-    }));
-  }
-
-  async function handleToggle(task, completed) {
-    if (task.isPrivatePlaceholder) return;
-    setSaveError("");
-    setSavingIds((ids) => [...ids, task.id]);
-    // Shown at once; taken back if saving fails.
-    setCompleted(task.id, completed);
-    try {
-      await setItemCompleted(task.id, completed);
-    } catch (error) {
-      setCompleted(task.id, error.item?.completed ?? !completed);
-      setSaveError(error.item ? error.message : `Couldn't save "${task.title}". Try again.`);
-    } finally {
-      setSavingIds((ids) => ids.filter((id) => id !== task.id));
-    }
-  }
 
   /**
    * Puts an item saved from the dialog on the page, with its `assignments` if they were saved too.
