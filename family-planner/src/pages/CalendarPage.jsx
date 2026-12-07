@@ -6,13 +6,13 @@ import CalendarTaskList from "../components/calendar/CalendarTaskList.jsx";
 import FamilyDayCalendar from "../components/calendar/FamilyDayCalendar.jsx";
 import ItemDeleteSnackbar from "../components/items/ItemDeleteSnackbar.jsx";
 import ItemDialog from "../components/items/ItemDialog.jsx";
+import useTaskCompletion from "../hooks/useTaskCompletion.js";
 import useUndoableDelete from "../hooks/useUndoableDelete.js";
 import {
   buildMemberCalendars,
   isOnDate,
 } from "../services/planning/calendar.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
-import { setItemCompleted } from "../services/items/itemService.js";
 import { saveItemToDatabase } from "../services/items/saveItemToDatabase.js";
 
 export default function CalendarPage({ family, member }) {
@@ -35,7 +35,7 @@ export default function CalendarPage({ family, member }) {
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
   const [saveError, setSaveError] = useState("");
-  const [savingIds, setSavingIds] = useState([]);
+  const { savingIds, handleToggle } = useTaskCompletion(setCalendarData, setSaveError);
   const undoableDelete = useUndoableDelete(setCalendarData, setSaveError);
   const { pendingItem, deletingIds } = undoableDelete;
   const headingRef = useRef(null);
@@ -67,35 +67,6 @@ export default function CalendarPage({ family, member }) {
       active = false;
     };
   }, [family, reload]);
-
-  function setCompleted(id, completed) {
-    setCalendarData((current) => ({
-      ...current,
-      items: current.items.map((item) =>
-        item.id === id ? { ...item, completed } : item,
-      ),
-    }));
-  }
-
-  async function handleToggle(task, completed) {
-    if (task.isPrivatePlaceholder) return;
-    setSaveError("");
-    setSavingIds((ids) => [...ids, task.id]);
-    // Show the tick immediately, and take it back if saving fails.
-    setCompleted(task.id, completed);
-    try {
-      await setItemCompleted(task.id, completed);
-    } catch (error) {
-      setCompleted(task.id, error.item?.completed ?? !completed);
-      setSaveError(
-        error.item
-          ? error.message
-          : `Couldn't save "${task.title}". Try again.`,
-      );
-    } finally {
-      setSavingIds((ids) => ids.filter((id) => id !== task.id));
-    }
-  }
 
   function handleEdit(item) {
     if (item.isPrivatePlaceholder) return;

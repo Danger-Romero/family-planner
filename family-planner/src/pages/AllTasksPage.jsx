@@ -4,9 +4,9 @@ import Typography from "@mui/material/Typography";
 import ItemDeleteSnackbar from "../components/items/ItemDeleteSnackbar.jsx";
 import ItemDialog from "../components/items/ItemDialog.jsx";
 import { Section } from "../components/today/TodaySections.jsx";
+import useTaskCompletion from "../hooks/useTaskCompletion.js";
 import useUndoableDelete from "../hooks/useUndoableDelete.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
-import { setItemCompleted } from "../services/items/itemService.js";
 import { saveItemToDatabase } from "../services/items/saveItemToDatabase.js";
 import { byDue } from "../services/planning/today.js";
 
@@ -20,7 +20,7 @@ export default function AllTasksPage({ family, member }) {
   const [error, setError] = useState("");
   const [now] = useState(() => new Date());
   const [saveError, setSaveError] = useState("");
-  const [savingIds, setSavingIds] = useState([]);
+  const { savingIds, handleToggle } = useTaskCompletion(setTaskData, setSaveError);
   const [dialog, setDialog] = useState({ key: 0, open: false, item: null });
   const headingRef = useRef(null);
   const undoableDelete = useUndoableDelete(setTaskData, setSaveError);
@@ -52,35 +52,6 @@ export default function AllTasksPage({ family, member }) {
       active = false;
     };
   }, [family]);
-
-  function setCompleted(id, completed) {
-    setTaskData((current) => ({
-      ...current,
-      items: current.items.map((item) =>
-        item.id === id ? { ...item, completed } : item,
-      ),
-    }));
-  }
-
-  async function handleToggle(task, completed) {
-    if (task.isPrivatePlaceholder) return;
-    setSaveError("");
-    setSavingIds((ids) => [...ids, task.id]);
-    // Show the tick immediately, and take it back if saving fails.
-    setCompleted(task.id, completed);
-    try {
-      await setItemCompleted(task.id, completed);
-    } catch (error) {
-      setCompleted(task.id, error.item?.completed ?? !completed);
-      setSaveError(
-        error.item
-          ? error.message
-          : `Couldn't save "${task.title}". Try again.`,
-      );
-    } finally {
-      setSavingIds((ids) => ids.filter((id) => id !== task.id));
-    }
-  }
 
   function handleEdit(item) {
     if (item.isPrivatePlaceholder) return;
