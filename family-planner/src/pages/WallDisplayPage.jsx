@@ -4,7 +4,7 @@ import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import { Link } from "react-router-dom";
 import FamilyDayCalendar from "../components/calendar/FamilyDayCalendar.jsx";
-import TodaySections from "../components/today/TodaySections.jsx";
+import WallDisplaySections from "../components/wallDisplay/WallDisplaySections.jsx";
 import { buildMemberCalendars } from "../services/planning/calendar.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
 import { clockTime, fullDate } from "../services/planning/today.js";
@@ -114,7 +114,7 @@ export default function WallDisplayPage({ family }) {
           {loading ? (
             <Typography role="status" variant="bodyMedium">Loading the wall display…</Typography>
           ) : data && (
-            <TodaySections
+            <WallDisplaySections
               {...plan}
               now={now}
               members={data.members}

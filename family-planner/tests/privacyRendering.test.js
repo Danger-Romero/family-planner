@@ -7,7 +7,7 @@ import { createServer } from "vite";
 
 // Vite compiles the actual JSX; rendering runs locally without a browser or network listener.
 let vite;
-let TaskCard, EventCard, CalendarEventTile, CalendarTaskList, TodayView, TodaySections;
+let TaskCard, EventCard, CalendarEventTile, CalendarTaskList, TodayView, WallDisplaySections;
 const theme = createTheme();
 const now = new Date("2026-12-03T14:00:00.000Z");
 const noop = () => {};
@@ -20,11 +20,11 @@ before(async () => {
     logLevel: "silent", appType: "custom", server: { middlewareMode: true, ws: false },
     optimizeDeps: { noDiscovery: true },
   });
-  [TaskCard, EventCard, CalendarEventTile, CalendarTaskList, TodayView, TodaySections] = await Promise.all([
+  [TaskCard, EventCard, CalendarEventTile, CalendarTaskList, TodayView, WallDisplaySections] = await Promise.all([
     "/src/components/items/TaskCard.jsx", "/src/components/items/EventCard.jsx",
     "/src/components/calendar/CalendarEventTile.jsx", "/src/components/calendar/CalendarTaskList.jsx",
     "/src/components/today/TodayView.jsx",
-    "/src/components/today/TodaySections.jsx",
+    "/src/components/wallDisplay/WallDisplaySections.jsx",
   ].map(async (path) => (await vite.ssrLoadModule(path)).default));
 });
 after(async () => { await vite?.close(); });
@@ -137,7 +137,7 @@ test("Today and the wall display look up busy members from the placeholder, by n
   });
   assert.ok(today.indexOf('aria-label="Anna, busy"') > -1);
   assert.ok(today.indexOf('aria-label="Anna, busy"') < today.indexOf('aria-label="Mo, busy"'));
-  const wall = render(TodaySections, { now, urgent: [], schedule: [placeholder], members: family, assignments: [], readOnly: true });
+  const wall = render(WallDisplaySections, { now, urgent: [], schedule: [placeholder], members: family, assignments: [], readOnly: true });
   assert.ok(wall.indexOf('aria-label="Anna, busy"') > -1);
   assert.ok(wall.indexOf('aria-label="Anna, busy"') < wall.indexOf('aria-label="Mo, busy"'));
 });
