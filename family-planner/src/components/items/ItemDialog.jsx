@@ -6,7 +6,7 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { useEffect, useId, useRef, useState } from "react";
 import useItemForm from "../../hooks/useItemForm.js";
 import PeoplePicker from "../assignments/PeoplePicker.jsx";
-import DialogTopBar from "../DialogTopBar.jsx";
+import DialogTopBar from "../shared/DialogTopBar.jsx";
 import ItemForm from "./ItemForm.jsx";
 
 /**

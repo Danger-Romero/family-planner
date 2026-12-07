@@ -7,7 +7,7 @@ import Typography from "@mui/material/Typography";
 import { useId } from "react";
 import { scheme } from "../../theme/m3";
 import MemberAvatar from "../family/MemberAvatar.jsx";
-import DialogSectionHeading from "../DialogSectionHeading.jsx";
+import DialogSectionHeading from "../shared/DialogSectionHeading.jsx";
 import { ROLE_AVATAR_VARIANT, withRole } from "../../utilities/itemForm.js";
 import RoleSummary from "./RoleSummary.jsx";
 

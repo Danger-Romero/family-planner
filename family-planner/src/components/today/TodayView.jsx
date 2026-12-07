@@ -8,7 +8,7 @@ import { fullDate, startOfNextDay } from "../../services/planning/today.js";
 import { barHeight } from "../layout/NavigationBar.jsx";
 import ItemDialog from "../items/ItemDialog.jsx";
 import ItemDeleteSnackbar from "../items/ItemDeleteSnackbar.jsx";
-import { Section } from "./TodaySections.jsx";
+import { Section } from "../items/Section.jsx";
 
 /**
  * The Today page as it looks: the header, the Urgent, My tasks, Not assigned, Events today and
