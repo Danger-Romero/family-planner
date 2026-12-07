@@ -23,7 +23,7 @@ import { motion, scheme, stateLayer, transition, typescale } from '../../theme/m
 const destinations = [
   { value: 'today', label: 'Today', to: '/', icon: TodayOutlined, selectedIcon: Today },
   { value: 'calendar', label: 'Calendar', to: '/calendar', icon: CalendarMonthOutlined, selectedIcon: CalendarMonth },
-  { value: 'plan-week', label: 'Plan Week', to: '/plan-week', icon: ViewWeekOutlined, selectedIcon: ViewWeek },
+  { value: 'all-tasks', label: 'All tasks', to: '/all-tasks', icon: ViewWeekOutlined, selectedIcon: ViewWeek },
   { value: 'family', label: 'Family', to: '/family', icon: FamilyRestroomOutlined, selectedIcon: FamilyRestroom },
 ];
 
