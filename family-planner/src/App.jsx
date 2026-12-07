@@ -136,7 +136,7 @@ export default function App() {
             />
             <Route
               path="/all-tasks"
-              element={family ? <AllTasksPage /> : <Navigate to="/family" replace />}
+              element={family ? <AllTasksPage key={family.id} family= {family}/> : <Navigate to="/family" replace />}
             />
             <Route
               path="/family/display"
