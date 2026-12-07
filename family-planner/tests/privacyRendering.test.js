@@ -7,7 +7,7 @@ import { createServer } from "vite";
 
 // Vite compiles the actual JSX; rendering runs locally without a browser or network listener.
 let vite;
-let TaskCard, EventCard, CalendarEventTile, TodayView, TodaySections;
+let TaskCard, EventCard, CalendarEventTile, CalendarTaskList, TodayView, TodaySections;
 const theme = createTheme();
 const now = new Date("2026-12-03T14:00:00.000Z");
 const noop = () => {};
@@ -20,9 +20,10 @@ before(async () => {
     logLevel: "silent", appType: "custom", server: { middlewareMode: true, ws: false },
     optimizeDeps: { noDiscovery: true },
   });
-  [TaskCard, EventCard, CalendarEventTile, TodayView, TodaySections] = await Promise.all([
+  [TaskCard, EventCard, CalendarEventTile, CalendarTaskList, TodayView, TodaySections] = await Promise.all([
     "/src/components/items/TaskCard.jsx", "/src/components/items/EventCard.jsx",
-    "/src/components/calendar/CalendarEventTile.jsx", "/src/components/today/TodayView.jsx",
+    "/src/components/calendar/CalendarEventTile.jsx", "/src/components/calendar/CalendarTaskList.jsx",
+    "/src/components/today/TodayView.jsx",
     "/src/components/today/TodaySections.jsx",
   ].map(async (path) => (await vite.ssrLoadModule(path)).default));
 });
@@ -43,6 +44,46 @@ test("ordinary task cards retain their title and completion/edit controls", () =
   assert.match(html, /Secret title/);
   assert.match(html, /type="checkbox"/);
   assert.match(html, /Edit:/);
+});
+
+test("calendar tasks have completion checkboxes and edit controls", () => {
+  const html = render(CalendarTaskList, {
+    tasks: [{ ...task, isPrivatePlaceholder: false }],
+    members: [], assignments: [], selectedDate: now, onToggle: noop, onEdit: noop,
+  });
+  assert.match(html, /aria-label="Edit: Secret title"/);
+  assert.match(html, /aria-label="Done: Secret title"/);
+  assert.match(html, /type="checkbox"/);
+});
+
+test("a calendar task's checkbox shows its saved status and is disabled while saving", () => {
+  const html = render(CalendarTaskList, {
+    tasks: [{ ...task, isPrivatePlaceholder: false, completed: true }],
+    members: [], assignments: [], selectedDate: now,
+    savingIds: [task.id], onToggle: noop, onEdit: noop,
+  });
+  const checkbox = html.match(/<input\b[^>]*type="checkbox"[^>]*>/)?.[0];
+  assert.ok(checkbox);
+  assert.match(checkbox, /checked/);
+  assert.match(checkbox, /disabled/);
+});
+
+test("read-only task cards stay noninteractive even when handlers are supplied", () => {
+  const html = render(TaskCard, {
+    task: { ...task, isPrivatePlaceholder: false, completed: true },
+    people: { responsible: [], attending: [] }, now,
+    readOnly: true, onToggle: noop, onEdit: noop,
+  });
+  assert.match(html, /aria-label="Completed: Secret title"/);
+  assert.doesNotMatch(html, /type="checkbox"|<button|Edit:/);
+});
+
+test("private calendar tasks cannot be completed or edited when the list receives handlers", () => {
+  const html = render(CalendarTaskList, {
+    tasks: [task], members: [], assignments: [], selectedDate: now, onToggle: noop, onEdit: noop,
+  });
+  assert.match(html, /Private task/);
+  assert.doesNotMatch(html, /Secret|type="checkbox"|<button|Edit:/);
 });
 
 test("private event cards show Busy without secret text, people or edit controls", () => {

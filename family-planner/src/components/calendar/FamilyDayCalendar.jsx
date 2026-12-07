@@ -14,6 +14,7 @@ export default function FamilyDayCalendar({
   calendars,
   selectedDate,
   height = 500,
+  onEditEvent,
 }) {
   const scroller = useRef(null);
   const timelineStart = useRef(null);
@@ -22,6 +23,7 @@ export default function FamilyDayCalendar({
     open: false,
     memberId: null,
     eventId: null,
+    editEventId: null,
   });
 
   const gridColumns = `${TIME_COLUMN_WIDTH}px repeat(${Math.max(calendars.length, 1)}, minmax(0, 1fr))`;
@@ -52,14 +54,23 @@ export default function FamilyDayCalendar({
     ({ member }) => member.id === panel.memberId,
   );
   function openMemberEvents(memberId) {
-    setPanel({ open: true, memberId, eventId: null });
+    setPanel({ open: true, memberId, eventId: null, editEventId: null });
   }
 
   function openEventDetails(memberId, eventId) {
-    setPanel({ open: true, memberId, eventId });
+    setPanel({ open: true, memberId, eventId, editEventId: null });
   }
 
   const closePanel = () => setPanel((current) => ({ ...current, open: false }));
+
+  function handleEditEvent(eventId) {
+    setPanel((current) => ({ ...current, open: false, editEventId: eventId }));
+  }
+
+  function handlePanelExited() {
+    // Finish closing and restore focus before opening the editor.
+    if (panel.editEventId) onEditEvent(panel.editEventId);
+  }
 
   const { hours, dayDurationMinutes, morningMinutes } = buildDayTimeline(selectedDate);
   const timelineHeight = dayDurationMinutes * PIXELS_PER_MINUTE;
@@ -218,7 +229,9 @@ export default function FamilyDayCalendar({
         calendar={activeCalendar}
         selectedEventId={panel.eventId}
         onSelectEvent={(eventId) => openEventDetails(panel.memberId, eventId)}
+        onEditEvent={onEditEvent ? handleEditEvent : undefined}
         onClose={closePanel}
+        onExited={handlePanelExited}
       />
     </>
   );
