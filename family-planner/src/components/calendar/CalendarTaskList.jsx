@@ -1,4 +1,5 @@
 import TaskCard from "../items/TaskCard.jsx";
+import Typography from "@mui/material/Typography";
 import { peopleOf } from "../../services/planning/today.js";
 
 /** Displays the supplied tasks with their assignments, or an empty message. */
@@ -13,7 +14,9 @@ export default function CalendarTaskList({
 }) {
   return (
     <section>
-      <h3>Tasks</h3>
+      <Typography component="h3" variant="titleMedium" sx={{ mt: 2, mb: 1 }}>
+        Tasks
+      </Typography>
 
       {tasks.length === 0 ? (
         <p>No tasks for this date.</p>
