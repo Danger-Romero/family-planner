@@ -12,7 +12,7 @@ import { minTouchTarget } from "../../theme/m3.js";
 
 /** Shows a member's event list, or the details of the selected event. */
 export default function CalendarEventsPanel({
-  open, calendar, selectedEventId, onSelectEvent, onClose,
+  open, calendar, selectedEventId, onSelectEvent, onEditEvent, onClose, onExited,
 }) {
   const closeButton = useRef(null);
   const titleId = useId();
@@ -25,7 +25,7 @@ export default function CalendarEventsPanel({
   );
 
   function selectEvent(eventId) {
-    // null returns to the list. Close stays mounted when the event buttons change.
+    // Close stays mounted when the list is replaced by event details.
     onSelectEvent(eventId);
     closeButton.current?.focus();
   }
@@ -38,6 +38,7 @@ export default function CalendarEventsPanel({
       maxWidth="sm"
       aria-labelledby={titleId}
       aria-describedby={activeEvent ? descriptionId : undefined}
+      slotProps={{ transition: { onExited } }}
     >
       <DialogTitle
         id={titleId}
@@ -106,11 +107,15 @@ export default function CalendarEventsPanel({
         )}
       </DialogContent>
       <DialogActions>
-        {activeEvent && (
+        {activeEvent && (onEditEvent ? (
+          <Button key="edit" onClick={() => onEditEvent(activeEvent.id)}>
+            Go to event
+          </Button>
+        ) : (
           <Button key="back" onClick={() => selectEvent(null)}>
             Back to events
           </Button>
-        )}
+        ))}
         <Button key="close" ref={closeButton} autoFocus onClick={onClose}>
           Close
         </Button>

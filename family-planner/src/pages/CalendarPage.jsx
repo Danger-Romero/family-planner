@@ -87,10 +87,16 @@ export default function CalendarPage({ family, member }) {
     }
   }
 
-  function handleEdit(task) {
-    if (task.isPrivatePlaceholder) return;
-    // A new key resets the form's fields, even when reopening the same task.
-    setDialog((current) => ({ key: current.key + 1, open: true, item: task }));
+  function handleEdit(item) {
+    if (item.isPrivatePlaceholder) return;
+    // A new key resets the form's fields, even when reopening the same item.
+    setDialog((current) => ({ key: current.key + 1, open: true, item }));
+  }
+
+  function handleEditEvent(eventId) {
+    // Calendar tiles only contain display fields; the editor needs the original item.
+    const event = calendarData.items.find((item) => item.id === eventId && item.kind === "event");
+    if (event) handleEdit(event);
   }
 
   function handleClose() {
@@ -130,15 +136,17 @@ export default function CalendarPage({ family, member }) {
     undoableDelete.start(dialog.item);
   }
 
-  const visibleTasks = calendarData.items
+  const visibleItems = calendarData.items.filter(
+    (item) => item.id !== pendingItem?.id && !deletingIds.includes(item.id),
+  );
+  const visibleTasks = visibleItems
     .filter((item) => item.kind === "task" && isOnDate(item, selectedDate))
-    .filter((item) => item.id !== pendingItem?.id && !deletingIds.includes(item.id))
     .sort((first, second) => first.dueAt - second.dueAt);
 
-  const memberCalendars = buildMemberCalendars(calendarData, selectedDate);
+  const memberCalendars = buildMemberCalendars({ ...calendarData, items: visibleItems }, selectedDate);
 
   function handleDialogExited() {
-    // The card can disappear after deleting a task or moving its due date to another day.
+    // An event's Go to event button is gone; a task card can disappear after deleting or moving it.
     if (!visibleTasks.some((task) => task.id === dialog.item?.id)) {
       headingRef.current?.focus({ preventScroll: true });
     }
@@ -195,6 +203,7 @@ export default function CalendarPage({ family, member }) {
                 key={selectedDate.getTime()}
                 calendars={memberCalendars}
                 selectedDate={selectedDate}
+                onEditEvent={handleEditEvent}
               />
             )}
           </section>
