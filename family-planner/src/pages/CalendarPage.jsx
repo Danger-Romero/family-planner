@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
 import CalendarDateSelector from "../components/calendar/CalendarDateSelector.jsx";
 import CalendarTaskList from "../components/calendar/CalendarTaskList.jsx";
 import FamilyDayCalendar from "../components/calendar/FamilyDayCalendar.jsx";
 import ItemDeleteSnackbar from "../components/items/ItemDeleteSnackbar.jsx";
 import ItemDialog from "../components/items/ItemDialog.jsx";
 import useUndoableDelete from "../hooks/useUndoableDelete.js";
-import { buildMemberCalendars, isOnDate } from "../services/planning/calendar.js";
+import {
+  buildMemberCalendars,
+  isOnDate,
+} from "../services/planning/calendar.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
 import { setItemCompleted } from "../services/items/itemService.js";
 import { saveItemToDatabase } from "../services/items/saveItemToDatabase.js";
@@ -67,7 +71,9 @@ export default function CalendarPage({ family, member }) {
   function setCompleted(id, completed) {
     setCalendarData((current) => ({
       ...current,
-      items: current.items.map((item) => item.id === id ? { ...item, completed } : item),
+      items: current.items.map((item) =>
+        item.id === id ? { ...item, completed } : item,
+      ),
     }));
   }
 
@@ -81,7 +87,11 @@ export default function CalendarPage({ family, member }) {
       await setItemCompleted(task.id, completed);
     } catch (error) {
       setCompleted(task.id, error.item?.completed ?? !completed);
-      setSaveError(error.item ? error.message : `Couldn't save "${task.title}". Try again.`);
+      setSaveError(
+        error.item
+          ? error.message
+          : `Couldn't save "${task.title}". Try again.`,
+      );
     } finally {
       setSavingIds((ids) => ids.filter((id) => id !== task.id));
     }
@@ -95,7 +105,9 @@ export default function CalendarPage({ family, member }) {
 
   function handleEditEvent(eventId) {
     // Calendar tiles only contain display fields; the editor needs the original item.
-    const event = calendarData.items.find((item) => item.id === eventId && item.kind === "event");
+    const event = calendarData.items.find(
+      (item) => item.id === eventId && item.kind === "event",
+    );
     if (event) handleEdit(event);
   }
 
@@ -108,16 +120,28 @@ export default function CalendarPage({ family, member }) {
     setCalendarData((current) => ({
       ...current,
       // Keep the displayed tick: its save may still be in progress when the editor saves.
-      items: current.items.map((item) => item.id === saved.id ? { ...saved, completed: item.completed } : item),
+      items: current.items.map((item) =>
+        item.id === saved.id ? { ...saved, completed: item.completed } : item,
+      ),
       assignments: assignments
-        ? [...current.assignments.filter((assignment) => assignment.item !== saved.id), ...assignments]
+        ? [
+            ...current.assignments.filter(
+              (assignment) => assignment.item !== saved.id,
+            ),
+            ...assignments,
+          ]
         : current.assignments,
     }));
   }
 
   async function handleSave(values) {
     try {
-      const saved = await saveItemToDatabase({ family, member, item: dialog.item, values });
+      const saved = await saveItemToDatabase({
+        family,
+        member,
+        item: dialog.item,
+        values,
+      });
       showSaved(saved.item, saved.assignments);
       handleClose();
     } catch (failure) {
@@ -143,7 +167,10 @@ export default function CalendarPage({ family, member }) {
     .filter((item) => item.kind === "task" && isOnDate(item, selectedDate))
     .sort((first, second) => first.dueAt - second.dueAt);
 
-  const memberCalendars = buildMemberCalendars({ ...calendarData, items: visibleItems }, selectedDate);
+  const memberCalendars = buildMemberCalendars(
+    { ...calendarData, items: visibleItems },
+    selectedDate,
+  );
 
   function handleDialogExited() {
     // An event's Go to event button is gone; a task card can disappear after deleting or moving it.
@@ -154,7 +181,15 @@ export default function CalendarPage({ family, member }) {
 
   return (
     <>
-      <h1 ref={headingRef} tabIndex={-1}>Calendar</h1>
+      <Typography
+        component="h1"
+        variant="headlineMedium"
+        ref={headingRef}
+        tabIndex={-1}
+        sx={{ mt: 2, mb: 1 }}
+      >
+        Calendar
+      </Typography>
 
       <ItemDeleteSnackbar
         pendingDelete={pendingItem}
@@ -172,11 +207,11 @@ export default function CalendarPage({ family, member }) {
         onSelect={setSelectedDate}
       />
 
-      <h2>
+      <Typography component="h2" variant="titleLarge" sx={{ mt: 3, mb: 1 }}>
         {selectedDate.toLocaleDateString(undefined, {
           dateStyle: "full",
         })}
-      </h2>
+      </Typography>
 
       {loading ? (
         <p role="status">Loading the calendar...</p>
@@ -194,7 +229,13 @@ export default function CalendarPage({ family, member }) {
       ) : (
         <>
           <section>
-            <h3>Events</h3>
+            <Typography
+              component="h3"
+              variant="titleMedium"
+              sx={{ mt: 2, mb: 1 }}
+            >
+              Events
+            </Typography>
 
             {memberCalendars.length === 0 ? (
               <p>No family members to show.</p>
@@ -225,9 +266,13 @@ export default function CalendarPage({ family, member }) {
         open={dialog.open}
         item={dialog.item}
         members={calendarData.members}
-        assignments={dialog.item
-          ? calendarData.assignments.filter((assignment) => assignment.item === dialog.item.id)
-          : []}
+        assignments={
+          dialog.item
+            ? calendarData.assignments.filter(
+                (assignment) => assignment.item === dialog.item.id,
+              )
+            : []
+        }
         memberId={member?.id}
         onSave={handleSave}
         onClose={handleClose}
