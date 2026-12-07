@@ -1,18 +1,14 @@
 import AddIcon from "@mui/icons-material/Add";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import Fab from "@mui/material/Fab";
-import Snackbar from "@mui/material/Snackbar";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useRef, useState } from "react";
 import { fullDate, startOfNextDay } from "../../services/planning/today.js";
 import { barHeight } from "../layout/NavigationBar.jsx";
 import ItemDialog from "../items/ItemDialog.jsx";
+import ItemDeleteSnackbar from "../items/ItemDeleteSnackbar.jsx";
 import { Section } from "./TodaySections.jsx";
-
-// Above the "+" (56px high, 16px above the navigation bar), with 16px between them.
-const snackbarBottom = `calc(${barHeight}px + env(safe-area-inset-bottom) + 88px)`;
 
 /**
  * The Today page as it looks: the header, the Urgent, My tasks, Not assigned, Events today and
@@ -44,10 +40,6 @@ export default function TodayView({
   const closeDialog = () => setDialog((current) => ({ ...current, open: false }));
   const headingRef = useRef(null);
 
-  // The snackbar keeps the last deleted item's title while it shrinks away.
-  const [lastDeleted, setLastDeleted] = useState(pendingDelete);
-  if (pendingDelete && pendingDelete !== lastDeleted) setLastDeleted(pendingDelete);
-
   async function saveItem(values) {
     try {
       await onSaveItem(dialog.item, values);
@@ -63,20 +55,6 @@ export default function TodayView({
     if (!dialog.open) return;
     setDialog((current) => ({ ...current, open: false, deleted: true }));
     onDeleteItem(dialog.item);
-  }
-
-  function undoDelete() {
-    onUndoDelete();
-    // The Undo button goes away with the snackbar, so the focus goes to the heading, as after
-    // Delete. Not while a dialog is open: the focus stays in the dialog.
-    if (!dialog.open) headingRef.current?.focus({ preventScroll: true });
-  }
-
-  // The snackbar also goes away when its time is up and with Escape. If the focus is on Undo then,
-  // it would be lost with the button, so it goes to the heading too. Not if it's elsewhere (in a
-  // dialog, say).
-  function keepFocusOnPage(snackbar) {
-    if (snackbar.contains(document.activeElement)) headingRef.current?.focus({ preventScroll: true });
   }
 
   // What every card gets (see Section). Tomorrow's events also get the day they're listed under.
@@ -101,22 +79,14 @@ export default function TodayView({
       </Box>
 
       {/* Right after the heading: after Delete the focus is on the heading, so Tab reaches Undo next. */}
-      <Snackbar
-        open={Boolean(pendingDelete)}
-        message={lastDeleted && `Deleted "${lastDeleted.title}"`}
-        action={
-          <Button color="inherit" onClick={undoDelete}>
-            Undo
-          </Button>
-        }
-        // Escape deletes it now. A tap elsewhere doesn't: the snackbar stays for its whole time.
-        onClose={(_, reason) => {
-          if (reason === "escapeKeyDown") onDeleteNow();
-        }}
-        // As it starts to go away, while Undo is still there.
-        slotProps={{ transition: { onExit: keepFocusOnPage } }}
-        // On every screen size: from 600px, MUI would put it 24px from the bottom.
-        sx={{ bottom: { xs: snackbarBottom, sm: snackbarBottom } }}
+      <ItemDeleteSnackbar
+        pendingDelete={pendingDelete}
+        onUndo={onUndoDelete}
+        onDeleteNow={onDeleteNow}
+        headingRef={headingRef}
+        dialogOpen={dialog.open}
+        // Above the "+" (56px high, 16px above the navigation bar), with 16px between them.
+        bottom={88}
       />
 
       {error && (

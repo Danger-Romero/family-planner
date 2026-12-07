@@ -3,29 +3,11 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import TodayView from "../components/today/TodayView.jsx";
-import { saveAssignments } from "../services/assignments/assignmentService.js";
+import useUndoableDelete from "../hooks/useUndoableDelete.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
-import { addItem, deleteItem, setItemCompleted, updateItem } from "../services/items/itemService.js";
-import { createPendingDelete } from "../services/items/pendingDelete.js";
+import { setItemCompleted } from "../services/items/itemService.js";
+import { saveItemToDatabase } from "../services/items/saveItemToDatabase.js";
 import { planToday } from "../services/planning/today.js";
-
-/**
- * Saves a task or event from the item dialog: a new one (`item` null) or the changes to `item`,
- * then who is responsible and attending. Returns { item, assignments }: the saved item and its
- * assignments. If the people can't be saved, the error carries the saved `item`, so trying again
- * changes that item instead of adding it twice.
- */
-async function saveItemToDatabase({ family, member, item, values }) {
-  const { assignments, ...fields } = values;
-  const saved = item ? await updateItem(item.id, fields) : await addItem(family, member, fields);
-  try {
-    return { item: saved, assignments: await saveAssignments(family, saved.id, assignments) };
-  } catch (cause) {
-    const error = new Error(`"${saved.title}" was saved, but its people or shared availability could not be fully updated. Try again.`, { cause });
-    error.item = saved;
-    throw error;
-  }
-}
 
 /** The ids in each section (see planToday) for `memberId`, and the time they were worked out for. */
 function layOut(items, assignments, members, memberId, now) {
@@ -50,7 +32,7 @@ function layOut(items, assignments, members, memberId, now) {
  * TodayView draws it.
  *
  * Deleting from the dialog hides the item at once, and only deletes it from the database when its
- * Undo time is up (see createPendingDelete), or straight away when another item is deleted or the
+ * Undo time is up (see useUndoableDelete), or straight away when another item is deleted or the
  * page is left. If that fails, the item shows up again where it was.
  *
  * Which section an item is in is worked out when the page loads, and again after an item is saved
@@ -66,39 +48,8 @@ export default function TodayPage({ family, member }) {
   const [reload, setReload] = useState(0);
   const [savingIds, setSavingIds] = useState([]);
   const [saveError, setSaveError] = useState("");
-  // The item waiting for its Undo time to run out, and the items being deleted from the database.
-  const [pendingItem, setPendingItem] = useState(null);
-  const [deletingIds, setDeletingIds] = useState([]);
-
-  /**
-   * Deletes `item` from the database and then from the page. If that fails, the item is shown again
-   * with an error. It never throws: the Undo timer doesn't wait for it. The controller below keeps
-   * the first render's copy, so it only uses setters.
-   */
-  async function commitDelete(item) {
-    setDeletingIds((ids) => [...ids, item.id]);
-    try {
-      await deleteItem(item.id);
-      setData((current) => ({
-        ...current,
-        items: current.items.filter((other) => other.id !== item.id),
-        assignments: current.assignments.filter((assignment) => assignment.item !== item.id),
-      }));
-    } catch {
-      setSaveError(`Couldn't delete "${item.title}". Try again.`);
-    } finally {
-      setDeletingIds((ids) => ids.filter((id) => id !== item.id));
-    }
-  }
-
-  // Made once, so the pending item and its timer last as long as the page.
-  const [undoableDelete] = useState(() => createPendingDelete({ commit: commitDelete, onChange: setPendingItem }));
-  // Leaving the page finishes a pending delete.
-  useEffect(() => {
-    return () => {
-      undoableDelete.flush();
-    };
-  }, [undoableDelete]);
+  const undoableDelete = useUndoableDelete(setData, setSaveError);
+  const { pendingItem, deletingIds } = undoableDelete;
 
   useEffect(() => {
     let active = true;
@@ -169,11 +120,6 @@ export default function TodayPage({ family, member }) {
     });
   }
 
-  function handleDelete(item) {
-    setSaveError("");
-    undoableDelete.start(item);
-  }
-
   async function handleSaveItem(item, values) {
     try {
       const saved = await saveItemToDatabase({ family, member, item, values });
@@ -222,7 +168,7 @@ export default function TodayPage({ family, member }) {
       onToggle={handleToggle}
       onSaveItem={handleSaveItem}
       pendingDelete={pendingItem}
-      onDeleteItem={handleDelete}
+      onDeleteItem={undoableDelete.start}
       onUndoDelete={undoableDelete.undo}
       onDeleteNow={undoableDelete.flush}
     />

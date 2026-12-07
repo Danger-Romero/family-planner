@@ -22,7 +22,8 @@ import People from "../assignments/People.jsx";
  * CardActionArea lies under the content and fills the card, and the content lets clicks through
  * to it, except on the checkbox. The action area is a child of the Card, so the card gets the
  * theme's tappable-card states (src/theme/components/card.js). In readOnly mode, a static icon
- * shows completion and the card has no controls.
+ * shows completion and the card has no controls. Without `onToggle`, completion stays a static
+ * icon while `onEdit` can still make the card editable.
  *
  * A private task (`task.isPrivatePlaceholder`) shows `busyMembers` as plain avatars instead of its people.
  */
@@ -47,7 +48,7 @@ export default function TaskCard({ task, people, busyMembers = [], now, urgent =
           position: "relative", zIndex: 1, pointerEvents: editable ? "none" : undefined,
         }}
       >
-        {readOnly || blocked ? (
+        {readOnly || blocked || !onToggle ? (
           <Box
             role="img"
             aria-label={blocked ? "Private task" : `${task.completed ? "Completed" : "Incomplete"}: ${title}`}

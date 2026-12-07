@@ -1,12 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Button from "@mui/material/Button";
 import CalendarDateSelector from "../components/calendar/CalendarDateSelector.jsx";
 import CalendarTaskList from "../components/calendar/CalendarTaskList.jsx";
 import FamilyDayCalendar from "../components/calendar/FamilyDayCalendar.jsx";
+import ItemDeleteSnackbar from "../components/items/ItemDeleteSnackbar.jsx";
+import ItemDialog from "../components/items/ItemDialog.jsx";
+import useUndoableDelete from "../hooks/useUndoableDelete.js";
 import { buildMemberCalendars, isOnDate } from "../services/planning/calendar.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
+import { saveItemToDatabase } from "../services/items/saveItemToDatabase.js";
 
-export default function CalendarPage({ family }) {
+export default function CalendarPage({ family, member }) {
   const [days] = useState(() =>
     Array.from({ length: 4 }, (_, index) => {
       const date = new Date();
@@ -25,6 +29,11 @@ export default function CalendarPage({ family }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
+  const [saveError, setSaveError] = useState("");
+  const undoableDelete = useUndoableDelete(setCalendarData, setSaveError);
+  const { pendingItem, deletingIds } = undoableDelete;
+  const headingRef = useRef(null);
+  const [dialog, setDialog] = useState({ key: 0, open: false, item: null });
 
   useEffect(() => {
     let active = true;
@@ -53,15 +62,75 @@ export default function CalendarPage({ family }) {
     };
   }, [family, reload]);
 
+  function handleEdit(task) {
+    if (task.isPrivatePlaceholder) return;
+    // A new key resets the form's fields, even when reopening the same task.
+    setDialog((current) => ({ key: current.key + 1, open: true, item: task }));
+  }
+
+  function handleClose() {
+    // Keep the item while the dialog fades out.
+    setDialog((current) => ({ ...current, open: false }));
+  }
+
+  function showSaved(saved, assignments) {
+    setCalendarData((current) => ({
+      ...current,
+      items: current.items.map((item) => item.id === saved.id ? saved : item),
+      assignments: assignments
+        ? [...current.assignments.filter((assignment) => assignment.item !== saved.id), ...assignments]
+        : current.assignments,
+    }));
+  }
+
+  async function handleSave(values) {
+    try {
+      const saved = await saveItemToDatabase({ family, member, item: dialog.item, values });
+      showSaved(saved.item, saved.assignments);
+      handleClose();
+    } catch (failure) {
+      if (failure.item) {
+        showSaved(failure.item);
+        setDialog((current) => ({ ...current, item: failure.item }));
+      }
+      // ItemDialog shows the error and keeps the entered fields for retrying.
+      throw failure;
+    }
+  }
+
+  function handleDelete() {
+    if (!dialog.open) return;
+    handleClose();
+    undoableDelete.start(dialog.item);
+  }
+
   const visibleTasks = calendarData.items
     .filter((item) => item.kind === "task" && isOnDate(item, selectedDate))
+    .filter((item) => item.id !== pendingItem?.id && !deletingIds.includes(item.id))
     .sort((first, second) => first.dueAt - second.dueAt);
 
   const memberCalendars = buildMemberCalendars(calendarData, selectedDate);
 
+  function handleDialogExited() {
+    // The card can disappear after deleting a task or moving its due date to another day.
+    if (!visibleTasks.some((task) => task.id === dialog.item?.id)) {
+      headingRef.current?.focus({ preventScroll: true });
+    }
+  }
+
   return (
     <>
-      <h1>Calendar</h1>
+      <h1 ref={headingRef} tabIndex={-1}>Calendar</h1>
+
+      <ItemDeleteSnackbar
+        pendingDelete={pendingItem}
+        onUndo={undoableDelete.undo}
+        onDeleteNow={undoableDelete.flush}
+        headingRef={headingRef}
+        dialogOpen={dialog.open}
+      />
+
+      {saveError && <p role="alert">{saveError}</p>}
 
       <CalendarDateSelector
         days={days}
@@ -109,9 +178,25 @@ export default function CalendarPage({ family }) {
             members={calendarData.members}
             assignments={calendarData.assignments}
             selectedDate={selectedDate}
+            onEdit={handleEdit}
           />
         </>
       )}
+
+      <ItemDialog
+        key={dialog.key}
+        open={dialog.open}
+        item={dialog.item}
+        members={calendarData.members}
+        assignments={dialog.item
+          ? calendarData.assignments.filter((assignment) => assignment.item === dialog.item.id)
+          : []}
+        memberId={member?.id}
+        onSave={handleSave}
+        onClose={handleClose}
+        onDelete={dialog.item ? handleDelete : undefined}
+        onExited={handleDialogExited}
+      />
     </>
   );
 }

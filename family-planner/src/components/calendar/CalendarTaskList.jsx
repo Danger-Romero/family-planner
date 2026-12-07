@@ -7,6 +7,7 @@ export default function CalendarTaskList({
   members,
   assignments,
   selectedDate,
+  onEdit,
 }) {
   return (
     <section>
@@ -22,7 +23,7 @@ export default function CalendarTaskList({
               task={task}
               people={peopleOf(task.id, assignments, members)}
               now={selectedDate}
-              readOnly
+              onEdit={onEdit}
             />
           ))}
         </ul>
