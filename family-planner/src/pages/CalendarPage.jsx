@@ -8,7 +8,7 @@ import { loadFamilyData } from "../services/family/familyDataService.js";
 
 export default function CalendarPage({ family }) {
   const [days] = useState(() =>
-    Array.from({ length: 7 }, (_, index) => {
+    Array.from({ length: 4 }, (_, index) => {
       const date = new Date();
       date.setHours(0, 0, 0, 0);
       date.setDate(date.getDate() + index);
