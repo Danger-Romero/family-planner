@@ -721,6 +721,75 @@ test("login returns only account identity and optional email", async (t) => {
   assert.deepEqual(currentUser(), user);
 });
 
+test("a refused login is explained in plain words", async (t) => {
+  const api = session(t);
+  const refused = new Parse.Error(Parse.Error.OBJECT_NOT_FOUND, "Invalid username/password.");
+  api.reply("POST", "login", () => { throw refused; });
+  await assert.rejects(logIn("maya", "wrong"), (error) => {
+    assert.equal(error.message, "That username and password don't match an account. Check them and try again.");
+    assert.equal(error.field, undefined);
+    assert.equal(error.cause, refused);
+    return true;
+  });
+});
+
+test("a login that can't reach the server says so", async (t) => {
+  const api = session(t);
+  const failure = new Parse.Error(undefined, "Failed to fetch");
+  api.reply("POST", "login", () => { throw failure; });
+  await assert.rejects(logIn("maya", "sunflower7"), (error) => {
+    assert.equal(error.message, "Couldn't reach Family planner. Check your internet connection and try again.");
+    assert.equal(error.cause, failure);
+    return true;
+  });
+});
+
+test("a taken username is reported on the username field", async (t) => {
+  const api = session(t);
+  const taken = new Parse.Error(Parse.Error.USERNAME_TAKEN, "Account already exists for this username.");
+  api.reply("POST", "users", () => { throw taken; });
+  await assert.rejects(signUp("maya", "sunflower7"), (error) => {
+    assert.equal(error.message, "That username is taken. Try another, or log in if it's yours.");
+    assert.equal(error.field, "username");
+    assert.equal(error.cause, taken);
+    return true;
+  });
+});
+
+test("a signup that can't reach the server says so", async (t) => {
+  const api = session(t);
+  const failure = new Parse.Error(Parse.Error.CONNECTION_FAILED, "XMLHttpRequest failed: \"Unable to connect to the Parse API\"");
+  api.reply("POST", "users", () => { throw failure; });
+  await assert.rejects(signUp("maya", "sunflower7"), (error) => {
+    assert.equal(error.message, "Couldn't reach Family planner. Check your internet connection and try again.");
+    assert.equal(error.field, undefined);
+    return true;
+  });
+});
+
+test("a login with a wrong app key keeps the server's own message", async (t) => {
+  const api = session(t);
+  // Parse Server answers a wrong app ID or JavaScript key with 403 {"error":"unauthorized"}, which
+  // the SDK turns into an error with no code, like a failed fetch.
+  const unauthorized = new Parse.Error(undefined, "unauthorized");
+  api.reply("POST", "login", () => { throw unauthorized; });
+  await assert.rejects(logIn("maya", "sunflower7"), (error) => error === unauthorized);
+});
+
+test("Safari's failed fetch is also explained as an unreachable server", async (t) => {
+  const api = session(t);
+  api.reply("POST", "login", () => { throw new Parse.Error(undefined, "Load failed"); });
+  await assert.rejects(logIn("maya", "sunflower7"),
+    { message: "Couldn't reach Family planner. Check your internet connection and try again." });
+});
+
+test("other signup errors are passed on unchanged", async (t) => {
+  const api = session(t);
+  const failure = new Parse.Error(Parse.Error.OPERATION_FORBIDDEN, "Permission denied");
+  api.reply("POST", "users", () => { throw failure; });
+  await assert.rejects(signUp("maya", "sunflower7"), (error) => error === failure);
+});
+
 async function storedLogin(api) {
   api.reply("POST", "login", {
     objectId: "owner", username: "Alice", sessionToken: "r:test-session",

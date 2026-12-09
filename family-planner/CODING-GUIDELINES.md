@@ -452,11 +452,10 @@ Move it into the theme (`MuiButtonBase` / `.Mui-focusVisible`). That removes the
 ⚠️ Today about 146 lines use `sx`, 40 of them in the item dialog's files. There is one plain `style={{…}}`, in `CalendarTaskList.jsx:18` ❌.
 
 **10.5 All text uses the M3 typography variants.**
-- ❌ `CalendarPage.jsx`, `CalendarTaskList.jsx`, `AuthPage.jsx`, `SetupPage.jsx` and `PlanWeekPage.jsx` use raw `<h1>`, `<h2>`, `<h3>` and `<p>` next to pages that use `Typography`, so the screens look like different apps.
-- `AuthPage` uses raw `<input>`s where the rest of the app uses `TextField`.
+- ❌ `CalendarPage.jsx`, `CalendarTaskList.jsx`, `SetupPage.jsx` and `PlanWeekPage.jsx` use raw `<h1>`, `<h2>`, `<h3>` and `<p>` next to pages that use `Typography`, so the screens look like different apps.
 
 **10.6 The same action looks the same everywhere** ([Consistency and standards][h-consistency]). ⚠️ In our code:
-- **Main submit buttons differ:** `tonal` + `xsmall` in `FamilyForm.jsx:79`, and `contained` + `small` in `AddMemberForm.jsx:154` and `AuthPage.jsx`.
+- **Main submit buttons differ:** `tonal` + `xsmall` in `FamilyForm.jsx:79`, and `contained` + `small` in `AddMemberForm.jsx:154` and `AuthForm.jsx`.
 - **The private marker differs:** `LockOutlined` almost everywhere, but a 🔒 emoji in `CalendarEventsPanel.jsx:97`.
 - **The ellipsis differs:** "Loading…" in some places and "Loading..." in others.
 
