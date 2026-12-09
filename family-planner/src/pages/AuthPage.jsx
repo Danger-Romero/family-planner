@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { styled } from "@mui/material/styles";
 import AuthForm from "../components/auth/AuthForm.jsx";
+import useAuthForm from "../hooks/useAuthForm.js";
 import { logIn, signUp } from "../services/auth/authService.js";
 
 // The whole window, in the surface color. The page scrolls when its content is taller.
@@ -23,12 +24,14 @@ const CentredCard = styled(Card)({ width: "100%", maxWidth: 440, margin: "auto" 
 
 /**
  * The first page: logging in or signing up (AuthForm). On a computer the form is on a card in the
- * middle of the window; on a phone (narrower than the theme's `sm`) it fills the width.
+ * middle of the window; on a phone (narrower than the theme's `sm`) it fills the width. The form's
+ * state lives here (useAuthForm), because switching between the two layouts draws the form again.
  *
  * `onAuthenticated(user)` is called with the account once logging in or signing up worked.
  */
 export default function AuthPage({ onAuthenticated }) {
   const wide = useMediaQuery((theme) => theme.breakpoints.up("sm"), { noSsr: true });
+  const form = useAuthForm(handleSubmit);
 
   async function handleSubmit(mode, { username, password }) {
     const user = await (mode === "signUp" ? signUp : logIn)(username, password);
@@ -43,7 +46,7 @@ export default function AuthPage({ onAuthenticated }) {
       <Typography variant="bodyMedium" component="p" sx={{ color: "text.secondary", mt: 0.5, mb: 3 }}>
         Plan together with your family.
       </Typography>
-      <AuthForm onSubmit={handleSubmit} />
+      <AuthForm form={form} />
     </>
   );
 
