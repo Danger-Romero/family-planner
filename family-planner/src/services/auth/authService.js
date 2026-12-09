@@ -22,6 +22,11 @@ function fieldError(field, message, options) {
   return Object.assign(new Error(message, options), { field });
 }
 
+// The SDK reports a server it can't reach as CONNECTION_FAILED, or, when the browser's own request
+// fails, with no code and the browser's message: Chrome's, Safari's and Firefox's below. Other
+// errors without a code come from the server (a wrong app key gives "unauthorized") and are kept.
+const failedFetch = /^(Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.?)$/;
+
 /**
  * Parse's error from logging in or signing up, in plain words, with the original as `cause`.
  * Errors it doesn't know are returned as they are, so unknown problems stay diagnosable.
@@ -35,9 +40,7 @@ function plainAuthError(error) {
   if (error.code === Parse.Error.USERNAME_TAKEN) {
     return fieldError("username", "That username is taken. Try another, or log in if it's yours.", options);
   }
-  // The SDK reports a server it can't reach as CONNECTION_FAILED, or with no code at all when the
-  // browser's own request fails ("Failed to fetch").
-  if (error.code === Parse.Error.CONNECTION_FAILED || error.code == null) {
+  if (error.code === Parse.Error.CONNECTION_FAILED || (error.code == null && failedFetch.test(error.message))) {
     return new Error("Couldn't reach Family planner. Check your internet connection and try again.", options);
   }
   return error;

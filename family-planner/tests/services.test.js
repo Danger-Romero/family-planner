@@ -767,6 +767,22 @@ test("a signup that can't reach the server says so", async (t) => {
   });
 });
 
+test("a login with a wrong app key keeps the server's own message", async (t) => {
+  const api = session(t);
+  // Parse Server answers a wrong app ID or JavaScript key with 403 {"error":"unauthorized"}, which
+  // the SDK turns into an error with no code, like a failed fetch.
+  const unauthorized = new Parse.Error(undefined, "unauthorized");
+  api.reply("POST", "login", () => { throw unauthorized; });
+  await assert.rejects(logIn("maya", "sunflower7"), (error) => error === unauthorized);
+});
+
+test("Safari's failed fetch is also explained as an unreachable server", async (t) => {
+  const api = session(t);
+  api.reply("POST", "login", () => { throw new Parse.Error(undefined, "Load failed"); });
+  await assert.rejects(logIn("maya", "sunflower7"),
+    { message: "Couldn't reach Family planner. Check your internet connection and try again." });
+});
+
 test("other signup errors are passed on unchanged", async (t) => {
   const api = session(t);
   const failure = new Parse.Error(Parse.Error.OPERATION_FORBIDDEN, "Permission denied");
