@@ -14,6 +14,7 @@ import {
 } from "../services/planning/calendar.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
 import { saveItemToDatabase } from "../services/items/saveItemToDatabase.js";
+import { mergeSavedItem } from "../utilities/mergeSavedItem.js";
 
 export default function CalendarPage({ family, member }) {
   const [days] = useState(() =>
@@ -88,21 +89,7 @@ export default function CalendarPage({ family, member }) {
   }
 
   function showSaved(saved, assignments) {
-    setCalendarData((current) => ({
-      ...current,
-      // Keep the displayed tick: its save may still be in progress when the editor saves.
-      items: current.items.map((item) =>
-        item.id === saved.id ? { ...saved, completed: item.completed } : item,
-      ),
-      assignments: assignments
-        ? [
-            ...current.assignments.filter(
-              (assignment) => assignment.item !== saved.id,
-            ),
-            ...assignments,
-          ]
-        : current.assignments,
-    }));
+    setCalendarData((current) => mergeSavedItem(current, saved, assignments));
   }
 
   async function handleSave(values) {
