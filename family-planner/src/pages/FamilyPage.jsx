@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import { Link } from "react-router-dom";
@@ -7,10 +8,15 @@ import AddMemberForm from "../components/family/AddMemberForm.jsx";
 import Member from "../components/family/Member.jsx";
 import { loadMembers, addMember } from "../services/family/memberService.js";
 
+// The same centred column as My Day and All Tasks. Its padding is the space above the heading.
+function PageColumn({ children }) {
+  return <Box sx={{ maxWidth: 600, mx: "auto", p: 2 }}>{children}</Box>;
+}
+
 // The M3 type scale, as on My Day: headline for the page, title for its sections. Typography has no
 // margins, so these replace the browser's heading margins.
 function PageHeading({ children }) {
-  return <Typography variant="headlineMedium" component="h1" sx={{ mt: 2, mb: 1 }}>{children}</Typography>;
+  return <Typography variant="headlineMedium" component="h1" sx={{ mb: 1 }}>{children}</Typography>;
 }
 
 function SectionHeading({ children }) {
@@ -79,7 +85,7 @@ export default function FamilyPage({
 
   if (!family) {
     return (
-      <>
+      <PageColumn>
         <PageHeading>Your family</PageHeading>
         <Typography variant="bodyLarge" sx={{ mb: 1 }}>
           Create a family, or ask an adult family member to add your username:{" "}
@@ -90,14 +96,14 @@ export default function FamilyPage({
         </Typography>
         <FamilyForm onCreate={onCreate} />
         {account}
-      </>
+      </PageColumn>
     );
   }
 
   const isAdult = member.memberType === "adult";
 
   return (
-    <>
+    <PageColumn>
       <PageHeading>{family.name}</PageHeading>
       <Typography variant="bodyLarge" sx={{ mb: 2 }}>
         You are {member.name} ({member.memberType}).
@@ -142,6 +148,6 @@ export default function FamilyPage({
         </Typography>
       ) : null}
       {account}
-    </>
+    </PageColumn>
   );
 }
