@@ -405,9 +405,6 @@ Then verify privacy with two family accounts in separate browser sessions:
    remain readable only by the creator. Include a child-created private item
    to check that its creator retains write access to the blocks.
 
-Partial saves, retries, and cleanup failures are also covered by the automated
-tests below. Those tests replace the network; they do not verify hosted settings.
-
 ## Development commands
 
 Run these from `family-planner/`:
@@ -415,18 +412,9 @@ Run these from `family-planner/`:
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Start the local development server |
-| `npm test` | Run service, planning, and component-rendering tests |
 | `npm run lint` | Run Oxlint |
 | `npm run build` | Create a production build in `dist/` |
 | `npm run preview` | Preview the production build after building |
-
-The automated tests use the actual Parse SDK with mocked network responses.
-They cover assignment validation, both roles, members without accounts,
-pagination, partial-save retries, deletion order, privacy ACL requests, Busy
-Block synchronization, and new-account sharing. Component-rendering tests
-check placeholder text and the absence of editing controls. These tests do not
-configure or verify hosted indexes, ACL enforcement, CLPs, or interactive
-browser behavior. Run the live checks above separately.
 
 ## Project structure
 
@@ -451,7 +439,6 @@ src/
     items/        # Task/event persistence, Busy Blocks, and deletion with Undo
     assignments/  # Responsible and attending assignments
     planning/     # Calendar, My Day, and wall-display logic
-tests/          # Service, planning, and rendering tests; Parse persistence mock
 docs/           # ER diagram with implemented classes and planned extensions
 ```
 
