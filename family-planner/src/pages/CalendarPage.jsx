@@ -7,6 +7,8 @@ import CalendarTaskList from "../components/calendar/CalendarTaskList.jsx";
 import FamilyDayCalendar from "../components/calendar/FamilyDayCalendar.jsx";
 import ItemDeleteSnackbar from "../components/items/ItemDeleteSnackbar.jsx";
 import ItemDialog from "../components/items/ItemDialog.jsx";
+import UpdatesBar from "../components/shared/UpdatesBar.jsx";
+import useFamilyPolling from "../hooks/useFamilyPolling.js";
 import useTaskCompletion from "../hooks/useTaskCompletion.js";
 import useUndoableDelete from "../hooks/useUndoableDelete.js";
 import {
@@ -40,6 +42,13 @@ export default function CalendarPage({ family, member }) {
   const { savingIds, handleToggle } = useTaskCompletion(setCalendarData, setSaveError);
   const undoableDelete = useUndoableDelete(setCalendarData, setSaveError);
   const { pendingItem, deletingIds } = undoableDelete;
+  const polling = useFamilyPolling({
+    load: () => loadFamilyData(family),
+    data: calendarData,
+    enabled: !loading && !error,
+    busy: savingIds.length > 0 || deletingIds.length > 0,
+    onData: setCalendarData,
+  });
   const headingRef = useRef(null);
   const [dialog, setDialog] = useState({ key: 0, open: false, item: null });
 
@@ -157,6 +166,13 @@ export default function CalendarPage({ family, member }) {
         onDeleteNow={undoableDelete.flush}
         headingRef={headingRef}
         dialogOpen={dialog.open}
+      />
+
+      <UpdatesBar
+        paused={polling.paused}
+        error={polling.pollError}
+        hidden={Boolean(pendingItem)}
+        onUpdate={polling.resume}
       />
 
       {saveError && <p role="alert">{saveError}</p>}

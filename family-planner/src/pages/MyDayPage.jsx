@@ -3,6 +3,8 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import MyDayView from "../components/myDay/MyDayView.jsx";
+import UpdatesBar from "../components/shared/UpdatesBar.jsx";
+import useFamilyPolling from "../hooks/useFamilyPolling.js";
 import useTaskCompletion from "../hooks/useTaskCompletion.js";
 import useUndoableDelete from "../hooks/useUndoableDelete.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
@@ -24,6 +26,11 @@ function layOut(items, assignments, members, memberId, now) {
   };
 }
 
+/** A loaded family dataset with its sections worked out for `memberId`, now. */
+function withSections(loaded, memberId) {
+  return { ...loaded, ...layOut(loaded.items, loaded.assignments, loaded.members, memberId, new Date()) };
+}
+
 /**
  * The My Day page: the signed-in member's overview. It loads the family's items, members and
  * assignments, lets planMyDay (services/planning/myDay.js) decide what's urgent, which tasks are the
@@ -35,8 +42,9 @@ function layOut(items, assignments, members, memberId, now) {
  * Undo time is up (see useUndoableDelete), or straight away when another item is deleted or the
  * page is left. If that fails, the item shows up again where it was.
  *
- * Which section an item is in is worked out when the page loads, and again after an item is saved
- * from the dialog (it may belong somewhere else now). Not when a task is ticked: a ticked urgent
+ * Which section an item is in is worked out when the page loads, again after an item is saved
+ * from the dialog (it may belong somewhere else now), and when a check finds other members'
+ * changes (useFamilyPolling). Not when a task is ticked: a ticked urgent
  * task stays where it is (crossed out) instead of jumping away under your finger.
  *
  * `member` is who is signed in: a new item is created by them.
@@ -50,6 +58,13 @@ export default function MyDayPage({ family, member }) {
   const { savingIds, handleToggle } = useTaskCompletion(setData, setSaveError);
   const undoableDelete = useUndoableDelete(setData, setSaveError);
   const { pendingItem, deletingIds } = undoableDelete;
+  const polling = useFamilyPolling({
+    load: () => loadFamilyData(family),
+    data,
+    enabled: !loading && !loadError,
+    busy: savingIds.length > 0 || deletingIds.length > 0,
+    onData: (loaded) => setData(withSections(loaded, member?.id)),
+  });
 
   useEffect(() => {
     let active = true;
@@ -61,7 +76,7 @@ export default function MyDayPage({ family, member }) {
         const loaded = await loadFamilyData(family);
         if (!active) return;
         // Ids, so the items themselves can change (ticked) without moving.
-        setData({ ...loaded, ...layOut(loaded.items, loaded.assignments, loaded.members, member?.id, new Date()) });
+        setData(withSections(loaded, member?.id));
       } catch (error) {
         if (active) setLoadError(error.message || "Could not load My Day. Please try again.");
       } finally {
@@ -128,26 +143,36 @@ export default function MyDayPage({ family, member }) {
   const shown = (id) => byId.has(id) && id !== pendingItem?.id && !deletingIds.includes(id);
   const itemsOf = (ids) => ids.filter(shown).map((id) => byId.get(id));
   return (
-    <MyDayView
-      familyName={family.name}
-      now={data.now}
-      urgent={itemsOf(data.urgent)}
-      mine={itemsOf(data.mine)}
-      unassigned={itemsOf(data.unassigned)}
-      privateTasks={itemsOf(data.privateTasks)}
-      eventsToday={itemsOf(data.eventsToday)}
-      eventsTomorrow={itemsOf(data.eventsTomorrow)}
-      members={data.members}
-      assignments={data.assignments}
-      memberId={member?.id}
-      savingIds={savingIds}
-      error={saveError}
-      onToggle={handleToggle}
-      onSaveItem={handleSaveItem}
-      pendingDelete={pendingItem}
-      onDeleteItem={undoableDelete.start}
-      onUndoDelete={undoableDelete.undo}
-      onDeleteNow={undoableDelete.flush}
-    />
+    <>
+      <MyDayView
+        familyName={family.name}
+        now={data.now}
+        urgent={itemsOf(data.urgent)}
+        mine={itemsOf(data.mine)}
+        unassigned={itemsOf(data.unassigned)}
+        privateTasks={itemsOf(data.privateTasks)}
+        eventsToday={itemsOf(data.eventsToday)}
+        eventsTomorrow={itemsOf(data.eventsTomorrow)}
+        members={data.members}
+        assignments={data.assignments}
+        memberId={member?.id}
+        savingIds={savingIds}
+        error={saveError}
+        onToggle={handleToggle}
+        onSaveItem={handleSaveItem}
+        pendingDelete={pendingItem}
+        onDeleteItem={undoableDelete.start}
+        onUndoDelete={undoableDelete.undo}
+        onDeleteNow={undoableDelete.flush}
+      />
+      <UpdatesBar
+        paused={polling.paused}
+        error={polling.pollError}
+        hidden={Boolean(pendingItem)}
+        onUpdate={polling.resume}
+        // Where the undo message goes: above the "+".
+        bottom={88}
+      />
+    </>
   );
 }
