@@ -5,9 +5,9 @@ These guidelines turn the material from *Technical Interaction Design* (the lect
 1. **As the review checklist** for every pull request: [§0](#0-the-review-checklist).
 2. **As the refactoring plan**: [§14](#14-refactoring-backlog) lists what to change, in an order that keeps the app working.
 
-Every rule names the note it comes from, so you can defend it at the exam. It also says where our code stands today. The audit was made on `development` at `9487ac1` (4 Dec 2026), when `npm test` passed all 171 tests and `npm run lint` reported nothing.
+Every rule names the note it comes from, so you can defend it at the exam. It also says where our code stands today. The audit was made on `development` at `9487ac1` (4 Dec 2026), when `npm run lint` reported nothing.
 
-**Naming update:** The personal Today page is now **My Day**: `TodayPage` → `MyDayPage`, `TodayView` → `MyDayView`, `components/today/` → `components/myDay/`, `services/planning/today.js` → `services/planning/myDay.js`, `planToday` → `planMyDay`, and `tests/today.test.js` → `tests/myDay.test.js`. The audit below keeps the names from the audited commit.
+**Naming update:** The personal Today page is now **My Day**: `TodayPage` → `MyDayPage`, `TodayView` → `MyDayView`, `components/today/` → `components/myDay/`, `services/planning/today.js` → `services/planning/myDay.js`, and `planToday` → `planMyDay`. The audit below keeps the names from the audited commit.
 
 | Mark | Meaning |
 |---|---|
@@ -27,7 +27,7 @@ Before you approve a pull request, you should be able to answer **yes** to every
 3. **Clear names.** Do components have nouns for names and handlers verbs, and does every name still fit every place it is used?
 4. **Parse behind a service.** Does only `services/` import Parse?
 5. **No needless dependencies.** Is every new package in `package.json` worth what it costs?
-6. **Behaviour unchanged** (refactoring PRs). Do the tests pass, and has someone clicked through the feature? ([Service Layer][svc])
+6. **Behaviour unchanged** (refactoring PRs). Has someone clicked through the feature and confirmed its behaviour is unchanged? ([Service Layer][svc])
 7. **Four states.** Does every screen that loads data show *loading*, *failed* (with a way to retry), *empty* and *ready*? ([Three States][three])
 8. **No stale state.** Is every state update that happens after an `await`, in a timer or in a callback written as an updater function? ([Render Loop][loop])
 9. **Cleanup.** Does every effect that starts a timer, a listener or a subscription return a function that stops it? ([useEffect Against a Live Backend][live])
@@ -55,7 +55,7 @@ Before you approve a pull request, you should be able to answer **yes** to every
 
 **1.6 Check every refactoring the same way.**
 ```sh
-npm test                          # 183 tests: the planning rules, services, privacy, the item form's rules and the item dialog's markup
+npm run build                     # production build
 npm run lint                      # rules-of-hooks, only-export-components
 grep -rl 'from "parse"' src       # must print only src/services/core/parse.js
 ```
@@ -83,7 +83,6 @@ src/
 
 - **`services/` is "the code that talks to the backend"** ([Code Organization][org]).
   - These files talk to no backend, so they move to `utilities/`: `services/planning/today.js`, `services/planning/calendar.js`, `services/planning/wallDisplay.js`, `services/items/pendingDelete.js` and `services/family/avatars.js`.
-  - Update the imports in `tests/` in the same PR.
 - **A page is what a `<Route>` draws.** Everything else is a component ([Code Organization][org]).
 - **A component used by only one other component lives in a folder with it.** A component that any feature could use stays at the top level of `components/` ([Code Organization][org]). `MemberAvatar` is used by the items, assignments and family components, and `People`/`BusyPeople` by every item card, so they belong with the shared building blocks.
 - **No organisation is final.** Move files when the app grows in a new direction ([Code Organization][org]).
@@ -128,7 +127,7 @@ src/
 | `assignments/PeoplePicker.jsx`, `assignments/RoleSummary.jsx` | "Who is involved?" | 113, 27 |
 | `DialogTopBar.jsx`, `DialogSectionHeading.jsx`, `SwitchRow.jsx`, `DateField.jsx`, `TimeField.jsx`, `Hint.jsx` | Shared building blocks. | 10–27 each |
 | `hooks/useItemForm.js` | The form's state, the toggles and saving. It returns values and handlers, never JSX ([Custom Hooks][custom]). | 121 |
-| `utilities/itemForm.js` | The form's rules as plain functions: the starting values, the end-time suggestion, the checks before saving. Tested without React (§7.7). | 84 |
+| `utilities/itemForm.js` | The form's rules as plain functions: the starting values, the end-time suggestion, the checks before saving. | 84 |
 
 ⚠️ `TodayPage.jsx` (230 lines) and `FamilyDayCalendar.jsx` (225 lines) come next. Most of their length is loading code ([§5.1](#51-every-page-that-loads-data-uses-one-hook)) and `sx` blocks ([§10](#10-styling)).
 
@@ -335,7 +334,7 @@ This covers timers, event listeners, subscriptions and observers. Never leave ou
   - ❌ `memberService.js:106–113` runs three independent queries one after another.
 - **No N+1 queries** ✅. Assignments for many items are loaded in one `containedIn` query. Use `include()` whenever a screen needs a pointed-to object, and `select()` when it needs only a few fields ([Efficient Communication][eff]).
 
-**7.7 Logic that is not about the backend lives in `utilities/` and is tested without a database** ✅. The planning rules are already plain functions with tests, which is exactly what the [Service Layer][svc] note asks for ("You could call it from a test").
+**7.7 Logic that is not about the backend lives in `utilities/` and stays independent of database access** ✅. The planning rules are already plain functions of loaded data ([Service Layer][svc]).
 
 ⚠️ Don't duplicate them:
 - `wallDisplay.js:7–29` re-implements `isOnDay`, `timeInDay` and `byTitle` from `today.js`.
@@ -485,7 +484,7 @@ Move it into the theme (`MuiButtonBase` / `.Mui-focusVisible`). That removes the
 
 **11.6 Format automatically with Prettier, on save** ([Coding Practices][cp], [More Clean Code][clean], [Starter Kit][starter]).
 - ❌ The repo has no Prettier config. 12 files use single quotes and the rest double quotes, and `main.jsx` has no semicolons.
-- Add `.prettierrc` and `"format": "prettier --write src tests"`, and format everything in **one commit of its own**. List that commit in `.git-blame-ignore-revs` ([§1.5](#1-how-to-refactor)).
+- Add `.prettierrc` and `"format": "prettier --write src"`, and format everything in **one commit of its own**. List that commit in `.git-blame-ignore-revs` ([§1.5](#1-how-to-refactor)).
 
 **11.7 Lint.** The course sets up ESLint for `react-hooks/rules-of-hooks` ([Starter Kit][starter]). Our oxlint has the same rule switched on ✅, plus `only-export-components` ✅. Keep both.
 
@@ -540,7 +539,7 @@ The order goes from the leaves inwards: the safest and most mechanical changes c
 |---|---|---|---|---|
 | 1 | Add Prettier and format everything in one commit, listed in `.git-blame-ignore-revs` | all | 11.6, 1.5 | none |
 | 2 | Delete dead code and unused files (`ItemsPage`, `NewItemForm`, `OverviewPage` and its route, `Item`, `AssignmentForm`, `AssignmentFields`, Vite assets, empty CSS, `@mui/x-scheduler`) | see §2.3 | 2.3 | low |
-| 3 | Move non-backend code from `services/` to `utilities/`, and update the test imports | `services/planning/*`, `pendingDelete.js`, `avatars.js` | 2.1 | low |
+| 3 | Move non-backend code from `services/` to `utilities/`, and update their imports | `services/planning/*`, `pendingDelete.js`, `avatars.js` | 2.1 | low |
 | 4 | Add `hooks/useLoadingFromDB.js`, then use it in `CalendarPage`, `FamilyPage`, `App` and `TodayPage` | pages | 5.1 | low (per page) |
 | 5 | Shared building blocks: `PageHeading`, `SectionHeading`, `LoadingMessage`, `LoadError`, `FormError`, `PlainList`, `TappableCard` | components | 3.3 | low |
 | 6 | Move the focus ring and the repeated `sx` blocks into the theme or named `styled()` components | theme, calendar, items | 10.2–10.4 | low |

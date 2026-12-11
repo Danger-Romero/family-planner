@@ -1,6 +1,5 @@
 // Delete with Undo on the My Day page: a deleted item stays on screen for UNDO_SECONDS, and only
-// then is it really deleted. Plain functions and a timer, with no React or Parse, so they can be
-// tested on their own (tests/pendingDelete.test.js).
+// then is it really deleted. Plain functions and a timer, with no React or Parse.
 
 /** How long the Undo button stays up before an item is really deleted. */
 export const UNDO_SECONDS = 8;

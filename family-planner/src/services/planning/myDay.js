@@ -1,7 +1,6 @@
 // The rules of the My Day page: which items it shows, in which section and order, and how their
-// times read. Plain functions of the loaded items and the time `now`, so they can be tested
-// without a database or a browser (tests/myDay.test.js). The page's components only draw what
-// these return.
+// times read. Plain functions of the loaded items and the time `now`. The page's components only
+// draw what these return.
 
 /** A task due within this many hours (or overdue, or flagged) is urgent. */
 export const URGENT_WITHIN_HOURS = 3;

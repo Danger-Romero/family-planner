@@ -1,5 +1,5 @@
 // The login page's two modes: the words each one uses, and the checks made before anything is sent.
-// Plain JavaScript with no React and no Parse, so it can be tested on its own (tests/authForm.test.js).
+// Plain JavaScript with no React or Parse.
 
 /** No errors: one entry per field, in the order the fields appear (and are focused). */
 export const noAuthErrors = Object.freeze({ username: "", password: "", passwordAgain: "" });

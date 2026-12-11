@@ -1,5 +1,5 @@
 // What a member's avatar can show: one of these icons, or the first letter of their name.
-// Plain data, so the services (and their tests) can use it without React. The icons themselves
+// Plain data, so the services can use it without React. The icons themselves
 // are in src/components/family/avatarIconComponents.js, under the same names.
 
 /** The icons a member can choose, in the order the picker shows them. `label` is the spoken name. */
