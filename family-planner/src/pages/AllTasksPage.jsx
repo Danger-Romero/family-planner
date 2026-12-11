@@ -5,6 +5,8 @@ import MemberTaskFilter from "../components/items/MemberTaskFilter.jsx";
 import ItemDeleteSnackbar from "../components/items/ItemDeleteSnackbar.jsx";
 import ItemDialog from "../components/items/ItemDialog.jsx";
 import { Section } from "../components/items/Section.jsx";
+import UpdatesBar from "../components/shared/UpdatesBar.jsx";
+import useFamilyPolling from "../hooks/useFamilyPolling.js";
 import useTaskCompletion from "../hooks/useTaskCompletion.js";
 import useUndoableDelete from "../hooks/useUndoableDelete.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
@@ -29,6 +31,13 @@ export default function AllTasksPage({ family, member }) {
   const headingRef = useRef(null);
   const undoableDelete = useUndoableDelete(setTaskData, setSaveError);
   const { pendingItem, deletingIds } = undoableDelete;
+  const polling = useFamilyPolling({
+    load: () => loadFamilyData(family),
+    data: taskData,
+    enabled: !loading && !error,
+    busy: savingIds.length > 0 || deletingIds.length > 0,
+    onData: setTaskData,
+  });
 
   useEffect(() => {
     let active = true;
@@ -160,6 +169,13 @@ export default function AllTasksPage({ family, member }) {
         onDeleteNow={undoableDelete.flush}
         headingRef={headingRef}
         dialogOpen={dialog.open}
+      />
+
+      <UpdatesBar
+        paused={polling.paused}
+        error={polling.pollError}
+        hidden={Boolean(pendingItem)}
+        onUpdate={polling.resume}
       />
 
       {saveError && <Typography role="alert">{saveError}</Typography>}
