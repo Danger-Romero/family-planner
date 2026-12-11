@@ -92,9 +92,9 @@ export async function addMember({ name, memberType, username = "", birthDate = "
       if (error.code === Parse.Error.DUPLICATE_VALUE) {
         throw fieldError("username", "That account already belongs to a family. If it was just added here, add the same username again to finish sharing.", { cause: error });
       }
-      // The shared database doesn't let the app add columns (see the README's database setup).
+      // The shared database doesn't let the app add columns.
       if (avatarIcon && error.code === Parse.Error.OPERATION_FORBIDDEN) {
-        throw new Error("The member couldn't be saved with an icon. The database may still need the Member field avatarIcon (see the README's database setup). Choose the initial, or ask whoever manages the database to add it.", { cause: error });
+        throw new Error("The member couldn't be saved with an icon. Choose the initial, or ask whoever manages the database to enable member icons.", { cause: error });
       }
       throw error;
     }
