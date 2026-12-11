@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import CalendarDateSelector from "../components/calendar/CalendarDateSelector.jsx";
@@ -138,13 +139,14 @@ export default function CalendarPage({ family, member }) {
   }
 
   return (
-    <>
+    // The same centred column as the other pages. Its padding is the space above the heading.
+    <Box sx={{ maxWidth: 600, mx: "auto", p: 2 }}>
       <Typography
         component="h1"
         variant="headlineMedium"
         ref={headingRef}
         tabIndex={-1}
-        sx={{ mt: 2, mb: 1 }}
+        sx={{ mb: 1 }}
       >
         Calendar
       </Typography>
@@ -237,6 +239,6 @@ export default function CalendarPage({ family, member }) {
         onDelete={dialog.item ? handleDelete : undefined}
         onExited={handleDialogExited}
       />
-    </>
+    </Box>
   );
 }
