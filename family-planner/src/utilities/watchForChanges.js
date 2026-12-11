@@ -53,21 +53,30 @@ export function watchForChanges({ poll, onPausedChange, interval = POLL_INTERVAL
     lastActivity = Date.now();
   }
 
+  function restartTimer() {
+    clearInterval(timer);
+    timer = setInterval(tick, interval);
+  }
+
   function resume() {
     lastActivity = Date.now();
     if (paused) {
       paused = false;
       onPausedChange(false);
-      timer = setInterval(tick, interval);
+      restartTimer();
     }
-    if (!running && Date.now() - lastPoll >= interval) startPoll();
+    if (!running && Date.now() - lastPoll >= interval) {
+      startPoll();
+      // The next poll is a whole interval after this one, not whenever the old timer was due.
+      restartTimer();
+    }
   }
 
   function handleVisibility() {
     if (document.visibilityState !== "hidden") resume();
   }
 
-  timer = setInterval(tick, interval);
+  restartTimer();
   document.addEventListener("visibilitychange", handleVisibility);
   for (const type of activityEvents) window.addEventListener(type, noteActivity, { capture: true, passive: true });
 
