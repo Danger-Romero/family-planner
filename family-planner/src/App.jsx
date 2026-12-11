@@ -14,7 +14,6 @@ import { parseConfigured } from "./services/core/parse.js";
 import { currentUser, isInvalidSession, logOut } from "./services/auth/authService.js";
 import { createFamily, loadFamily } from "./services/family/familyService.js";
 import { loadCurrentMember } from "./services/family/memberService.js";
-import "./App.css";
 
 export default function App() {
   const [user, setUser] = useState(() => parseConfigured ? currentUser() : null);
