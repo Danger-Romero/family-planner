@@ -3,15 +3,17 @@
 export const POLL_INTERVAL = 15_000;
 export const IDLE_AFTER = 5 * 60_000;
 
-// Using the page: anything that shows someone is there. Scroll doesn't bubble, so it is caught on the way down.
-const activityEvents = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"];
+// Using the page: anything that shows someone is there. Scrolling by hand starts with one of these
+// (wheel, touch, keys, or a press on the scrollbar). The scroll event itself isn't used: the browser
+// also fires it when a reload moves content, which would keep a forgotten tab polling.
+const activityEvents = ["pointerdown", "keydown", "wheel", "touchstart"];
 
 /**
  * Call `poll` every `interval` while the page is visible and in use. Returns `{ resume, stop }`.
  *
  * - The first poll comes one interval after the start: the page has just loaded its data.
  * - A hidden tab doesn't poll, and a poll still running is never started again.
- * - After `idleAfter` without a tap, click, key, wheel or scroll, polling pauses and
+ * - After `idleAfter` without a tap, click, key or wheel, polling pauses and
  *   `onPausedChange(true)` is called. Using the page doesn't end the pause: `resume()` does (the
  *   Update button), and so does showing the tab again. Both poll at once, unless a poll started less
  *   than an interval ago, and call `onPausedChange(false)` if it was paused.
