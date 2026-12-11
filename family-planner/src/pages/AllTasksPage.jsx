@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import GroupsOutlined from "@mui/icons-material/GroupsOutlined";
-import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
-import ButtonBase from "@mui/material/ButtonBase";
-import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import MemberAvatar from "../components/family/MemberAvatar.jsx";
+import MemberTaskFilter from "../components/items/MemberTaskFilter.jsx";
 import ItemDeleteSnackbar from "../components/items/ItemDeleteSnackbar.jsx";
 import ItemDialog from "../components/items/ItemDialog.jsx";
 import { Section } from "../components/items/Section.jsx";
@@ -14,15 +10,6 @@ import useUndoableDelete from "../hooks/useUndoableDelete.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
 import { saveItemToDatabase } from "../services/items/saveItemToDatabase.js";
 import { byDue } from "../services/planning/myDay.js";
-
-const memberFilterButtonSx = (selected) => ({
-  flexDirection: "column", gap: 0.75, p: 1, borderRadius: 2,
-  minWidth: 64, maxWidth: 112, flexShrink: 0,
-  color: selected ? "primary.main" : "text.secondary",
-  bgcolor: selected ? "action.selected" : "transparent",
-  "&:hover": { bgcolor: "action.hover" },
-  "&.Mui-focusVisible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 2 },
-});
 
 export default function AllTasksPage({ family, member }) {
   const [taskData, setTaskData] = useState({
@@ -172,50 +159,12 @@ export default function AllTasksPage({ family, member }) {
       </Typography>
 
       {!loading && !error && (
-        <Stack
-          direction="row"
-          role="group"
-          aria-label="Filter tasks by family member"
-          sx={{ alignItems: "center", gap: 1, overflowX: "auto", p: 0.5, mb: 2 }}
-        >
-          <ButtonBase
-            aria-pressed={selectedMemberIds === null}
-            onClick={() => setSelectedMemberIds(null)}
-            sx={memberFilterButtonSx(selectedMemberIds === null)}
-          >
-            <Avatar
-              variant={selectedMemberIds === null ? "circular" : "outlined"}
-              aria-hidden="true"
-              sx={{ width: 40, height: 40 }}
-            >
-              <GroupsOutlined />
-            </Avatar>
-            <Typography component="span" variant="labelMedium" noWrap sx={{ maxWidth: "100%" }}>
-              All
-            </Typography>
-          </ButtonBase>
-          {taskData.members.map((familyMember) => {
-            const selected = selectedMemberIds === null || selectedMemberIds.includes(familyMember.id);
-            return (
-              <ButtonBase
-                key={familyMember.id}
-                aria-pressed={selected}
-                onClick={() => handleMemberClick(familyMember.id)}
-                sx={memberFilterButtonSx(selected)}
-              >
-                <MemberAvatar
-                  member={familyMember}
-                  variant={selected ? "circular" : "outlined"}
-                  aria-hidden="true"
-                  sx={{ width: 40, height: 40 }}
-                />
-                <Typography component="span" variant="labelMedium" noWrap sx={{ maxWidth: "100%" }}>
-                  {familyMember.name}
-                </Typography>
-              </ButtonBase>
-            );
-          })}
-        </Stack>
+        <MemberTaskFilter
+          members={taskData.members}
+          selectedMemberIds={selectedMemberIds}
+          onSelectAll={() => setSelectedMemberIds(null)}
+          onSelectMember={handleMemberClick}
+        />
       )}
 
       <ItemDeleteSnackbar
