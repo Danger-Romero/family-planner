@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import MyDayView from "../components/myDay/MyDayView.jsx";
 import UpdatesBar from "../components/shared/UpdatesBar.jsx";
 import useFamilyPolling from "../hooks/useFamilyPolling.js";
+import useLoadingFromDB from "../hooks/useLoadingFromDB.js";
 import useTaskCompletion from "../hooks/useTaskCompletion.js";
 import useUndoableDelete from "../hooks/useUndoableDelete.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
@@ -50,10 +51,18 @@ function withSections(loaded, memberId) {
  * `member` is who is signed in: a new item is created by them.
  */
 export default function MyDayPage({ family, member }) {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
-  const [reload, setReload] = useState(0);
+  const {
+    dbObject: data,
+    setDbObject: setData,
+    loading,
+    error: loadError,
+    reload,
+  } = useLoadingFromDB(
+    // Ids, so the items themselves can change (ticked) without moving.
+    async () => withSections(await loadFamilyData(family), member?.id),
+    [family.id, member?.id],
+    { fallbackError: "Could not load My Day. Please try again." },
+  );
   const [saveError, setSaveError] = useState("");
   const { savingIds, handleToggle } = useTaskCompletion(setData, setSaveError);
   const undoableDelete = useUndoableDelete(setData, setSaveError);
@@ -65,30 +74,6 @@ export default function MyDayPage({ family, member }) {
     busy: savingIds.length > 0 || deletingIds.length > 0,
     onData: (loaded) => setData(withSections(loaded, member?.id)),
   });
-
-  useEffect(() => {
-    let active = true;
-
-    async function run() {
-      setLoading(true);
-      setLoadError("");
-      try {
-        const loaded = await loadFamilyData(family);
-        if (!active) return;
-        // Ids, so the items themselves can change (ticked) without moving.
-        setData(withSections(loaded, member?.id));
-      } catch (error) {
-        if (active) setLoadError(error.message || "Could not load My Day. Please try again.");
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-
-    run();
-    return () => {
-      active = false;
-    };
-  }, [family, member?.id, reload]);
 
   /**
    * Puts an item saved from the dialog on the page, with its `assignments` if they were saved too.
@@ -130,7 +115,7 @@ export default function MyDayPage({ family, member }) {
         ) : (
           <>
             <Typography role="alert" variant="bodyMedium" sx={{ mb: 2 }}>{loadError}</Typography>
-            <Button variant="contained" onClick={() => setReload((count) => count + 1)}>Try again</Button>
+            <Button variant="contained" onClick={reload}>Try again</Button>
           </>
         )}
       </Box>
