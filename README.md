@@ -14,19 +14,22 @@ Tasks and events can be assigned to family members. Private items show
 their details only to their creator; other members see a private task
 or busy time slot.
 
+## Use the deployed app
+
+Open https://danger-romero.github.io/family-planner/ in your browser
+
+Log in or create an account, then follow the Getting-started instructions below.
+
+Usernames and passwords for test-accounts are provided in the report.
 
 ## Run locally
-
 1. From the repository root, install the dependencies:
 
    ```sh
    cd family-planner
    npm ci
    ```
-
 2. Copy `.env.example` to `.env.local` inside `family-planner/`. Copy the server URL, Application ID and JavaScript key from the project report into .env.local, using .env.example as a template.
-
-
 3. Start the development server:
 
    ```sh

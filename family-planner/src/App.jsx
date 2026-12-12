@@ -7,7 +7,6 @@ import AuthPage from "./pages/AuthPage.jsx";
 import CalendarPage from "./pages/CalendarPage.jsx";
 import FamilyPage from "./pages/FamilyPage.jsx";
 import AllTasksPage from "./pages/AllTasksPage.jsx";
-import SetupPage from "./pages/SetupPage.jsx";
 import MyDayPage from "./pages/MyDayPage.jsx";
 import WallDisplayPage from "./pages/WallDisplayPage.jsx";
 import { parseConfigured } from "./services/core/parse.js";
@@ -96,7 +95,6 @@ export default function App() {
     }
   }
 
-  if (!parseConfigured) return <SetupPage />;
   if (!user) return <main><AuthPage onAuthenticated={handleAuthenticated} /></main>;
 
   return (
