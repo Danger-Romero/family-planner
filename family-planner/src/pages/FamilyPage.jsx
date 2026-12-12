@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
@@ -6,6 +5,7 @@ import { Link } from "react-router-dom";
 import FamilyForm from "../components/family/FamilyForm.jsx";
 import AddMemberForm from "../components/family/AddMemberForm.jsx";
 import Member from "../components/family/Member.jsx";
+import useLoadingFromDB from "../hooks/useLoadingFromDB.js";
 import { loadMembers, addMember } from "../services/family/memberService.js";
 
 // The same centred column as My Day and All Tasks. Its padding is the space above the heading.
@@ -31,33 +31,18 @@ export default function FamilyPage({
   onLogout,
   loggingOut,
 }) {
-  const [members, setMembers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [reload, setReload] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-
-    async function load() {
-      if (!family) return;
-      setLoading(true);
-      setError("");
-      try {
-        const loadedMembers = await loadMembers(family);
-        if (active) setMembers(loadedMembers);
-      } catch (error) {
-        if (active) setError(error.message);
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-
-    load();
-    return () => {
-      active = false;
-    };
-  }, [family, reload]);
+  const {
+    dbObject: members,
+    setDbObject: setMembers,
+    loading,
+    error,
+    reload,
+  } = useLoadingFromDB(
+    // Without a family there are no members; the page shows the form to create one.
+    async () => (family ? loadMembers(family) : []),
+    [family?.id],
+    { initial: [], fallbackError: "Could not load the members." },
+  );
 
   async function handleAdd(values) {
     const saved = await addMember(values);
@@ -125,7 +110,7 @@ export default function FamilyPage({
             type="button"
             variant="contained"
             size="small"
-            onClick={() => setReload(reload + 1)}
+            onClick={reload}
           >
             Try again
           </Button>
