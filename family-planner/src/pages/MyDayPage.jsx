@@ -7,7 +7,7 @@ import UpdatesBar from "../components/shared/UpdatesBar.jsx";
 import useFamilyPolling from "../hooks/useFamilyPolling.js";
 import useLoadingFromDB from "../hooks/useLoadingFromDB.js";
 import useTaskCompletion from "../hooks/useTaskCompletion.js";
-import useUndoableDelete from "../hooks/useUndoableDelete.js";
+import useItemDelete from "../hooks/useItemDelete.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
 import { saveItemToDatabase } from "../services/items/saveItemToDatabase.js";
 import { planMyDay } from "../services/planning/myDay.js";
@@ -39,9 +39,8 @@ function withSections(loaded, memberId) {
  * a ticked task and a task or event from the item dialog.
  * MyDayView draws it.
  *
- * Deleting from the dialog hides the item at once, and only deletes it from the database when its
- * Undo time is up (see useUndoableDelete), or straight away when another item is deleted or the
- * page is left. If that fails, the item shows up again where it was.
+ * Deleting from the dialog hides the item and starts deleting it from the database immediately.
+ * If that fails, the item shows up again where it was.
  *
  * Which section an item is in is worked out when the page loads, again after an item is saved
  * from the dialog (it may belong somewhere else now), and when a check finds other members'
@@ -65,8 +64,7 @@ export default function MyDayPage({ family, member }) {
   );
   const [saveError, setSaveError] = useState("");
   const { savingIds, handleToggle } = useTaskCompletion(setData, setSaveError);
-  const undoableDelete = useUndoableDelete(setData, setSaveError);
-  const { pendingItem, deletingIds } = undoableDelete;
+  const { deletingIds, handleDelete: handleDeleteItem } = useItemDelete(setData, setSaveError);
   const polling = useFamilyPolling({
     load: () => loadFamilyData(family),
     data,
@@ -123,9 +121,9 @@ export default function MyDayPage({ family, member }) {
   }
 
   const byId = new Map(data.items.map((item) => [item.id, item]));
-  // Leaves out the pending item and items being deleted. A deleted item's id can still be in a
-  // section until the sections are worked out again.
-  const shown = (id) => byId.has(id) && id !== pendingItem?.id && !deletingIds.includes(id);
+  // Leaves out items being deleted. A deleted item's id can still be in a section until the
+  // sections are worked out again.
+  const shown = (id) => byId.has(id) && !deletingIds.includes(id);
   const itemsOf = (ids) => ids.filter(shown).map((id) => byId.get(id));
   return (
     <>
@@ -145,17 +143,13 @@ export default function MyDayPage({ family, member }) {
         error={saveError}
         onToggle={handleToggle}
         onSaveItem={handleSaveItem}
-        pendingDelete={pendingItem}
-        onDeleteItem={undoableDelete.start}
-        onUndoDelete={undoableDelete.undo}
-        onDeleteNow={undoableDelete.flush}
+        onDeleteItem={handleDeleteItem}
       />
       <UpdatesBar
         paused={polling.paused}
         error={polling.pollError}
-        hidden={Boolean(pendingItem)}
         onUpdate={polling.resume}
-        // Where the undo message goes: above the "+".
+        // Above the "+".
         bottom={88}
       />
     </>

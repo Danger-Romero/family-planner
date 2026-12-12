@@ -3,14 +3,13 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import MemberTaskFilter from "../components/items/MemberTaskFilter.jsx";
-import ItemDeleteSnackbar from "../components/items/ItemDeleteSnackbar.jsx";
 import ItemDialog from "../components/items/ItemDialog.jsx";
 import { Section } from "../components/items/Section.jsx";
 import UpdatesBar from "../components/shared/UpdatesBar.jsx";
 import useFamilyPolling from "../hooks/useFamilyPolling.js";
 import useLoadingFromDB from "../hooks/useLoadingFromDB.js";
 import useTaskCompletion from "../hooks/useTaskCompletion.js";
-import useUndoableDelete from "../hooks/useUndoableDelete.js";
+import useItemDelete from "../hooks/useItemDelete.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
 import { saveItemToDatabase } from "../services/items/saveItemToDatabase.js";
 import { byDue } from "../services/planning/myDay.js";
@@ -34,8 +33,7 @@ export default function AllTasksPage({ family, member }) {
   const { savingIds, handleToggle } = useTaskCompletion(setTaskData, setSaveError);
   const [dialog, setDialog] = useState({ key: 0, open: false, item: null });
   const headingRef = useRef(null);
-  const undoableDelete = useUndoableDelete(setTaskData, setSaveError);
-  const { pendingItem, deletingIds } = undoableDelete;
+  const { deletingIds, handleDelete: handleDeleteItem } = useItemDelete(setTaskData, setSaveError);
   const polling = useFamilyPolling({
     load: () => loadFamilyData(family),
     data: taskData,
@@ -82,7 +80,7 @@ export default function AllTasksPage({ family, member }) {
   function handleDelete() {
     if (!dialog.open) return;
     handleClose();
-    undoableDelete.start(dialog.item);
+    handleDeleteItem(dialog.item);
   }
 
   function handleMemberClick(memberId) {
@@ -108,7 +106,6 @@ export default function AllTasksPage({ family, member }) {
   const tasks = taskData.items
     .filter((item) =>
       item.kind === "task" &&
-      item.id !== pendingItem?.id &&
       !deletingIds.includes(item.id) &&
       matchesSelectedMembers(item),
     )
@@ -141,18 +138,9 @@ export default function AllTasksPage({ family, member }) {
         />
       )}
 
-      <ItemDeleteSnackbar
-        pendingDelete={pendingItem}
-        onUndo={undoableDelete.undo}
-        onDeleteNow={undoableDelete.flush}
-        headingRef={headingRef}
-        dialogOpen={dialog.open}
-      />
-
       <UpdatesBar
         paused={polling.paused}
         error={polling.pollError}
-        hidden={Boolean(pendingItem)}
         onUpdate={polling.resume}
       />
 
