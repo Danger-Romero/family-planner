@@ -53,7 +53,7 @@ export default function AuthPage({ onAuthenticated }) {
   return (
     <Screen>
       {/* Only while this page is shown: the browser's margin off, and the surface color behind it. */}
-      <GlobalStyles styles={(theme) => ({ body: { margin: 0, backgroundColor: theme.palette.background.default } })} />
+     <GlobalStyles styles={{ body: { margin: 0 } }} />
       {wide ? (
         <CentredCard>
           <CardContent>{content}</CardContent>
