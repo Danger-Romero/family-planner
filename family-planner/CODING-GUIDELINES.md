@@ -76,13 +76,13 @@ src/
 │   └── (shared building blocks used by several features at the top level)
 ├── hooks/        custom hooks, one per file: useLoadingFromDB.js, useItemForm.js, …
 ├── services/     ONLY code that talks to Parse, one service per Parse class
-├── utilities/    plain JS with no Parse and no React: planning rules, dates, pending delete
+├── utilities/    plain JS with no Parse and no React: planning rules, dates
 ├── theme/        MUI theme and M3 helpers
 └── tokens/       generated design tokens
 ```
 
 - **`services/` is "the code that talks to the backend"** ([Code Organization][org]).
-  - These files talk to no backend, so they move to `utilities/`: `services/planning/today.js`, `services/planning/calendar.js`, `services/planning/wallDisplay.js`, `services/items/pendingDelete.js` and `services/family/avatars.js`.
+  - These files talk to no backend, so they move to `utilities/`: `services/planning/today.js`, `services/planning/calendar.js`, `services/planning/wallDisplay.js` and `services/family/avatars.js`.
 - **A page is what a `<Route>` draws.** Everything else is a component ([Code Organization][org]).
 - **A component used by only one other component lives in a folder with it.** A component that any feature could use stays at the top level of `components/` ([Code Organization][org]). `MemberAvatar` is used by the items, assignments and family components, and `People`/`BusyPeople` by every item card, so they belong with the shared building blocks.
 - **No organisation is final.** Move files when the app grows in a new direction ([Code Organization][org]).
@@ -154,7 +154,7 @@ Use the decision tree and the four tests (Name, Halves, Repeat, Level) in the [C
 - **Components are nouns for things on the screen. Functions that do something are verbs.**
 - **A prop that reports an event is called `on…`. The function that handles it is called `handle…`.** "`on…` is what the prop is called, `handle…` is what the function is called" ([Forms][forms]).
   - ⚠️ These handlers don't follow it yet:
-    - `TodayView`: `openDialog`, `closeDialog`, `saveItem`, `deleteFromDialog`, `undoDelete`
+    - `TodayView`: `openDialog`, `closeDialog`, `saveItem`, `deleteFromDialog`
     - `FamilyDayCalendar`: `openMemberEvents`, `openEventDetails`, `closePanel`
   - Rename them to `handleOpenDialog`, `handleOpenEvent` and so on.
 - **A name must still fit every place it is used** ("The name lies to the next reader", [Cheat Sheet][cheat]). ⚠️ These don't:
@@ -207,7 +207,7 @@ Cut, list what it used, leave the state where it was, leave the `key` at the cal
 - ✅ `TodayPage` uses updaters throughout.
 - ⚠️ `FamilyPage.jsx:59` works out `alreadyInFamily` from `members` *after* `await addMember(…)`, so it reads that render's copy. Compute it inside the updater, or before the `await`.
 
-**4.6 Write to the database first, then update state** ([Replacing localStorage][parse]). The exception is an optimistic update: show the change at once and roll it back with an updater function if the server refuses ([Render Loop][loop]). ✅ The tick and the undoable delete on Today do exactly this.
+**4.6 Write to the database first, then update state** ([Replacing localStorage][parse]). The exception is an optimistic update: show the change at once and roll it back with an updater function if the server refuses ([Render Loop][loop]). ✅ Task ticks are optimistic. `useItemDelete` removes the item and its assignments from page data after database deletion succeeds; the item is hidden while the request runs.
 
 **4.7 Drop answers that arrive for an old input.** Set an ignore flag in the effect's cleanup ([Render Loop][loop]). ✅ Every loader does this, but it is called `active` in some files and `cancelled` in others. It disappears into the hook in [§5.1](#51-every-page-that-loads-data-uses-one-hook).
 
@@ -276,7 +276,7 @@ const { dbObject: calendarData, loading, error, reload } =
 
 Ours goes a little further than the sketch. It takes a list of keys instead of one id, because My Day reloads when the family or the member changes. It takes a starting value, so Calendar and All Tasks, which read their lists on every render (also while loading and after a failure), need no null checks. It also takes the page's own text for an error that has no message. It reads `load` and that text through `useEffectEvent`, so they aren't dependencies and lint stays clean. The price is that lint can no longer check `load`: every value it reads that can change must be in the keys.
 
-The course says "write the specific hook first", and staying with specific hooks is "a fine choice" ([Custom Hooks][custom]). So a `useToday(family, member)` that wraps the generic hook together with Today's save, tick and undo handlers is also fine.
+The course says "write the specific hook first", and staying with specific hooks is "a fine choice" ([Custom Hooks][custom]). So a `useToday(family, member)` that wraps the generic hook together with Today's save, tick and delete handlers is also fine.
 
 ### 5.2 Rules for every custom hook
 *Source:* [Custom Hooks][custom], [Hooks][hooks].
@@ -287,13 +287,13 @@ The course says "write the specific hook first", and staying with specific hooks
 - It receives *a function to call later*: `() => loadList(id)`, not `loadList(id)`.
 
 ### 5.3 An effect that starts something also stops it
-This covers timers, event listeners, subscriptions and observers. Never leave out the dependency array: an effect without one is "the fastest way to run out of cloud credits" ([useEffect Against a Live Backend][live], [Efficient Communication][eff]). ✅ `FamilyDayCalendar` disconnects its `ResizeObserver`. ✅ `watchWallDisplay` clears its timers and listeners. ✅ `TodayPage` flushes the pending delete when the page closes.
+This covers timers, event listeners, subscriptions and observers. Never leave out the dependency array: an effect without one is "the fastest way to run out of cloud credits" ([useEffect Against a Live Backend][live], [Efficient Communication][eff]). ✅ `FamilyDayCalendar` disconnects its `ResizeObserver`. ✅ `watchWallDisplay` clears its timers and listeners.
 
 **5.4 Effects are for the outside world, not for computing values** ([useEffect][effect]) ✅. Never write `useEffect(async () => …)`; declare the async function inside the effect ✅ ([Replacing localStorage][parse]). StrictMode is on, so effects must survive running twice ✅ ([useEffect][effect]).
 
 **5.5 Put tricky plumbing in a hook.** "The tricky part has one home" ([useRef][ref]).
 - `watchWallDisplay` touches `document` and `window`, so it isn't a service. Wrap it as `hooks/useWallDisplayData.js`.
-- `createPendingDelete`, which `TodayPage` keeps in a `useState` initializer, becomes `hooks/useUndoableDelete.js`.
+- `useItemDelete` shares immediate deletion, page data cleanup and deletion progress across My Day, Calendar and All Tasks.
 - Poll only screens that show shared data, only while they are open, and every few seconds or more. Start with polling and move to push only when users would notice the delay ✅ ([Efficient Communication][eff]).
 
 ---
@@ -467,7 +467,7 @@ Move it into the theme (`MuiButtonBase` / `.Mui-focusVisible`). That removes the
 - PascalCase for components and their files.
 - camelCase for variables, functions, props and parameters.
 - *House rule:* UPPER_SNAKE_CASE for fixed values at module level.
-  - ⚠️ Mixed today: `URGENT_WITHIN_HOURS`, `UNDO_SECONDS` and `PIXELS_PER_MINUTE` are upper case, while `barHeight` (`NavigationBar.jsx:41`) and `minTouchTarget` (`m3.js:11`) are not.
+  - ⚠️ Mixed today: `URGENT_WITHIN_HOURS` and `PIXELS_PER_MINUTE` are upper case, while `barHeight` (`NavigationBar.jsx:41`) and `minTouchTarget` (`m3.js:11`) are not.
 
 **11.2 Prefer named functions to arrow functions where you can** ([Coding Guidelines][cg]: "This increases the readability of the code"). *House rule:* components and top-level functions are `function` declarations. Arrow functions are fine inline: in JSX props and in `map`/`filter`/`sort`. ⚠️ Rewrite these:
 - the component `RoleLabel` (`People`);
@@ -523,7 +523,7 @@ These are the interaction-design heuristics translated into code ([Usability and
     - `memberService.js:97` mentions "the Member field avatarIcon" and the README.
   - Put the developer details in the error's `cause` and the log, and show the user what to do.
   - ⚠️ Pages also show the raw `error.message` from Parse (for example "XMLHttpRequest failed"). *House rule:* one function in `services/` turns Parse error codes into sentences in the app's words, and components show only those.
-- **User control.** Every dialog has Cancel or Back ✅. Deletes can be undone ✅ (8 s snackbar). Ask for confirmation before anything that can't be undone ([Error prevention][h-prevent]).
+- **User control.** Every dialog has Cancel or Back ✅. Task and event deletion starts immediately through `useItemDelete`, with no Undo. Ask for confirmation before anything that can't be undone ([Error prevention][h-prevent]).
 - **Consistency.** One word per concept ("Busy" vs "Private task" vs "🔒 Busy"), and the same component for the same action ([§10.6](#10-styling)).
 - **Variants, not only the happy path** ([Tasks, Lauesen][lauesen]): empty lists, a failed request, an item someone else has just changed. ✅ The partial-save handling covers many of these. [§8.2](#82-what-must-always-hold-runs-in-cloud-code) would make most of it unnecessary.
 - **Accessibility** ✅ is strong: labelled inputs, focus management, 44 px touch targets (`minTouchTarget`), `aria-*` and `role` on custom controls. **Carry every `aria-*` attribute and `role` across when you extract a component.** The accessibility audit is part of the report ([Report Structure][report]).
@@ -538,12 +538,12 @@ The order goes from the leaves inwards: the safest and most mechanical changes c
 |---|---|---|---|---|
 | 1 | Add Prettier and format everything in one commit, listed in `.git-blame-ignore-revs` | all | 11.6, 1.5 | none |
 | 2 | Delete dead code and unused files (`ItemsPage`, `NewItemForm`, `OverviewPage` and its route, `Item`, `AssignmentForm`, `AssignmentFields`, Vite assets, empty CSS, `@mui/x-scheduler`) | see §2.3 | 2.3 | low |
-| 3 | Move non-backend code from `services/` to `utilities/`, and update their imports | `services/planning/*`, `pendingDelete.js`, `avatars.js` | 2.1 | low |
+| 3 | Move non-backend code from `services/` to `utilities/`, and update their imports | `services/planning/*`, `avatars.js` | 2.1 | low |
 | 4 | ✅ Done, except `App` (see §5.1). Add `hooks/useLoadingFromDB.js`, then use it in `CalendarPage`, `FamilyPage`, `App`, `MyDayPage` and `AllTasksPage` | pages | 5.1 | low (per page) |
 | 5 | Shared building blocks: `PageHeading`, `SectionHeading`, `LoadingMessage`, `LoadError`, `FormError`, `PlainList`, `TappableCard` | components | 3.3 | low |
 | 6 | Move the focus ring and the repeated `sx` blocks into the theme or named `styled()` components | theme, calendar, items | 10.2–10.4 | low |
 | 7 | ✅ Done. Split `ItemDialog.jsx` into one component per file, plus `hooks/useItemForm.js` | items, assignments | 3.1, 2.2 | medium |
-| 8 | Today: a `useToday` hook (data, save, tick, `useUndoableDelete`). Draw the sections from `TodayPage` and remove `TodayView`'s pass-through props. Split `TodaySections.jsx` into `ItemSection`, `ItemCard` and `WallDisplaySections` | today | 3.5, 5.1, 5.5 | medium |
+| 8 | Today: a `useToday` hook (data, save, tick, `useItemDelete`). Draw the sections from `TodayPage` and remove `TodayView`'s pass-through props. Split `TodaySections.jsx` into `ItemSection`, `ItemCard` and `WallDisplaySections` | today | 3.5, 5.1, 5.5 | medium |
 | 9 | `RequireFamily` layout route, plus a layout route for the navigation bar | `App.jsx` | 9.1, 9.2 | low |
 | 10 | `utilities/dates.js`: one copy of the day boundaries, sort orders and formatters, in one locale | planning, calendar | 7.7 | medium |
 | 11 | Services: declare each class once, query only your own class, `Promise.all` in `addMember`, fewer round trips per save, user-facing error wording | services | 7.5, 7.6, 13 | medium |

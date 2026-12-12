@@ -7,12 +7,11 @@ import { useRef, useState } from "react";
 import { fullDate, startOfNextDay } from "../../services/planning/myDay.js";
 import { barHeight } from "../layout/NavigationBar.jsx";
 import ItemDialog from "../items/ItemDialog.jsx";
-import ItemDeleteSnackbar from "../items/ItemDeleteSnackbar.jsx";
 import { Section } from "../items/Section.jsx";
 
 /**
  * The My Day page as it looks: the header, the Urgent, My tasks, Not assigned, Events today and
- * Events tomorrow sections, the "+" and the Undo snackbar.
+ * Events tomorrow sections and the "+".
  * It draws what it's given; MyDayPage loads and saves the data and planMyDay (services/planning/myDay.js)
  * decides what goes where. `savingIds` are tasks whose tick is being saved; `onToggle(task, done)`
  * is called when a task is ticked or unticked.
@@ -23,13 +22,12 @@ import { Section } from "../items/Section.jsx";
  * an `item` means that item was saved after all (a new one, without its people), so the dialog goes
  * on editing it instead of adding it again. `memberId` is who is signed in.
  *
- * Delete in the dialog closes it and calls `onDeleteItem(item)`. While `pendingDelete` (an item, or
- * null) is set, a snackbar says it was deleted: Undo calls `onUndoDelete()`, and Escape calls
- * `onDeleteNow()`. The page hides that item and decides when it's really deleted.
+ * Delete in the dialog closes it and calls `onDeleteItem(item)` to start deletion immediately.
+ * The page hides the item while deleting it and shows an error if deletion fails.
  */
 export default function MyDayView({
   familyName, now, urgent, mine, unassigned = [], privateTasks = [], eventsToday, eventsTomorrow = [], members, assignments, memberId,
-  savingIds = [], error = "", onToggle, onSaveItem, pendingDelete = null, onDeleteItem, onUndoDelete, onDeleteNow,
+  savingIds = [], error = "", onToggle, onSaveItem, onDeleteItem,
 }) {
   // A new key each time it opens, so its fields start from the item again.
   const [dialog, setDialog] = useState({ key: 0, open: false, item: null });
@@ -51,7 +49,7 @@ export default function MyDayView({
   }
 
   function deleteFromDialog() {
-    // Delete can still be tapped while the dialog fades out; the item is already pending then.
+    // Ignore another Delete click while the dialog fades out.
     if (!dialog.open) return;
     setDialog((current) => ({ ...current, open: false, deleted: true }));
     onDeleteItem(dialog.item);
@@ -68,7 +66,7 @@ export default function MyDayView({
           {familyName}
         </Typography>
         <Stack direction="row" sx={{ alignItems: "baseline", justifyContent: "space-between", gap: 1, flexWrap: "wrap" }}>
-          {/* Focusable, so the focus can move here after Delete and Undo. */}
+          {/* Focusable, so the focus can move here after Delete. */}
           <Typography ref={headingRef} tabIndex={-1} variant="headlineMedium" component="h1" sx={{ outline: "none" }}>
             My Day
           </Typography>
@@ -77,17 +75,6 @@ export default function MyDayView({
           </Typography>
         </Stack>
       </Box>
-
-      {/* Right after the heading: after Delete the focus is on the heading, so Tab reaches Undo next. */}
-      <ItemDeleteSnackbar
-        pendingDelete={pendingDelete}
-        onUndo={onUndoDelete}
-        onDeleteNow={onDeleteNow}
-        headingRef={headingRef}
-        dialogOpen={dialog.open}
-        // Above the "+" (56px high, 16px above the navigation bar), with 16px between them.
-        bottom={88}
-      />
 
       {error && (
         <Typography role="alert" variant="bodyMedium" sx={{ color: "error.main", mb: 2 }}>
