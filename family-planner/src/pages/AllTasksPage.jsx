@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import MemberTaskFilter from "../components/items/MemberTaskFilter.jsx";
 import ItemDeleteSnackbar from "../components/items/ItemDeleteSnackbar.jsx";
@@ -7,6 +8,7 @@ import ItemDialog from "../components/items/ItemDialog.jsx";
 import { Section } from "../components/items/Section.jsx";
 import UpdatesBar from "../components/shared/UpdatesBar.jsx";
 import useFamilyPolling from "../hooks/useFamilyPolling.js";
+import useLoadingFromDB from "../hooks/useLoadingFromDB.js";
 import useTaskCompletion from "../hooks/useTaskCompletion.js";
 import useUndoableDelete from "../hooks/useUndoableDelete.js";
 import { loadFamilyData } from "../services/family/familyDataService.js";
@@ -15,13 +17,16 @@ import { byDue } from "../services/planning/myDay.js";
 import { mergeSavedItem } from "../utilities/mergeSavedItem.js";
 
 export default function AllTasksPage({ family, member }) {
-  const [taskData, setTaskData] = useState({
-    items: [],
-    members: [],
-    assignments: [],
+  const {
+    dbObject: taskData,
+    setDbObject: setTaskData,
+    loading,
+    error,
+    reload,
+  } = useLoadingFromDB(() => loadFamilyData(family), [family.id], {
+    initial: { items: [], members: [], assignments: [] },
+    fallbackError: "Could not load tasks",
   });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [now] = useState(() => new Date());
   const [saveError, setSaveError] = useState("");
   // null means everyone; an array means only those members' tasks.
@@ -38,33 +43,6 @@ export default function AllTasksPage({ family, member }) {
     busy: savingIds.length > 0 || deletingIds.length > 0,
     onData: setTaskData,
   });
-
-  useEffect(() => {
-    let active = true;
-
-    async function load() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const loaded = await loadFamilyData(family);
-
-        if (active) setTaskData(loaded);
-      } catch (error) {
-        if (active) {
-          setError(error.message || "Could not load tasks");
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-
-    load();
-
-    return () => {
-      active = false;
-    };
-  }, [family]);
 
   function handleEdit(item) {
     if (item.isPrivatePlaceholder) return;
@@ -183,7 +161,12 @@ export default function AllTasksPage({ family, member }) {
       {loading ? (
         <Typography role="status">Loading tasks</Typography>
       ) : error ? (
-        <Typography role="alert">{error}</Typography>
+        <>
+          <Typography role="alert" sx={{ mb: 1 }}>{error}</Typography>
+          <Button type="button" variant="outlined" onClick={reload}>
+            Try again
+          </Button>
+        </>
       ) : (
         <Section
           title="Family tasks"

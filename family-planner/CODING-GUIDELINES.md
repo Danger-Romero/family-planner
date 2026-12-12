@@ -7,7 +7,7 @@ These guidelines turn the material from *Technical Interaction Design* (the lect
 
 Every rule names the note it comes from, so you can defend it at the exam. It also says where our code stands today. The audit was made on `development` at `9487ac1` (4 Dec 2026), when `npm run lint` reported nothing.
 
-**Naming update:** The personal Today page is now **My Day**: `TodayPage` → `MyDayPage`, `TodayView` → `MyDayView`, `components/today/` → `components/myDay/`, `services/planning/today.js` → `services/planning/myDay.js`, and `planToday` → `planMyDay`. The audit below keeps the names from the audited commit.
+**Naming update:** The personal Today page is now **My Day**: `TodayPage` → `MyDayPage`, `TodayView` → `MyDayView`, `components/today/` → `components/myDay/`, `services/planning/today.js` → `services/planning/myDay.js`, and `planToday` → `planMyDay`. The Plan Week page is now **All Tasks**: `PlanWeekPage` → `AllTasksPage`. The audit below keeps the names from the audited commit.
 
 | Mark | Meaning |
 |---|---|
@@ -222,12 +222,9 @@ Cut, list what it used, leave the state where it was, leave the `key` at the cal
 ### 5.1 Every page that loads data uses one hook
 "Every page that loads something repeats the same lines … Moving state out of a component needs a hook" ([Custom Hooks][custom]).
 
-❌ The same 20–25-line `useEffect`, with loading, error, ignore flag and reload counter, is copied six times:
-- `App.jsx:31`
-- `pages/TodayPage.jsx:103`
-- `pages/CalendarPage.jsx:29`
-- `pages/FamilyPage.jsx:33`
-- the dead `pages/OverviewPage.jsx` and `pages/ItemsPage.jsx`
+✅ `hooks/useLoadingFromDB.js` replaces the copied 20–25-line `useEffect` (loading, error, ignore flag and reload counter) in `CalendarPage`, `AllTasksPage`, `MyDayPage` and `FamilyPage`.
+- ⚠️ `App.jsx` keeps its own. Its loader signs out a login that has expired, three other handlers also set the member and family, and it turns loading on by hand at sign-in so the old screen doesn't flash. Bending the hook to fit would make it bigger and harder to explain.
+- The dead `pages/ItemsPage.jsx` keeps its copy until row 2 deletes it.
 
 Write it once. The hook below is the course's `useLoadingFromDB` with two changes. It adds the ignore flag from [Render Loop][loop]. It also returns `setDbObject`, because Today and Family change their data after a save.
 
@@ -276,6 +273,8 @@ export function useLoadingFromDB(dbLoaderFunction, dbObjectId) {
 const { dbObject: calendarData, loading, error, reload } =
   useLoadingFromDB(() => loadFamilyData(family), family.id);
 ```
+
+Ours goes a little further than the sketch. It takes a list of keys instead of one id, because My Day reloads when the family or the member changes. It takes a starting value, so Calendar and All Tasks, which read their lists on every render (also while loading and after a failure), need no null checks. It also takes the page's own text for an error that has no message. It reads `load` and that text through `useEffectEvent`, so they aren't dependencies and lint stays clean. The price is that lint can no longer check `load`: every value it reads that can change must be in the keys.
 
 The course says "write the specific hook first", and staying with specific hooks is "a fine choice" ([Custom Hooks][custom]). So a `useToday(family, member)` that wraps the generic hook together with Today's save, tick and undo handlers is also fine.
 
@@ -540,7 +539,7 @@ The order goes from the leaves inwards: the safest and most mechanical changes c
 | 1 | Add Prettier and format everything in one commit, listed in `.git-blame-ignore-revs` | all | 11.6, 1.5 | none |
 | 2 | Delete dead code and unused files (`ItemsPage`, `NewItemForm`, `OverviewPage` and its route, `Item`, `AssignmentForm`, `AssignmentFields`, Vite assets, empty CSS, `@mui/x-scheduler`) | see §2.3 | 2.3 | low |
 | 3 | Move non-backend code from `services/` to `utilities/`, and update their imports | `services/planning/*`, `pendingDelete.js`, `avatars.js` | 2.1 | low |
-| 4 | Add `hooks/useLoadingFromDB.js`, then use it in `CalendarPage`, `FamilyPage`, `App` and `TodayPage` | pages | 5.1 | low (per page) |
+| 4 | ✅ Done, except `App` (see §5.1). Add `hooks/useLoadingFromDB.js`, then use it in `CalendarPage`, `FamilyPage`, `App`, `MyDayPage` and `AllTasksPage` | pages | 5.1 | low (per page) |
 | 5 | Shared building blocks: `PageHeading`, `SectionHeading`, `LoadingMessage`, `LoadError`, `FormError`, `PlainList`, `TappableCard` | components | 3.3 | low |
 | 6 | Move the focus ring and the repeated `sx` blocks into the theme or named `styled()` components | theme, calendar, items | 10.2–10.4 | low |
 | 7 | ✅ Done. Split `ItemDialog.jsx` into one component per file, plus `hooks/useItemForm.js` | items, assignments | 3.1, 2.2 | medium |
@@ -552,6 +551,7 @@ The order goes from the leaves inwards: the safest and most mechanical changes c
 | 13 | Cloud Code in `backend/cloud/main.js`: `beforeSave("Item")` privacy rule, `beforeDelete("Item")` cascade, busy blocks in `afterSave`, title limit | new `backend/` | 8.2, 8.6 | high: decide as a group |
 | 14 | Family role instead of per-member ACLs, with a migration of existing rows | services, backend | 8.3 | high: decide as a group |
 | 15 | Before hand-in: build Plan Week or remove its tab, unify button styles and wording | nav, forms | 2.3, 10.6 | low |
+| 16 | A `useFamilyData(family)` hook for My Day, Calendar and All Tasks: load with `useLoadingFromDB` and check for changes with `useFamilyPolling` in one call | pages, hooks | 5.1, 5.5 | low |
 
 ---
 
