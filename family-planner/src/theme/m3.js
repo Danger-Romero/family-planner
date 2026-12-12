@@ -91,7 +91,7 @@ export function typescale(role) {
  */
 
 /** The M3 Expressive motion scheme. "Spatial" springs move things, "effects" springs fade colors. */
-export const springs = {
+const springs = {
   fastSpatial: { damping: 0.6, stiffness: 800 },
   defaultSpatial: { damping: 0.8, stiffness: 380 },
   slowSpatial: { damping: 0.8, stiffness: 200 },
@@ -106,7 +106,7 @@ export const springs = {
  * @param {Spring} spring
  * @returns {Motion}
  */
-export function springToCss({ damping, stiffness }) {
+function springToCss({ damping, stiffness }) {
   const omega = Math.sqrt(stiffness);
   const position = (t) => {
     if (damping >= 1) return 1 - (1 + omega * t) * Math.exp(-omega * t);

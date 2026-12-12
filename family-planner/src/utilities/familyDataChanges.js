@@ -8,7 +8,7 @@ function asSet(list = []) {
 }
 
 /** Whether two family datasets have the same items, members and assignments. */
-export function sameFamilyData(first, second) {
+function sameFamilyData(first, second) {
   return parts.every((part) => asSet(first[part]) === asSet(second[part]));
 }
 
