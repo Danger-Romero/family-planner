@@ -5,13 +5,12 @@ import Typography from "@mui/material/Typography";
 import CalendarDateSelector from "../components/calendar/CalendarDateSelector.jsx";
 import CalendarTaskList from "../components/calendar/CalendarTaskList.jsx";
 import FamilyDayCalendar from "../components/calendar/FamilyDayCalendar.jsx";
-import ItemDeleteSnackbar from "../components/items/ItemDeleteSnackbar.jsx";
 import ItemDialog from "../components/items/ItemDialog.jsx";
 import UpdatesBar from "../components/shared/UpdatesBar.jsx";
 import useFamilyPolling from "../hooks/useFamilyPolling.js";
 import useLoadingFromDB from "../hooks/useLoadingFromDB.js";
 import useTaskCompletion from "../hooks/useTaskCompletion.js";
-import useUndoableDelete from "../hooks/useUndoableDelete.js";
+import useItemDelete from "../hooks/useItemDelete.js";
 import {
   buildMemberCalendars,
   isOnDate,
@@ -43,8 +42,7 @@ export default function CalendarPage({ family, member }) {
   });
   const [saveError, setSaveError] = useState("");
   const { savingIds, handleToggle } = useTaskCompletion(setCalendarData, setSaveError);
-  const undoableDelete = useUndoableDelete(setCalendarData, setSaveError);
-  const { pendingItem, deletingIds } = undoableDelete;
+  const { deletingIds, handleDelete: handleDeleteItem } = useItemDelete(setCalendarData, setSaveError);
   const polling = useFamilyPolling({
     load: () => loadFamilyData(family),
     data: calendarData,
@@ -101,11 +99,11 @@ export default function CalendarPage({ family, member }) {
   function handleDelete() {
     if (!dialog.open) return;
     handleClose();
-    undoableDelete.start(dialog.item);
+    handleDeleteItem(dialog.item);
   }
 
   const visibleItems = calendarData.items.filter(
-    (item) => item.id !== pendingItem?.id && !deletingIds.includes(item.id),
+    (item) => !deletingIds.includes(item.id),
   );
   const visibleTasks = visibleItems
     .filter((item) => item.kind === "task" && isOnDate(item, selectedDate))
@@ -136,18 +134,9 @@ export default function CalendarPage({ family, member }) {
         Calendar
       </Typography>
 
-      <ItemDeleteSnackbar
-        pendingDelete={pendingItem}
-        onUndo={undoableDelete.undo}
-        onDeleteNow={undoableDelete.flush}
-        headingRef={headingRef}
-        dialogOpen={dialog.open}
-      />
-
       <UpdatesBar
         paused={polling.paused}
         error={polling.pollError}
-        hidden={Boolean(pendingItem)}
         onUpdate={polling.resume}
       />
 
