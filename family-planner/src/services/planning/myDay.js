@@ -30,7 +30,7 @@ export const clockTime = (date) =>
   `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
 /** "Wed 21 Oct" */
-export const dayLabel = (date) =>
+const dayLabel = (date) =>
   date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
 /** "Mon 19 October", for the page header. */

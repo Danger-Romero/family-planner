@@ -1,7 +1,7 @@
 // How often an open page checks for other family members' changes, and how long it keeps checking
 // without anyone using it. Each check costs at least 4 of the backend's 25,000 monthly requests.
-export const POLL_INTERVAL = 15_000;
-export const IDLE_AFTER = 5 * 60_000;
+const POLL_INTERVAL = 15_000;
+const IDLE_AFTER = 5 * 60_000;
 
 // Using the page: anything that shows someone is there. Scrolling by hand starts with one of these
 // (wheel, touch, keys, or a press on the scrollbar). The scroll event itself isn't used: the browser
