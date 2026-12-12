@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
@@ -9,6 +9,7 @@ import ItemDeleteSnackbar from "../components/items/ItemDeleteSnackbar.jsx";
 import ItemDialog from "../components/items/ItemDialog.jsx";
 import UpdatesBar from "../components/shared/UpdatesBar.jsx";
 import useFamilyPolling from "../hooks/useFamilyPolling.js";
+import useLoadingFromDB from "../hooks/useLoadingFromDB.js";
 import useTaskCompletion from "../hooks/useTaskCompletion.js";
 import useUndoableDelete from "../hooks/useUndoableDelete.js";
 import {
@@ -30,14 +31,16 @@ export default function CalendarPage({ family, member }) {
   );
 
   const [selectedDate, setSelectedDate] = useState(() => days[0]);
-  const [calendarData, setCalendarData] = useState({
-    items: [],
-    members: [],
-    assignments: [],
+  const {
+    dbObject: calendarData,
+    setDbObject: setCalendarData,
+    loading,
+    error,
+    reload,
+  } = useLoadingFromDB(() => loadFamilyData(family), [family.id], {
+    initial: { items: [], members: [], assignments: [] },
+    fallbackError: "Could not load the calendar.",
   });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [reload, setReload] = useState(0);
   const [saveError, setSaveError] = useState("");
   const { savingIds, handleToggle } = useTaskCompletion(setCalendarData, setSaveError);
   const undoableDelete = useUndoableDelete(setCalendarData, setSaveError);
@@ -51,33 +54,6 @@ export default function CalendarPage({ family, member }) {
   });
   const headingRef = useRef(null);
   const [dialog, setDialog] = useState({ key: 0, open: false, item: null });
-
-  useEffect(() => {
-    let active = true;
-
-    async function load() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const loadedCalendarData = await loadFamilyData(family);
-
-        if (active) setCalendarData(loadedCalendarData);
-      } catch (error) {
-        if (active) {
-          setError(error.message || "Could not load the calendar.");
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-
-    load();
-
-    return () => {
-      active = false;
-    };
-  }, [family, reload]);
 
   function handleEdit(item) {
     if (item.isPrivatePlaceholder) return;
@@ -197,7 +173,7 @@ export default function CalendarPage({ family, member }) {
           <Button
             type="button"
             variant="outlined"
-            onClick={() => setReload((current) => current + 1)}
+            onClick={reload}
           >
             Try again
           </Button>
