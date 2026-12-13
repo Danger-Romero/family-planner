@@ -3,11 +3,11 @@
  * yet the M3 text field (shape, sizes and type are still MUI's).
  *
  * MUI draws the outline in black or white at 23% depending on the palette's mode. Our palette is
- * always "light" (the tokens switch the themes, not MUI), so in the dark themes the outline was
+ * always "light" (the tokens switch the themes, not MUI), so in the dark theme the outline was
  * almost invisible. At rest it is now `outline`, as in M3. Hover (`on-surface`), focus (`primary`),
  * error and disabled already come from the palette.
  *
- * In the dark themes the browser's own date and time pickers (`type="datetime-local"`) are dark too.
+ * In the dark theme the browser's own date and time pickers (`type="datetime-local"`) are dark too.
  */
 import { scheme } from '../m3';
 
