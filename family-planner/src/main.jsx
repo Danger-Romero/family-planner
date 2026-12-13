@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "@mui/material/styles";
 import GlobalStyles from "@mui/material/GlobalStyles";
-import "./tokens/generated/tokens.css";
+import "./tokens/tokens.css";
 import { theme } from "./theme";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
