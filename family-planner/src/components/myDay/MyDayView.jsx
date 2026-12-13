@@ -1,12 +1,10 @@
-import AddIcon from "@mui/icons-material/Add";
 import Box from "@mui/material/Box";
-import Fab from "@mui/material/Fab";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useRef, useState } from "react";
 import { fullDate, startOfNextDay } from "../../services/planning/myDay.js";
-import { barHeight } from "../layout/NavigationBar.jsx";
 import ItemDialog from "../items/ItemDialog.jsx";
+import AddItemFab, { fabClearance } from "../shared/AddItemFab.jsx";
 import { Section } from "../items/Section.jsx";
 
 /**
@@ -60,7 +58,7 @@ export default function MyDayView({
 
   return (
     // The bottom padding keeps the last card clear of the "+".
-    <Box sx={{ maxWidth: 600, mx: "auto", px: 2, pt: 2, pb: 11 }}>
+    <Box sx={{ maxWidth: 600, mx: "auto", px: 2, pt: 2, pb: `${fabClearance}px` }}>
       <Box component="header" sx={{ mb: 2 }}>
         <Typography variant="bodyMedium" sx={{ color: "text.secondary" }}>
           {familyName}
@@ -90,13 +88,7 @@ export default function MyDayView({
       <Section title="Events tomorrow" items={eventsTomorrow} cards={{ ...cards, day: startOfNextDay(now) }} />
 
 
-      <Fab
-        aria-label="New task or event"
-        onClick={() => openDialog(null)}
-        sx={{ position: "fixed", right: 16, bottom: `calc(${barHeight}px + env(safe-area-inset-bottom) + 16px)` }}
-      >
-        <AddIcon />
-      </Fab>
+      <AddItemFab onClick={() => openDialog(null)} />
 
       <ItemDialog
         key={dialog.key}
