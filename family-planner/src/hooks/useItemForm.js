@@ -6,13 +6,14 @@ import {
 
 /**
  * The item dialog's form: its fields, the buttons that add and remove the optional ones, and saving.
- * The fields start from `item` (null when adding) and `assignments` when the dialog is mounted.
+ * The fields start from `item` (null when adding, then from `newItemValues`; see initialItemFields)
+ * and `assignments` when the dialog is mounted.
  * `handleSubmit` checks the fields, then calls `onSave(values)` with the values from readItemForm
  * and waits for it; if it throws, `error` says why. A task's fields are in `task`, an event's in
  * `event`, and both share one `dateRef`.
  */
-export default function useItemForm({ item, assignments, memberId, onSave }) {
-  const [initial] = useState(() => initialItemFields(item));
+export default function useItemForm({ item, assignments, memberId, onSave, newItemValues }) {
+  const [initial] = useState(() => initialItemFields(item, newItemValues));
   const [kind, setKind] = useState(initial.kind);
   const [title, setTitle] = useState(initial.title);
   const [date, setDate] = useState(initial.date);

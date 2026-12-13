@@ -68,10 +68,12 @@ export function buildMemberCalendars({ items, members, assignments }, selectedDa
       if (item.isPrivatePlaceholder) {
         event.isPrivatePlaceholder = true;
         event.memberIds = item.memberIds;
-      } else if (item.visibility === "onlyMe") {
-        const assignedMembers = assignments.filter((row) => row.item === item.id).map((row) => row.member);
-        event.memberIds = assignedMembers.length ? assignedMembers : [item.createdBy];
+        return event;
       }
+      const assignedMembers = assignments.filter((row) => row.item === item.id).map((row) => row.member);
+      // An event nobody is involved in goes in its creator's column, so it doesn't disappear.
+      if (!assignedMembers.length) event.memberIds = [item.createdBy];
+      else if (item.visibility === "onlyMe") event.memberIds = assignedMembers;
       return event;
     });
 

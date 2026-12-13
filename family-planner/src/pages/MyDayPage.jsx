@@ -3,6 +3,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import MyDayView from "../components/myDay/MyDayView.jsx";
+import { fabClearance } from "../components/shared/AddItemFab.jsx";
 import UpdatesBar from "../components/shared/UpdatesBar.jsx";
 import useFamilyPolling from "../hooks/useFamilyPolling.js";
 import useLoadingFromDB from "../hooks/useLoadingFromDB.js";
@@ -150,7 +151,7 @@ export default function MyDayPage({ family, member }) {
         error={polling.pollError}
         onUpdate={polling.resume}
         // Above the "+".
-        bottom={88}
+        bottom={fabClearance}
       />
     </>
   );

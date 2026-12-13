@@ -13,14 +13,17 @@ import ItemForm from "./ItemForm.jsx";
  * The dialog for adding or changing a task or an event, and choosing who is involved. It reads `item`
  * and `assignments` only when it mounts, so give it a new `key` each time it opens. Closing it after
  * a save or a delete is up to the parent.
+ * `newItemValues` ({ kind, date }) starts a new item as that kind on that day; it's ignored when
+ * editing, and read only on mount too.
  */
 export default function ItemDialog({
   open, item = null, members = [], assignments = [], memberId, onSave, onClose, onDelete, onExited,
+  newItemValues,
 }) {
   const titleId = useId();
   const fullScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"), { noSsr: true });
 
-  const form = useItemForm({ item, assignments, memberId, onSave });
+  const form = useItemForm({ item, assignments, memberId, onSave, newItemValues });
   const { heading, roles, setRoles, saving, handleSubmit } = form;
 
   // "Who is involved?" edits a copy of `roles`, kept with Done.
