@@ -17,7 +17,7 @@ import TaskAltOutlinedIcon from '@mui/icons-material/TaskAltOutlined';
 import BottomNavigation from '@mui/material/BottomNavigation';
 import BottomNavigationAction from '@mui/material/BottomNavigationAction';
 import { styled } from '@mui/material/styles';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import { motion, scheme, stateLayer, transition, typescale } from '../../theme/m3';
 
 const destinations = [
