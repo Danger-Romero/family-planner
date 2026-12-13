@@ -21,7 +21,7 @@ export default function ItemDialog({
   const fullScreen = useMediaQuery((theme) => theme.breakpoints.down("sm"), { noSsr: true });
 
   const form = useItemForm({ item, assignments, memberId, onSave });
-  const { heading, title, roles, setRoles, saving, handleSubmit } = form;
+  const { heading, roles, setRoles, saving, handleSubmit } = form;
 
   // "Who is involved?" edits a copy of `roles`, kept with Done.
   const [picking, setPicking] = useState(null);
@@ -42,7 +42,8 @@ export default function ItemDialog({
 
   const cancelButton = <Button variant="text" onClick={onClose} disabled={saving}>Cancel</Button>;
   // Save and Done have their own keys: otherwise React reuses Done as this submit button, and Done saves too.
-  const saveButton = <Button key="save" type="submit" variant="contained" disabled={saving || !title.trim()}>Save</Button>;
+  // Save stays enabled without a title: Tab still reaches it, and Save or Enter says what's missing.
+  const saveButton = <Button key="save" type="submit" variant="contained" disabled={saving}>Save</Button>;
   const backButton = (
     <Button variant="text" startIcon={<ChevronLeft />} onClick={() => showPicker(null)}>
       Back
