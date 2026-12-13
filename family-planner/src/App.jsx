@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { Link, Navigate, Route, Routes, useMatch, useNavigate } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useMatch, useNavigate } from "react-router";
 import NavigationBar from "./components/layout/NavigationBar.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import CalendarPage from "./pages/CalendarPage.jsx";
