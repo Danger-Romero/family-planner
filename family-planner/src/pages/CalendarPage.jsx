@@ -6,6 +6,7 @@ import CalendarDateSelector from "../components/calendar/CalendarDateSelector.js
 import CalendarTaskList from "../components/calendar/CalendarTaskList.jsx";
 import FamilyDayCalendar from "../components/calendar/FamilyDayCalendar.jsx";
 import ItemDialog from "../components/items/ItemDialog.jsx";
+import AddItemFab, { fabClearance } from "../components/shared/AddItemFab.jsx";
 import UpdatesBar from "../components/shared/UpdatesBar.jsx";
 import useFamilyPolling from "../hooks/useFamilyPolling.js";
 import useLoadingFromDB from "../hooks/useLoadingFromDB.js";
@@ -59,6 +60,10 @@ export default function CalendarPage({ family, member }) {
     if (item.isPrivatePlaceholder) return;
     // A new key resets the form's fields, even when reopening the same item.
     setDialog((current) => ({ key: current.key + 1, open: true, item }));
+  }
+
+  function handleAdd() {
+    setDialog((current) => ({ key: current.key + 1, open: true, item: null }));
   }
 
   function handleEditEvent(eventId) {
@@ -118,14 +123,16 @@ export default function CalendarPage({ family, member }) {
 
   function handleDialogExited() {
     // An event's Go to event button is gone; a task card can disappear after deleting or moving it.
-    if (!visibleTasks.some((task) => task.id === dialog.item?.id)) {
+    // After adding an item, the focus goes back to the "+".
+    if (dialog.item && !visibleTasks.some((task) => task.id === dialog.item.id)) {
       headingRef.current?.focus({ preventScroll: true });
     }
   }
 
   return (
-    // The same centred column as the other pages. Its padding is the space above the heading.
-    <Box sx={{ maxWidth: 600, mx: "auto", p: 2 }}>
+    // The same centred column as the other pages. Its padding is the space above the heading; the
+    // bottom padding keeps the last task clear of the "+".
+    <Box sx={{ maxWidth: 600, mx: "auto", p: 2, pb: `${fabClearance}px` }}>
       <Typography
         component="h1"
         variant="headlineMedium"
@@ -140,6 +147,8 @@ export default function CalendarPage({ family, member }) {
         paused={polling.paused}
         error={polling.pollError}
         onUpdate={polling.resume}
+        // Above the "+".
+        bottom={fabClearance}
       />
 
       {saveError && <p role="alert">{saveError}</p>}
@@ -204,10 +213,14 @@ export default function CalendarPage({ family, member }) {
         </>
       )}
 
+      {!loading && !error && <AddItemFab onClick={handleAdd} />}
+
       <ItemDialog
         key={dialog.key}
         open={dialog.open}
         item={dialog.item}
+        // A new item starts as an event on the day being looked at.
+        newItemValues={{ kind: "event", date: selectedDate }}
         members={calendarData.members}
         assignments={
           dialog.item
