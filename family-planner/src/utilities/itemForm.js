@@ -9,19 +9,25 @@ export const ROLE_AVATAR_VARIANT = { responsible: undefined, attending: "outline
 
 /**
  * The item dialog's fields when it opens, from `item` (null when adding). `taskDate`, `time` and
- * `ends` are optional: null when removed, "" when shown but empty.
+ * `ends` are optional: null when removed, "" when shown but empty. A new item starts as
+ * `newItemValues.kind` and, with `newItemValues.date`, on that day both as an event and as a task
+ * (without a time). They're ignored when there is an `item`.
  */
-export function initialItemFields(item) {
+export function initialItemFields(item, newItemValues = {}) {
+  // Only a new item starts from newItemValues.
+  const start = item ? {} : newItemValues;
   // Keep the task's optional deadline separate from the event's default date.
   const isDatedTask = item?.kind === "task" && Boolean(item.dueAt);
   const isTimedEvent = item?.kind === "event" && !item.allDay;
   let ends = "13:30";
   if (isTimedEvent) ends = item.endsAt ? timeInput(item.endsAt) : null;
+  let taskDate = start.date ? dateInput(start.date) : null;
+  if (isDatedTask) taskDate = dateInput(item.dueAt);
   return {
-    kind: item?.kind ?? "task",
+    kind: item?.kind ?? start.kind ?? "task",
     title: item?.title ?? "",
-    date: dateInput(item?.startsAt),
-    taskDate: isDatedTask ? dateInput(item.dueAt) : null,
+    date: dateInput(item?.startsAt ?? start.date),
+    taskDate,
     time: isDatedTask ? timeInput(item.dueAt) : null,
     // Real values let native time inputs keep the minutes when only the hour is changed.
     starts: isTimedEvent ? timeInput(item.startsAt) : "12:30",
