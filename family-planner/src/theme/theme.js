@@ -14,13 +14,10 @@ import { avatarOverrides } from './components/avatar';
 import { buttonOverrides } from './components/button';
 import {
   cardActionAreaOverrides,
-  cardActionsOverrides,
   cardContentOverrides,
-  cardHeaderOverrides,
   cardOverrides,
 } from './components/card';
 import { checkboxOverrides } from './components/checkbox';
-import { chipOverrides } from './components/chip';
 import { fabOverrides } from './components/fab';
 import { switchOverrides } from './components/switch';
 import { outlinedInputOverrides } from './components/textField';
@@ -113,11 +110,8 @@ export const theme = createTheme({
     MuiButton: buttonOverrides,
     MuiCard: cardOverrides,
     MuiCardContent: cardContentOverrides,
-    MuiCardHeader: cardHeaderOverrides,
-    MuiCardActions: cardActionsOverrides,
     MuiCardActionArea: cardActionAreaOverrides,
     MuiCheckbox: checkboxOverrides,
-    MuiChip: chipOverrides,
     MuiFab: fabOverrides,
     MuiAvatar: avatarOverrides,
     MuiOutlinedInput: outlinedInputOverrides,

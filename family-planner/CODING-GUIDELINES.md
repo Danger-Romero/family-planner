@@ -96,7 +96,7 @@ src/
 - `components/assignments/People.jsx` defines `RoleLabel`.
 
 ### 2.3 Delete code nobody runs
-"Remove unused code and props" ([More Clean Code][clean]). A small app built well beats a big one built roughly ([Project Collaboration][collab]). ❌ Nothing below is reachable from the navigation:
+"Remove unused code and props" ([More Clean Code][clean]). A small app built well beats a big one built roughly ([Project Collaboration][collab]). ✅ Done: all of it has been removed. None of it was reachable from the navigation:
 
 | File | Why it is dead |
 |---|---|
@@ -427,7 +427,7 @@ export default function RequireFamily({ family }) {
 
 **10.1 Colours and type come only from the theme and tokens** ✅. "Do not hardcode colors ad hoc" ([Coding Guidelines][cg]). There is not a single hex value in the components: `tokens.css` holds the colours from our Figma design and is read through `scheme()`. Keep it that way.
 
-**10.2 How a component looks everywhere belongs in the theme** ✅. There are overrides for buttons, cards, chips, checkboxes, the FAB and others in `theme/components/`.
+**10.2 How a component looks everywhere belongs in the theme** ✅. There are overrides for buttons, cards, checkboxes, the FAB and others in `theme/components/`.
 
 ❌ **The keyboard focus ring is written by hand in eight places, in two colours.**
 - `primary.main`: `CalendarMemberColumn`, `CalendarEventTile`, `CalendarEventsPanel`, `FamilyDayCalendar`, `WallDisplayPage`
@@ -537,7 +537,7 @@ The order goes from the leaves inwards: the safest and most mechanical changes c
 | # | Change | Files | § | Risk |
 |---|---|---|---|---|
 | 1 | Add Prettier and format everything in one commit, listed in `.git-blame-ignore-revs` | all | 11.6, 1.5 | none |
-| 2 | Delete dead code and unused files (`ItemsPage`, `NewItemForm`, `OverviewPage` and its route, `Item`, `AssignmentForm`, `AssignmentFields`, Vite assets, empty CSS, `@mui/x-scheduler`) | see §2.3 | 2.3 | low |
+| 2 | ✅ Done. Delete dead code and unused files (`ItemsPage`, `NewItemForm`, `OverviewPage` and its route, `Item`, `AssignmentForm`, `AssignmentFields`, Vite assets, empty CSS, `@mui/x-scheduler`) | see §2.3 | 2.3 | low |
 | 3 | Move non-backend code from `services/` to `utilities/`, and update their imports | `services/planning/*`, `avatars.js` | 2.1 | low |
 | 4 | ✅ Done, except `App` (see §5.1). Add `hooks/useLoadingFromDB.js`, then use it in `CalendarPage`, `FamilyPage`, `App`, `MyDayPage` and `AllTasksPage` | pages | 5.1 | low (per page) |
 | 5 | Shared building blocks: `PageHeading`, `SectionHeading`, `LoadingMessage`, `LoadError`, `FormError`, `PlainList`, `TappableCard` | components | 3.3 | low |
