@@ -20,6 +20,8 @@ import { saveItemToDatabase } from "../services/items/saveItemToDatabase.js";
 import { mergeSavedItem } from "../utilities/mergeSavedItem.js";
 
 export default function CalendarPage({ family, member }) {
+  // State without a setter: the days are fixed when the page opens. A plain const would be
+  // recomputed on every render and shift after midnight while selectedDate stayed behind.
   const [days] = useState(() =>
     Array.from({ length: 4 }, (_, index) => {
       const date = new Date();
