@@ -126,22 +126,3 @@ export const cardContentOverrides = {
     root: { padding: 16, '&:last-child': { paddingBottom: 16 } },
   },
 };
-
-/** The `MuiCardHeader` entry: title in title-medium, subheader in body-medium. */
-export const cardHeaderOverrides = {
-  defaultProps: {
-    slotProps: { title: { variant: 'titleMedium' }, subheader: { variant: 'bodyMedium' } },
-  },
-  styleOverrides: {
-    root: { padding: 16 },
-    subheader: { color: scheme('on-surface-variant') },
-  },
-};
-
-/** The `MuiCardActions` entry: 16px around the buttons, 8px between them. */
-export const cardActionsOverrides = {
-  defaultProps: { disableSpacing: true },
-  styleOverrides: {
-    root: { padding: 16, gap: 8 },
-  },
-};
