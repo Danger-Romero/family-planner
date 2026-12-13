@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
-import { Link } from "react-router";
+import { Link } from "react-router-dom";
 import FamilyDayCalendar from "../components/calendar/FamilyDayCalendar.jsx";
 import WallDisplaySections from "../components/wallDisplay/WallDisplaySections.jsx";
 import { buildMemberCalendars } from "../services/planning/calendar.js";
