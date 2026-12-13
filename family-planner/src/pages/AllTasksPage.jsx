@@ -5,6 +5,7 @@ import Typography from "@mui/material/Typography";
 import MemberTaskFilter from "../components/items/MemberTaskFilter.jsx";
 import ItemDialog from "../components/items/ItemDialog.jsx";
 import { Section } from "../components/items/Section.jsx";
+import AddItemFab, { fabClearance } from "../components/shared/AddItemFab.jsx";
 import UpdatesBar from "../components/shared/UpdatesBar.jsx";
 import useFamilyPolling from "../hooks/useFamilyPolling.js";
 import useLoadingFromDB from "../hooks/useLoadingFromDB.js";
@@ -46,6 +47,10 @@ export default function AllTasksPage({ family, member }) {
     if (item.isPrivatePlaceholder) return;
     // A new key resets the form's fields, even when reopening the same task.
     setDialog((current) => ({ key: current.key + 1, open: true, item }));
+  }
+
+  function handleAdd() {
+    setDialog((current) => ({ key: current.key + 1, open: true, item: null }));
   }
 
   function handleClose() {
@@ -112,13 +117,16 @@ export default function AllTasksPage({ family, member }) {
     .sort(byDue);
 
   function handleDialogExited() {
-    if (!tasks.some((task) => task.id === dialog.item?.id)) {
+    // A task card can disappear after deleting it or changing who it's for. After adding an item,
+    // the focus goes back to the "+".
+    if (dialog.item && !tasks.some((task) => task.id === dialog.item.id)) {
       headingRef.current?.focus({ preventScroll: true });
     }
   }
 
   return (
-    <Box sx={{ maxWidth: 600, mx: "auto", p: 2 }}>
+    // The bottom padding keeps the last task clear of the "+".
+    <Box sx={{ maxWidth: 600, mx: "auto", p: 2, pb: `${fabClearance}px` }}>
       <Typography
         component="h1"
         variant="headlineMedium"
@@ -142,6 +150,8 @@ export default function AllTasksPage({ family, member }) {
         paused={polling.paused}
         error={polling.pollError}
         onUpdate={polling.resume}
+        // Above the "+".
+        bottom={fabClearance}
       />
 
       {saveError && <Typography role="alert">{saveError}</Typography>}
@@ -170,6 +180,8 @@ export default function AllTasksPage({ family, member }) {
           }}
         />
       )}
+
+      {!loading && !error && <AddItemFab onClick={handleAdd} />}
 
       <ItemDialog
         key={dialog.key}
