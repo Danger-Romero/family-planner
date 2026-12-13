@@ -78,7 +78,7 @@ src/
 ├── services/     ONLY code that talks to Parse, one service per Parse class
 ├── utilities/    plain JS with no Parse and no React: planning rules, dates
 ├── theme/        MUI theme and M3 helpers
-└── tokens/       generated design tokens
+└── tokens/       design tokens (tokens.css, edited by hand)
 ```
 
 - **`services/` is "the code that talks to the backend"** ([Code Organization][org]).
@@ -425,7 +425,7 @@ export default function RequireFamily({ family }) {
 
 ## 10. Styling
 
-**10.1 Colours and type come only from the theme and tokens** ✅. "Do not hardcode colors ad hoc" ([Coding Guidelines][cg]). There is not a single hex value in the components: `tokens.css` is generated from Figma and read through `scheme()`. Keep it that way.
+**10.1 Colours and type come only from the theme and tokens** ✅. "Do not hardcode colors ad hoc" ([Coding Guidelines][cg]). There is not a single hex value in the components: `tokens.css` holds the colours from our Figma design and is read through `scheme()`. Keep it that way.
 
 **10.2 How a component looks everywhere belongs in the theme** ✅. There are overrides for buttons, cards, chips, checkboxes, the FAB and others in `theme/components/`.
 

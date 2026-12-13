@@ -3,7 +3,7 @@
  *
  * MUI reads every color from the token CSS variables (var(--schemes-…)) instead of fixed values,
  * so the `data-theme` themes (light and dark) apply to MUI components too,
- * and a new token export from Figma updates them without touching this file.
+ * and a colour changed in tokens.css updates them without touching this file.
  *
  * Besides MUI's own options, the theme adds:
  * - a `tertiary` palette color, and
