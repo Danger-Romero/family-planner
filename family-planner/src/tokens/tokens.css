@@ -1,0 +1,197 @@
+/*
+ * The design tokens: colours, type scale and elevation, as CSS custom properties.
+ *
+ * The light theme holds every token, on :root. [data-theme="dark"] overrides only the colour
+ * roles (--schemes-*); index.html sets data-theme from the system's light or dark mode.
+ *
+ * First exported from Figma (Material Theme Builder, through Tokens Studio). That export and the
+ * script that built this file are retired: edit this file by hand. It holds only the tokens the
+ * code reads, so remove a token when the code stops using it, and when you change or add a colour
+ * role, do it in both themes.
+ */
+
+:root,
+[data-theme="light"] {
+  --schemes-primary: #725187;
+  --schemes-surface-tint: #725187;
+  --schemes-on-primary: #ffffff;
+  --schemes-primary-container: #f4daff;
+  --schemes-on-primary-container: #59396e;
+  --schemes-secondary: #67596e;
+  --schemes-on-secondary: #ffffff;
+  --schemes-secondary-container: #efdcf5;
+  --schemes-on-secondary-container: #4f4256;
+  --schemes-tertiary: #815154;
+  --schemes-on-tertiary: #ffffff;
+  --schemes-tertiary-container: #ffdada;
+  --schemes-on-tertiary-container: #663b3d;
+  --schemes-error: #ba1a1a;
+  --schemes-on-error: #ffffff;
+  --schemes-error-container: #ffdad6;
+  --schemes-on-error-container: #93000a;
+  --schemes-background: #fff7fc;
+  --schemes-on-background: #1e1a20;
+  --schemes-surface: #fff7fc;
+  --schemes-on-surface: #1e1a20;
+  --schemes-surface-variant: #eadfea;
+  --schemes-on-surface-variant: #4b454d;
+  --schemes-outline: #7c747e;
+  --schemes-outline-variant: #cdc3ce;
+  --schemes-shadow: #000000;
+  --schemes-scrim: #000000;
+  --schemes-inverse-surface: #332f35;
+  --schemes-inverse-on-surface: #f7eef6;
+  --schemes-inverse-primary: #e0b8f6;
+  --schemes-primary-fixed: #f4daff;
+  --schemes-on-primary-fixed: #2b0c3f;
+  --schemes-primary-fixed-dim: #e0b8f6;
+  --schemes-on-primary-fixed-variant: #59396e;
+  --schemes-secondary-fixed: #efdcf5;
+  --schemes-on-secondary-fixed: #221729;
+  --schemes-secondary-fixed-dim: #d2c1d8;
+  --schemes-on-secondary-fixed-variant: #4f4256;
+  --schemes-tertiary-fixed: #ffdada;
+  --schemes-on-tertiary-fixed: #331013;
+  --schemes-tertiary-fixed-dim: #f4b7b9;
+  --schemes-on-tertiary-fixed-variant: #663b3d;
+  --schemes-surface-dim: #e0d7df;
+  --schemes-surface-bright: #fff7fc;
+  --schemes-surface-container-lowest: #ffffff;
+  --schemes-surface-container-low: #faf1f9;
+  --schemes-surface-container: #f4ebf3;
+  --schemes-surface-container-high: #eee6ed;
+  --schemes-surface-container-highest: #e9e0e8;
+  --m3-elevation-light-1: 0 1px 2px 0 #0000004d, 0 1px 3px 1px #00000026;
+  --m3-elevation-light-2: 0 1px 2px 0 #0000004d, 0 2px 6px 2px #00000026;
+  --m3-elevation-light-3: 0 4px 8px 3px #00000026, 0 1px 3px 0 #0000004d;
+  --m3-elevation-light-4: 0 6px 10px 4px #00000026, 0 2px 3px 0 #0000004d;
+  --m3-elevation-light-5: 0 8px 12px 6px #00000026, 0 4px 4px 0 #0000004d;
+  --font-families-roboto: Roboto;
+  --material-theme-display-large-font-family: Roboto;
+  --material-theme-display-large-font-weight: 400;
+  --material-theme-display-large-line-height: 64px;
+  --material-theme-display-large-font-size: 57px;
+  --material-theme-display-large-letter-spacing: -0.25px;
+  --material-theme-display-medium-font-family: Roboto;
+  --material-theme-display-medium-font-weight: 400;
+  --material-theme-display-medium-line-height: 52px;
+  --material-theme-display-medium-font-size: 45px;
+  --material-theme-display-medium-letter-spacing: 0;
+  --material-theme-display-small-font-family: Roboto;
+  --material-theme-display-small-font-weight: 400;
+  --material-theme-display-small-line-height: 44px;
+  --material-theme-display-small-font-size: 36px;
+  --material-theme-display-small-letter-spacing: 0;
+  --material-theme-headline-large-font-family: Roboto;
+  --material-theme-headline-large-font-weight: 400;
+  --material-theme-headline-large-line-height: 40px;
+  --material-theme-headline-large-font-size: 32px;
+  --material-theme-headline-large-letter-spacing: 0;
+  --material-theme-headline-medium-font-family: Roboto;
+  --material-theme-headline-medium-font-weight: 400;
+  --material-theme-headline-medium-line-height: 36px;
+  --material-theme-headline-medium-font-size: 28px;
+  --material-theme-headline-medium-letter-spacing: 0;
+  --material-theme-headline-small-font-family: Roboto;
+  --material-theme-headline-small-font-weight: 400;
+  --material-theme-headline-small-line-height: 32px;
+  --material-theme-headline-small-font-size: 24px;
+  --material-theme-headline-small-letter-spacing: 0;
+  --material-theme-title-large-font-family: Roboto;
+  --material-theme-title-large-font-weight: 400;
+  --material-theme-title-large-line-height: 28px;
+  --material-theme-title-large-font-size: 22px;
+  --material-theme-title-large-letter-spacing: 0;
+  --material-theme-title-medium-font-family: Roboto;
+  --material-theme-title-medium-font-weight: 500;
+  --material-theme-title-medium-line-height: 24px;
+  --material-theme-title-medium-font-size: 16px;
+  --material-theme-title-medium-letter-spacing: 0.15px;
+  --material-theme-title-small-font-family: Roboto;
+  --material-theme-title-small-font-weight: 500;
+  --material-theme-title-small-line-height: 20px;
+  --material-theme-title-small-font-size: 14px;
+  --material-theme-title-small-letter-spacing: 0.1px;
+  --material-theme-body-large-font-family: Roboto;
+  --material-theme-body-large-font-weight: 400;
+  --material-theme-body-large-line-height: 24px;
+  --material-theme-body-large-font-size: 16px;
+  --material-theme-body-large-letter-spacing: 0.5px;
+  --material-theme-body-medium-font-family: Roboto;
+  --material-theme-body-medium-font-weight: 400;
+  --material-theme-body-medium-line-height: 20px;
+  --material-theme-body-medium-font-size: 14px;
+  --material-theme-body-medium-letter-spacing: 0.25px;
+  --material-theme-body-small-font-family: Roboto; /* 0.4 */
+  --material-theme-body-small-font-weight: 400; /* 0.4 */
+  --material-theme-body-small-line-height: 16px; /* 0.4 */
+  --material-theme-body-small-font-size: 12px; /* 0.4 */
+  --material-theme-body-small-letter-spacing: 0.4px; /* 0.4 */
+  --material-theme-label-large-font-family: Roboto;
+  --material-theme-label-large-font-weight: 500;
+  --material-theme-label-large-line-height: 20px;
+  --material-theme-label-large-font-size: 14px;
+  --material-theme-label-large-letter-spacing: 0.1px;
+  --material-theme-label-medium-font-family: Roboto;
+  --material-theme-label-medium-font-weight: 500;
+  --material-theme-label-medium-line-height: 16px;
+  --material-theme-label-medium-font-size: 12px;
+  --material-theme-label-medium-letter-spacing: 0.5px;
+  --material-theme-label-small-font-family: Roboto;
+  --material-theme-label-small-font-weight: 500;
+  --material-theme-label-small-line-height: 16px;
+  --material-theme-label-small-font-size: 11px;
+  --material-theme-label-small-letter-spacing: 0.5px;
+}
+
+[data-theme="dark"] {
+  --schemes-primary: #e0b8f6;
+  --schemes-surface-tint: #e0b8f6;
+  --schemes-on-primary: #412356;
+  --schemes-primary-container: #59396e;
+  --schemes-on-primary-container: #f4daff;
+  --schemes-secondary: #d2c1d8;
+  --schemes-on-secondary: #382c3e;
+  --schemes-secondary-container: #4f4256;
+  --schemes-on-secondary-container: #efdcf5;
+  --schemes-tertiary: #f4b7b9;
+  --schemes-on-tertiary: #4c2527;
+  --schemes-tertiary-container: #663b3d;
+  --schemes-on-tertiary-container: #ffdada;
+  --schemes-error: #ffb4ab;
+  --schemes-on-error: #690005;
+  --schemes-error-container: #93000a;
+  --schemes-on-error-container: #ffdad6;
+  --schemes-background: #161217;
+  --schemes-on-background: #e9e0e8;
+  --schemes-surface: #161217;
+  --schemes-on-surface: #e9e0e8;
+  --schemes-surface-variant: #4b454d;
+  --schemes-on-surface-variant: #cdc3ce;
+  --schemes-outline: #978e98;
+  --schemes-outline-variant: #4b454d;
+  --schemes-shadow: #000000;
+  --schemes-scrim: #000000;
+  --schemes-inverse-surface: #e9e0e8;
+  --schemes-inverse-on-surface: #332f35;
+  --schemes-inverse-primary: #725187;
+  --schemes-primary-fixed: #f4daff;
+  --schemes-on-primary-fixed: #2b0c3f;
+  --schemes-primary-fixed-dim: #e0b8f6;
+  --schemes-on-primary-fixed-variant: #59396e;
+  --schemes-secondary-fixed: #efdcf5;
+  --schemes-on-secondary-fixed: #221729;
+  --schemes-secondary-fixed-dim: #d2c1d8;
+  --schemes-on-secondary-fixed-variant: #4f4256;
+  --schemes-tertiary-fixed: #ffdada;
+  --schemes-on-tertiary-fixed: #331013;
+  --schemes-tertiary-fixed-dim: #f4b7b9;
+  --schemes-on-tertiary-fixed-variant: #663b3d;
+  --schemes-surface-dim: #161217;
+  --schemes-surface-bright: #3c383e;
+  --schemes-surface-container-lowest: #100d12;
+  --schemes-surface-container-low: #1e1a20;
+  --schemes-surface-container: #221e24;
+  --schemes-surface-container-high: #2d282e;
+  --schemes-surface-container-highest: #383339;
+}
